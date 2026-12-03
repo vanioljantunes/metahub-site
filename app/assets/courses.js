@@ -8,8 +8,7 @@
   var main = document.querySelector('main');
   if (side && main) {
     root.classList.add('mc-has-drawer');
-    var light = !document.documentElement.classList.contains('dark'); // white lockup on dark, dark lockup on light
-    var logo = (document.querySelector(light ? '.mh-brand-light' : '.mh-brand-dark') || {}).src || '';
+    var logo = (document.querySelector('.mh-brand-dark') || {}).src || ''; // the top bar is navy in both themes: white lockup
     var cur = document.querySelector('.mh-nav-item.active span, .mh-nav-child.active');
     var here = cur ? cur.textContent.trim() : 'MetaHub'; // shared drawer: name the page the student is on
     main.insertAdjacentHTML('afterbegin',

@@ -167,3 +167,23 @@ h1 { letter-spacing: -.02em !important; }
   .mh-first-steps .mh-service-tiles { grid-template-columns: 1fr 1fr !important; }
   .mh-first-steps .mh-help-strips { grid-template-columns: 1fr; margin: 32px 0 0 !important; }
 }
+
+/* ---------- light mode: white page, navy (#090C14) side bar with white text. The phone top bar and
+   menu drawer (the side bar on phones) match. Tokens are re-pointed inside them, so every part of the
+   bar (items, groups, language switch, account chip) follows ---------- */
+html:not(.dark) .mh-sidebar, html:not(.dark) .mc-topbar {
+  --mh-side: #090c14; --mh-bg: #090c14; --mh-card: #121724; --mh-line: #232a38; --mh-line-strong: #3a4357;
+  --mh-text: #ffffff; --mh-text-2: #aab3c5; --mh-hover: #1a2030; --mh-active: #222a3a;
+  --mh-accent: #ffffff; --mh-accent-ink: #090c14;
+  --background: 224 38% 6%; --foreground: 0 0% 100%; --card: 223 33% 11%; --card-foreground: 0 0% 100%;
+  --popover: 223 33% 11%; --popover-foreground: 0 0% 100%; --primary: 0 0% 100%; --primary-foreground: 224 38% 6%;
+  --secondary: 221 28% 16%; --secondary-foreground: 0 0% 100%; --muted: 221 31% 12%; --muted-foreground: 219 18% 72%;
+  --accent: 224 30% 15%; --accent-foreground: 0 0% 100%; --border: 220 23% 18%; --input: 220 23% 18%; --ring: 0 0% 100%;
+  --sidebar-background: 224 38% 6%; --sidebar-foreground: 0 0% 100%; --sidebar-primary: 0 0% 100%;
+  --sidebar-primary-foreground: 224 38% 6%; --sidebar-accent: 220 26% 18%; --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 220 23% 18%; --sidebar-ring: 0 0% 100%;
+  color: #ffffff; color-scheme: dark;
+}
+html:not(.dark) .mh-sidebar .mh-brand-light { display: none !important; }
+html:not(.dark) .mh-sidebar .mh-brand-dark { display: block !important; }
+html:not(.dark) .mc-topbar { border-bottom-color: #232a38; }
