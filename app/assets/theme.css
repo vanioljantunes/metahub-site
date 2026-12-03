@@ -143,3 +143,27 @@ h1 { letter-spacing: -.02em !important; }
 .mh-video-cover span { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 8px 14px; border-radius: 6px;
   background: var(--mh-accent); color: var(--mh-accent-ink); font-weight: 600; font-size: 13px; }
 .mh-video-cover:hover span { filter: brightness(1.06); }
+
+/* ---------- First Steps: one centred column, videos and tiles on its full width ---------- */
+.mh-first-steps { max-width: 880px !important; margin: 0 auto !important; padding: 40px 24px 56px !important; }
+.mh-first-steps .mh-page-head { margin-bottom: 28px; }
+.mh-first-steps .mh-steps { display: flex; flex-direction: column; gap: 36px; }
+.mh-first-steps .mh-step { margin: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border: 0 !important; }
+.mh-first-steps .mh-step { display: grid !important; grid-template-columns: 36px minmax(0, 1fr); gap: 16px; align-items: start; }
+.mh-first-steps .mh-step-number { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50% !important;
+  border: 1px solid var(--mh-line) !important; background: var(--mh-card) !important; color: var(--mh-text) !important; font-weight: 600; font-size: 14px; }
+.mh-first-steps .mh-step-body > h2 { margin: 4px 0 6px; }
+.mh-first-steps .mh-step-body > .aspect-video { max-width: none !important; margin-top: 14px !important; border-radius: 8px !important; border-color: var(--mh-line) !important; }
+.mh-first-steps .mh-actions { margin-top: 12px; }
+.mh-first-steps .mh-service-tiles { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 10px !important; margin-top: 14px !important; }
+.mh-first-steps .mh-service-tile { flex-direction: row !important; justify-content: flex-start !important; gap: 10px !important; padding: 12px 14px !important; min-height: 0 !important; }
+.mh-first-steps .mh-service-tile-icon { background: var(--mh-hover) !important; color: var(--mh-text) !important; border: 0 !important; border-radius: 6px !important; }
+.mh-first-steps .mh-service-tile-label { font-size: 13.5px; font-weight: 550; text-align: left; }
+.mh-first-steps .mh-help-strips { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; margin: 40px 36px 0 88px !important; width: auto !important; max-width: none !important; }
+.mh-first-steps .mh-help-strip { min-width: 0; }
+.mh-first-steps .mh-help-strip { border-radius: 8px !important; border-color: var(--mh-line) !important; background: var(--mh-card) !important; }
+@media (max-width: 700px) {
+  .mh-first-steps { padding: 24px 15px 40px !important; }
+  .mh-first-steps .mh-service-tiles { grid-template-columns: 1fr 1fr !important; }
+  .mh-first-steps .mh-help-strips { grid-template-columns: 1fr; margin: 32px 0 0 !important; }
+}
