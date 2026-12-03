@@ -1,0 +1,78 @@
+/* MetaHub redesign layer (MetaHub_UI_Redesign_Guide.pdf + Home prototype). Loaded last on every
+   page: neutral charcoal tokens, Inter, 6-8px radius, no gradients / glows / glass / neon, sentence
+   case, subdued sidebar with the accent only on the active icon. theme.js handles what CSS can't
+   target (inline gradients, oversized radii). */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+:root {
+  --background: 0 0% 98%; --foreground: 220 7% 10%;
+  --card: 0 0% 100%; --card-foreground: 220 7% 10%; --popover: 0 0% 100%; --popover-foreground: 220 7% 10%;
+  --primary: 167 45% 32%; --primary-foreground: 0 0% 100%;
+  --secondary: 220 5% 92%; --secondary-foreground: 220 7% 10%;
+  --muted: 220 5% 94%; --muted-foreground: 220 4% 38%;
+  --accent: 220 5% 92%; --accent-foreground: 220 7% 10%;
+  --border: 220 6% 86%; --input: 220 6% 86%; --ring: 167 45% 32%;
+  --brand-blue: 210 25% 45%; --brand-orange: 35 35% 45%;
+  --radius: .5rem;
+  --sidebar-background: 0 0% 96%; --sidebar-foreground: 220 7% 10%; --sidebar-primary: 167 45% 32%;
+  --sidebar-primary-foreground: 0 0% 100%; --sidebar-accent: 220 5% 90%; --sidebar-accent-foreground: 220 7% 10%;
+  --sidebar-border: 220 6% 86%; --sidebar-ring: 167 45% 32%;
+  --mh-bg: #fafafa; --mh-side: #f3f3f4; --mh-card: #ffffff; --mh-line: #dcdde0;
+  --mh-text: #18191b; --mh-text-2: #5d6066; --mh-accent: #2f8f7b; --mh-accent-ink: #ffffff;
+  --mh-hover: #ececee; --mh-active: #e3e6e5;
+}
+.dark {
+  --background: 220 7% 8%; --foreground: 240 2% 91%;
+  --card: 220 5% 11%; --card-foreground: 240 2% 91%; --popover: 220 5% 11%; --popover-foreground: 240 2% 91%;
+  --primary: 167 45% 55%; --primary-foreground: 158 35% 12%;
+  --secondary: 220 5% 18%; --secondary-foreground: 240 2% 91%;
+  --muted: 220 5% 14%; --muted-foreground: 223 4% 66%;
+  --accent: 220 5% 16%; --accent-foreground: 240 2% 91%;
+  --border: 220 6% 20%; --input: 220 6% 20%; --ring: 167 45% 55%;
+  --brand-blue: 210 25% 62%; --brand-orange: 35 35% 62%;
+  --sidebar-background: 220 6% 10%; --sidebar-foreground: 240 2% 91%; --sidebar-primary: 167 45% 55%;
+  --sidebar-primary-foreground: 158 35% 12%; --sidebar-accent: 220 5% 18%; --sidebar-accent-foreground: 240 2% 91%;
+  --sidebar-border: 220 4% 18%; --sidebar-ring: 167 45% 55%;
+  --mh-bg: #131416; --mh-side: #18191b; --mh-card: #1b1c1e; --mh-line: #303236;
+  --mh-text: #e8e8e9; --mh-text-2: #a5a7ac; --mh-accent: #56c5ad; --mh-accent-ink: #142a22;
+  --mh-hover: #252729; --mh-active: #303332;
+}
+
+/* ---------- surfaces and effects ---------- */
+html, body, main, #root { background: var(--mh-bg) !important; background-image: none !important; }
+*, *::before, *::after {
+  box-shadow: none !important; text-shadow: none !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+*::before, *::after { background-image: none !important; }
+
+/* ---------- typography: Inter, natural case, hierarchy by size and weight ---------- */
+body, body *:not(code):not(pre):not(kbd):not(samp):not(.font-mono):not(svg):not(svg *) {
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+body { color: var(--mh-text); }
+h1 { letter-spacing: -.02em !important; }
+
+/* ---------- sidebar (prototype) ---------- */
+.mh-sidebar, .dark .mh-sidebar { background: var(--mh-side) !important; border-right: 1px solid var(--mh-line); }
+.mh-nav-item { border-radius: 6px !important; color: var(--mh-text-2) !important; min-height: 38px; font-size: 13.5px; }
+.mh-nav-item > svg { color: var(--mh-text-2); opacity: 1; }
+.mh-nav-item:hover { background: var(--mh-hover) !important; color: var(--mh-text) !important; }
+.mh-nav-item.active { background: var(--mh-active) !important; color: var(--mh-text) !important; font-weight: 600; }
+.mh-nav-item.active > svg { color: var(--mh-accent) !important; }
+.mh-nav-item.mh-nav-featured { background: none !important; color: var(--mh-text-2) !important; }
+.mh-nav-item.mh-nav-featured > svg { color: var(--mh-text-2) !important; }
+.mh-nav-item.mh-nav-featured:hover { background: var(--mh-hover) !important; color: var(--mh-text) !important; }
+.mh-nav-item.mh-nav-featured.active { background: var(--mh-active) !important; color: var(--mh-text) !important; }
+.mh-nav-item.mh-nav-featured.active > svg { color: var(--mh-accent) !important; }
+.mh-sidebar-toggle { border-radius: 6px !important; background: none !important; border-color: var(--mh-line) !important; }
+
+/* ---------- buttons: solid, desaturated, no effects ---------- */
+.bg-primary, .mh-primary-action { background: var(--mh-accent) !important; color: var(--mh-accent-ink) !important; }
+.rounded-2xl, .rounded-3xl, .rounded-xl { border-radius: 8px !important; }
+.rounded-lg { border-radius: 6px !important; }
+
+/* ---------- cards: neutral surface, 1px border ---------- */
+.mh-newly-card, .mh-upcoming-card { background: var(--mh-card) !important; border: 1px solid var(--mh-line) !important; border-radius: 8px !important; }

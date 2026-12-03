@@ -18,32 +18,32 @@ MAIN = r'''<div class="lt-page">
 </div>'''
 s = re.sub(r'(<main[^>]*>).*?(</main>)', lambda m: m.group(1) + MAIN + m.group(2), s, count=1, flags=re.S)
 STYLE = '''<style>
-.lt-page{max-width:1100px;margin:0 auto;padding:32px 32px 80px;color:#d4deee;font-family:Outfit,sans-serif;width:100%}
-.lt-crumb{display:flex;gap:8px;font-size:13px;color:rgba(212,222,238,.56);margin-bottom:14px}.lt-crumb b{color:#d4deee}
+.lt-page{max-width:1100px;margin:0 auto;padding:32px 32px 80px;color:var(--mh-text);font-family:Outfit,sans-serif;width:100%}
+.lt-crumb{display:flex;gap:8px;font-size:13px;color:var(--mh-text-2);margin-bottom:14px}.lt-crumb b{color:var(--mh-text)}
 .lt-head{display:flex;justify-content:space-between;gap:20px;align-items:flex-end;flex-wrap:wrap;margin-bottom:22px}
-.lt-head h1{font:800 34px "Exo 2",sans-serif;color:#fff;margin:0 0 6px}.lt-head p{margin:0;color:rgba(212,222,238,.56);font-size:14px;max-width:560px}
-.lt-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lt-saved{font-size:12px;color:#00d9b4}
-.lt-btn{font:600 13px Outfit,sans-serif;padding:9px 14px;border-radius:10px;border:1px solid rgba(0,217,180,.45);background:rgba(0,217,180,.12);color:#00d9b4;cursor:pointer}
-.lt-btn:hover{background:rgba(0,217,180,.2)}.lt-ghost{border-color:rgba(255,255,255,.12);background:none;color:rgba(212,222,238,.7)}
-.lt-test,.lt-filter{background:#0d1322;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.lt-head h1{font:620 32px Inter,sans-serif;color:var(--mh-text);margin:0 0 6px}.lt-head p{margin:0;color:var(--mh-text-2);font-size:14px;max-width:560px}
+.lt-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.lt-saved{font-size:12px;color:var(--mh-accent)}
+.lt-btn{font:600 13px Outfit,sans-serif;padding:9px 14px;border-radius:6px;border:1px solid var(--mh-line);background:var(--mh-hover);color:var(--mh-accent);cursor:pointer}
+.lt-btn:hover{background:var(--mh-active)}.lt-ghost{border-color:var(--mh-line);background:none;color:var(--mh-text-2)}
+.lt-test,.lt-filter{background:var(--mh-card);border:1px solid var(--mh-line);border-radius:8px;padding:14px 16px;margin-bottom:14px}
 .lt-test label{display:flex;gap:12px;align-items:center;font-weight:600;font-size:13px;white-space:nowrap}
-.lt-page input[type=search],.lt-add{flex:1;width:100%;background:#0a0f1c;border:1px solid rgba(255,255,255,.12);border-radius:9px;color:#d4deee;font:14px Outfit,sans-serif;padding:9px 12px;outline:none}
-.lt-page input:focus{border-color:rgba(0,217,180,.6)}
+.lt-page input[type=search],.lt-add{flex:1;width:100%;background:var(--mh-bg);border:1px solid var(--mh-line);border-radius:6px;color:var(--mh-text);font:14px Outfit,sans-serif;padding:9px 12px;outline:none}
+.lt-page input:focus{border-color:var(--mh-accent)}
 .lt-test ol{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}.lt-test ol:empty{display:none}
-.lt-test li{display:flex;gap:10px;align-items:center;font-size:13px}.lt-test li b{color:#00d9b4;min-width:44px;text-align:right}
-.lt-test li i{font-style:normal;color:rgba(212,222,238,.56)}
-.lt-filter{display:flex;gap:12px;align-items:center}.lt-filter span{font-size:12px;color:rgba(212,222,238,.56);white-space:nowrap}
-.lt-rank{margin:22px 0 8px;font:800 16px "Exo 2",sans-serif;color:#fff;display:flex;gap:10px;align-items:center}.lt-pill{font:700 10px Outfit,sans-serif;padding:3px 7px;border-radius:6px;background:rgba(0,217,180,.16);color:#00d9b4}.lt-title i{font-style:normal;font-weight:400;font-size:12px;color:rgba(212,222,238,.5)}.lt-lang{display:flex;gap:2px;padding:3px;border-radius:10px;border:1px solid rgba(255,255,255,.12)}.lt-lang button{min-width:40px;padding:6px 8px;border:0;border-radius:7px;background:none;color:rgba(212,222,238,.6);font:700 12px Outfit,sans-serif;cursor:pointer}.lt-lang button[aria-pressed=true]{background:rgba(0,217,180,.16);color:#00d9b4}.lt-row[hidden],.lt-rank[hidden]{display:none}
-.lt-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:12px 14px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:#0d1322;margin-bottom:8px}
-.lt-row.is-edited{border-color:rgba(240,200,40,.45)}.lt-num{font:700 12px "Exo 2",sans-serif;color:#00d9b4;padding-top:2px}
-.lt-title{font-weight:600;font-size:14px;display:flex;gap:10px;align-items:baseline}.lt-title button{margin-left:auto;font:12px Outfit,sans-serif;color:#f0c828;background:none;border:0;cursor:pointer}
+.lt-test li{display:flex;gap:10px;align-items:center;font-size:13px}.lt-test li b{color:var(--mh-accent);min-width:44px;text-align:right}
+.lt-test li i{font-style:normal;color:var(--mh-text-2)}
+.lt-filter{display:flex;gap:12px;align-items:center}.lt-filter span{font-size:12px;color:var(--mh-text-2);white-space:nowrap}
+.lt-rank{margin:22px 0 8px;font:600 16px Inter,sans-serif;color:var(--mh-text);display:flex;gap:10px;align-items:center}.lt-pill{font:700 10px Outfit,sans-serif;padding:3px 7px;border-radius:6px;background:var(--mh-active);color:var(--mh-accent)}.lt-title i{font-style:normal;font-weight:400;font-size:12px;color:var(--mh-text-2)}.lt-lang{display:flex;gap:2px;padding:3px;border-radius:6px;border:1px solid var(--mh-line)}.lt-lang button{min-width:40px;padding:6px 8px;border:0;border-radius:7px;background:none;color:var(--mh-text-2);font:700 12px Outfit,sans-serif;cursor:pointer}.lt-lang button[aria-pressed=true]{background:var(--mh-active);color:var(--mh-accent)}.lt-row[hidden],.lt-rank[hidden]{display:none}
+.lt-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:12px 14px;border:1px solid var(--mh-line);border-radius:8px;background:var(--mh-card);margin-bottom:8px}
+.lt-row.is-edited{border-color:var(--mh-text-2)}.lt-num{font:600 12px Inter,sans-serif;color:var(--mh-accent);padding-top:2px}
+.lt-title{font-weight:600;font-size:14px;display:flex;gap:10px;align-items:baseline}.lt-title button{margin-left:auto;font:12px Outfit,sans-serif;color:var(--mh-text-2);background:none;border:0;cursor:pointer}
 .lt-tags{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.lt-tag{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:3px 4px 3px 9px;border-radius:999px;background:rgba(143,184,234,.12);border:1px solid rgba(143,184,234,.25)}
-.lt-tag button{border:0;background:none;color:rgba(212,222,238,.6);cursor:pointer;font-size:14px;line-height:1;padding:0 4px}.lt-tag button:hover{color:#ff8080}
+.lt-tag{display:inline-flex;gap:6px;align-items:center;font-size:12px;padding:3px 4px 3px 9px;border-radius:999px;background:var(--mh-hover);border:1px solid var(--mh-line)}
+.lt-tag button{border:0;background:none;color:var(--mh-text-2);cursor:pointer;font-size:14px;line-height:1;padding:0 4px}.lt-tag button:hover{color:#ff8080}
 .lt-add{flex:0 1 180px;padding:4px 10px;font-size:12px;border-radius:999px}
 @media (max-width:767px){.lt-page{padding:20px 14px 60px}.lt-test label{flex-direction:column;align-items:stretch}.lt-row{grid-template-columns:1fr}.lt-tags{grid-column:1}}
 </style>'''
 s = s.replace('</head>', STYLE + '</head>', 1)
-s = s.replace('<script src="assets/mirror.js?v=202612030908">', '<script src="assets/search-engine.js?v=202612030908"></script><script src="assets/admin-lesson-tags.js?v=202612030908"></script><script src="assets/mirror.js?v=202612030908">', 1)
+s = s.replace('<script src="assets/mirror.js?v=202612030920">', '<script src="assets/search-engine.js?v=202612030920"></script><script src="assets/admin-lesson-tags.js?v=202612030920"></script><script src="assets/mirror.js?v=202612030920">', 1)
 (app / 'admin-lesson-tags.html').write_text(s, encoding='utf-8', newline='')
 print('wrote admin-lesson-tags.html', len(s))
