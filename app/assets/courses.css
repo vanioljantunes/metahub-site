@@ -350,3 +350,10 @@ body.mc-all-searching .mh-course-carousel { display: none; }
 .mc-group-head span { font: 700 11px Outfit, sans-serif; color: var(--mc-cyan); background: rgba(0, 217, 180, .12); border-radius: 6px; padding: 2px 7px; }
 .mc-group-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
 @container mc-page (min-width: 720px) { .mc-group-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } }
+
+/* ---------- Monthly classes page ---------- */
+.mc-page.mc-monthly { width: 100%; }
+.mc-monthly-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.mc-monthly .mc-lang { height: 44px; }
+.mc-monthly .mc-card { --rank-color: var(--mc-cyan); }
+.mc-monthly .mc-card[hidden] { display: none; }

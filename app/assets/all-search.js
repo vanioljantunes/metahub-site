@@ -27,7 +27,8 @@
 
   // MetaHub English/Portuguese hold several courses as modules; name the course, not the showcase
   var MODULE_NAME = { 'MetaRank Content': 'MetaRank', 'Conteúdos do MetaRank': 'MetaRank',
-    'Meta-Analysis Academy': 'Meta-Analysis Academy', 'CV Premium': 'CV Premium' };
+    'Meta-Analysis Academy': 'Meta-Analysis Academy', 'CV Premium': 'CV Premium',
+    'Monthly Events': 'Monthly classes', 'Eventos Mensais': 'Monthly classes', 'Start Here': 'First Steps', 'Comece aqui': 'First Steps' };
   function courseOf(v) {
     var name = /^MetaHub (English|Portuguese)$/.test(v.course) ? (MODULE_NAME[v.module] || 'MetaHub') : v.course;
     return name.replace(/\s*\(PT\)$|\s+PT$/, '').trim();

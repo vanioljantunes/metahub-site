@@ -53,7 +53,7 @@
     arrows[0] && arrows[0].addEventListener('click', function () { i = (i - 1 + n) % n; render(); });
     arrows[1] && arrows[1].addEventListener('click', function () { i = (i + 1) % n; render(); });
     dots.forEach(function (d, k) { d.addEventListener('click', function () { i = k; render(); }); });
-    var DEST = { 'MetaRank': 'metarank.html', 'Meta-Analysis Academy': 'academy.html' };
+    var DEST = { 'MetaRank': 'metarank.html', 'Meta-Analysis Academy': 'academy.html', 'Monthly classes': 'monthly.html' };
     slides.forEach(function (s, k) {
       s.querySelector('button').addEventListener('click', function () {
         if (k !== i) { i = k; render(); return; }
