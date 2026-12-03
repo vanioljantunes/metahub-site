@@ -380,19 +380,6 @@ body.mc-all-searching .mh-course-carousel { display: none; }
   .mc-toolbar .mc-chip[aria-current="true"] { background: var(--mh-active); }
 }
 
-/* Courses / Academy: 16:9 charcoal program cards instead of portrait posters */
-.mc-programs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; width: 100%; max-width: 1180px; margin: 8px auto 0; }
-.mc-program { display: flex; flex-direction: column; background: var(--mh-card); border: 1px solid var(--mh-line); border-radius: 8px; overflow: hidden; color: var(--mh-text); text-decoration: none; }
-.mc-program:hover { border-color: var(--mh-line-strong); }
-.mc-program-art { aspect-ratio: 16 / 9; background: var(--mh-side); border-bottom: 1px solid var(--mh-line); display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px; }
-.mc-program-art span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--mh-active); color: var(--mh-accent); }
-.mc-program-art b { font-size: 22px; font-weight: 600; line-height: 1.2; }
-.mc-program-body { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 4px; }
-.mc-program-body small { font-size: 12px; color: var(--mh-text-2); }
-.mc-program-body h3 { font-size: 15px; font-weight: 600; margin: 0; }
-.mc-program-body p { font-size: 13px; color: var(--mh-text-2); margin: 0; }
-.mc-program-go { margin-top: 6px; font-size: 13px; color: var(--mh-accent); font-weight: 600; }
-body.mc-all-searching .mc-programs { display: none; }
 
 /* the EN/PT switch beside search filters lessons; the sidebar one is the interface language */
 .mc-lang::before { content: "Lesson language"; display: flex; align-items: center; padding: 0 8px 0 6px; font-size: 12px; font-weight: 600; color: var(--mh-text-2); white-space: nowrap; }
