@@ -150,7 +150,6 @@
 
 /* domains: full titles, no truncation, no nested scrollers */
 .mc-domains { display: grid; gap: 14px; grid-template-columns: 1fr; align-items: start; }
-@container mc-page (min-width: 1080px) { .mc-domains { grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr)); } }
 
 .mc-domain {
   --domain-color: var(--mh-text-2);
@@ -196,6 +195,21 @@
 .mc-open-domain { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 12px; color: var(--mc-dim); transition: color .2s, gap .2s; }
 .mc-open-domain:hover { color: var(--domain-color); gap: 8px; }
 .mc-domain[hidden] { display: none; }
+/* wide screens: each domain is a lane, its lessons run left to right */
+@container mc-page (min-width: 1080px) {
+  .mc-domains { gap: 0; }
+  .mc-domain {
+    display: grid; grid-template-columns: 230px minmax(0, 1fr); grid-template-areas: "head lessons" "open lessons";
+    column-gap: 20px; align-items: center; padding: 16px 4px; background: none; border: 0; border-radius: 0; border-top: 0;
+    border-bottom: 1px solid var(--mc-line);
+  }
+  .mc-domain:last-child { border-bottom: 0; }
+  .mc-domain-head { grid-area: head; flex-wrap: wrap; margin: 0; align-self: end; }
+  .mc-open-domain { grid-area: open; align-self: start; margin-top: 6px; }
+  .mc-lessons { grid-area: lessons; flex-direction: row; gap: 10px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: thin; }
+  .mc-lesson { flex: 0 0 190px; align-items: flex-start; }
+  .mc-lesson:hover { transform: translateY(-2px); }
+}
 /* ---------- search results: thumbnail grid, rank containers hidden ---------- */
 .mc-page.is-searching .mc-rank { display: none; }
 .mc-results { display: grid; gap: 14px; grid-template-columns: 1fr; }

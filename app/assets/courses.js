@@ -59,9 +59,29 @@
     rank.classList.toggle('is-open', open);
     rank.querySelector('.mc-rank-head').setAttribute('aria-expanded', String(open));
   }
+  // one rank open at a time; returns true when a rank above it was closed (the page shifts)
+  function openOnly(rank) {
+    var shifted = false;
+    ranks.forEach(function (o) {
+      if (o === rank || !o.classList.contains('is-open')) return;
+      if (o.compareDocumentPosition(rank) & Node.DOCUMENT_POSITION_FOLLOWING) shifted = true;
+      setOpen(o, false);
+    });
+    setOpen(rank, true);
+    expandAll.setAttribute('aria-pressed', 'false');
+    expandAll.setAttribute('aria-label', 'Expand all ranks');
+    return shifted;
+  }
+  function glide(rank, wait) { // after the collapse above settles (.45s), so the target holds still
+    setTimeout(function () {
+      rank.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    }, wait ? 470 : 0);
+  }
   ranks.forEach(function (r) {
     r.querySelector('.mc-rank-head').addEventListener('click', function () {
-      setOpen(r, !r.classList.contains('is-open')); markCurrent(r);
+      if (r.classList.contains('is-open')) setOpen(r, false);
+      else if (openOnly(r)) glide(r, true);
+      markCurrent(r);
     });
   });
   var expandAll = page.querySelector('.mc-expand');
@@ -89,8 +109,7 @@
     c.addEventListener('click', function () {
       var r = page.querySelector('.mc-rank[data-rank="' + c.getAttribute('data-rank') + '"]');
       if (search.value) { search.value = ''; runSearch(); }
-      setOpen(r, true); markCurrent(r);
-      r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      glide(r, openOnly(r)); markCurrent(r);
     });
   });
   window.addEventListener('resize', movePill);
