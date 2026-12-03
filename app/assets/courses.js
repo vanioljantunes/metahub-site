@@ -148,7 +148,16 @@
   // ranked search: MetaSearch over title, internal tags, domain and rank. Tags edited on the
   // admin Lesson tags page live in this browser (localStorage) and override lessons.json.
   var engine = null, MIN_MATCH = 0.15;
-  if (window.MetaSearch) fetch('assets/lessons.json').then(function (res) { return res.json(); }).then(function (docs) {
+  // tags: videos.json (every platform video, English tags); lessons.json only for page lessons without a video
+  if (window.MetaSearch) Promise.all(['assets/videos.json', 'assets/lessons.json'].map(function (u) {
+    return fetch(u).then(function (res) { return res.json(); });
+  })).then(function (data) {
+    var seen = new Set(), docs = [];
+    data[0].concat(data[1]).forEach(function (doc) {
+      if (!byId.has(doc.id) || seen.has(doc.id)) return;
+      seen.add(doc.id);
+      docs.push({ id: doc.id, num: doc.num, title: doc.title, tags: doc.tags, domain: doc.sub || doc.domain, rank: doc.course || doc.rank });
+    });
     var edits = {};
     try { edits = JSON.parse(localStorage.getItem('mh-lesson-tags') || '{}'); } catch (err) { /* keep lessons.json tags */ }
     docs.forEach(function (doc) { if (Array.isArray(edits[doc.id])) doc.tags = edits[doc.id]; });
@@ -161,7 +170,7 @@
     box.classList.toggle('has-value', !!q);
     page.classList.toggle('is-searching', !!q);
     results.innerHTML = '';
-    var hits = 0, words = q.split(/[^a-z0-9.]+/).filter(function (w) { return w.length > 1; });
+    var hits = 0, words = q.split(/[^a-z0-9.]+/).filter(function (w) { return w.length > 2; });
     if (q && engine) {
       engine.search(raw, { all: true }).forEach(function (h) {
         var e = byId.get(h.doc.id);

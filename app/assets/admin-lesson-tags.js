@@ -1,6 +1,6 @@
-// Lesson tags editor: internal tags read by course search (MetaSearch). Edits live in
-// localStorage under 'mh-lesson-tags' ({lessonId: [tags]}) and override lessons.json on the
-// MetaRank page in this browser; "Export lessons.json" gives the file to publish them.
+// Lesson tags editor: internal tags of every platform video (videos.json), read by both searches
+// (Courses page and MetaRank). Edits live in localStorage under 'mh-lesson-tags' ({lessonId: [tags]})
+// and override videos.json in this browser; "Export videos.json" gives the file to publish them.
 document.addEventListener('DOMContentLoaded', function () {
   var KEY = 'mh-lesson-tags';
   var page = document.querySelector('.lt-page');
@@ -10,18 +10,23 @@ document.addEventListener('DOMContentLoaded', function () {
   var count = page.querySelector('.lt-filter span');
   var test = page.querySelector('.lt-test input');
   var testOut = page.querySelector('.lt-test ol');
-  var COLORS = { 'MetaRank 1': '#d99420', 'MetaRank 2': '#8fb8ea', 'MetaRank 3': '#f0c828', 'MetaRank 4': '#64c8ff' };
-  var docs = [], original = {}, edits = {}, engine = null;
+  var langBtns = [].slice.call(page.querySelectorAll('.lt-lang button'));
+  var docs = [], original = {}, edits = {}, engines = {}, lang = 'en';
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function clean(t) { return t.trim().replace(/\s+/g, ' ').toLowerCase(); }
-  function title(d) { return d.title.replace(/^[\d.]+\s*/, ''); }
+  function title(d) { return d.num ? d.title.replace(/^\s*[\d.]+\.?\s*/, '') : d.title; }
+  function group(d) { return d.course + ' · ' + d.module; }
 
   function persist() {
     var n = Object.keys(edits).length;
     if (n) localStorage.setItem(KEY, JSON.stringify(edits)); else localStorage.removeItem(KEY);
     saved.textContent = n ? n + (n === 1 ? ' lesson edited, saved in this browser' : ' lessons edited, saved in this browser') : '';
-    engine = MetaSearch.build(docs);
+    ['en', 'pt'].forEach(function (l) {
+      engines[l] = MetaSearch.build(docs.filter(function (d) { return d.lang === l; }).map(function (d) {
+        return { id: d.id, num: d.num, title: d.title, tags: d.tags, domain: d.sub + ' | ' + d.module, rank: d.course, d: d };
+      }));
+    });
     runTest();
   }
 
@@ -36,16 +41,16 @@ document.addEventListener('DOMContentLoaded', function () {
     var row = list.querySelector('[data-id="' + d.id + '"]');
     row.classList.toggle('is-edited', !!edits[d.id]);
     row.innerHTML = '<span class="lt-num">' + esc(d.num) + '</span>' +
-      '<div class="lt-title">' + esc(title(d)) + (edits[d.id] ? '<button type="button" data-act="undo">Undo edits</button>' : '') + '</div>' +
+      '<div class="lt-title">' + esc(title(d)) + '<i>' + esc(d.sub) + '</i>' + (edits[d.id] ? '<button type="button" data-act="undo">Undo edits</button>' : '') + '</div>' +
       '<div class="lt-tags">' + d.tags.map(function (t, i) {
         return '<span class="lt-tag">' + esc(t) + '<button type="button" data-rm="' + i + '" aria-label="Remove tag ' + esc(t) + '">×</button></span>';
       }).join('') + '<input class="lt-add" placeholder="Add tag, Enter" aria-label="Add tag to ' + esc(d.num) + '"></div>';
   }
 
   function render() {
-    var html = '', rank = '';
+    var html = '', g = '';
     docs.forEach(function (d) {
-      if (d.rank !== rank) { rank = d.rank; html += '<h2 class="lt-rank" style="color:' + (COLORS[rank] || '#fff') + '">' + esc(rank) + '</h2>'; }
+      if (group(d) !== g) { g = group(d); html += '<h2 class="lt-rank"><span class="lt-pill">' + d.lang.toUpperCase() + '</span>' + esc(g) + '</h2>'; }
       html += '<div class="lt-row" data-id="' + d.id + '"></div>';
     });
     list.innerHTML = html;
@@ -56,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function applyFilter() {
     var q = MetaSearch.fold(filter.value.trim()), shown = 0;
     docs.forEach(function (d) {
-      var ok = !q || MetaSearch.fold(d.num + ' ' + d.title + ' ' + d.tags.join(' ')).indexOf(q) !== -1;
+      var ok = (lang === 'all' || d.lang === lang) && (!q || MetaSearch.fold(d.num + ' ' + d.title + ' ' + d.sub + ' ' + d.tags.join(' ')).indexOf(q) !== -1);
       list.querySelector('[data-id="' + d.id + '"]').hidden = !ok; if (ok) shown++;
     });
     list.querySelectorAll('.lt-rank').forEach(function (h) {
@@ -64,14 +69,15 @@ document.addEventListener('DOMContentLoaded', function () {
       while (el && !el.classList.contains('lt-rank')) { if (!el.hidden) any = true; el = el.nextElementSibling; }
       h.hidden = !any;
     });
-    count.textContent = shown + ' of ' + docs.length + ' lessons';
+    count.textContent = shown + ' of ' + docs.length + ' videos';
   }
 
   // the same ranking students get, with the same 15% floor
   function runTest() {
     var q = test.value.trim();
+    var engine = engines[lang === 'pt' ? 'pt' : 'en'];
     testOut.innerHTML = !q || !engine ? '' : engine.search(q, { all: true }).filter(function (h) { return h.match >= 0.15; }).slice(0, 6).map(function (h) {
-      return '<li><b>' + Math.round(h.match * 100) + '%</b><span>' + esc(h.doc.num) + ' ' + esc(title(h.doc)) + '</span><i>' + esc(h.doc.tags.slice(0, 4).join(', ')) + '</i></li>';
+      return '<li><b>' + Math.round(h.match * 100) + '%</b><span>' + esc(h.doc.num) + ' ' + esc(title(h.doc.d)) + ' <i>' + esc(h.doc.d.course) + '</i>' + '</span><i>' + esc(h.doc.tags.slice(0, 4).join(', ')) + '</i></li>';
     }).join('') || '<li><i>No lesson reaches 15%. Add a tag to the lesson that should answer this.</i></li>';
   }
 
@@ -91,10 +97,17 @@ document.addEventListener('DOMContentLoaded', function () {
     list.querySelector('[data-id="' + d.id + '"] .lt-add').focus();
   });
   filter.addEventListener('input', applyFilter);
+  langBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      lang = b.dataset.lang;
+      langBtns.forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      applyFilter(); runTest();
+    });
+  });
   test.addEventListener('input', runTest);
   page.querySelector('[data-act="export"]').addEventListener('click', function () {
     var blob = new Blob([JSON.stringify(docs, null, 0).replace(/},{/g, '},\n{')], { type: 'application/json' });
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'lessons.json'; a.click();
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'videos.json'; a.click();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
   });
   page.querySelector('[data-act="reset"]').addEventListener('click', function () {
@@ -103,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
     persist(); render();
   });
 
-  fetch('assets/lessons.json').then(function (r) { return r.json(); }).then(function (data) {
+  fetch('assets/videos.json').then(function (r) { return r.json(); }).then(function (data) {
     try { edits = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (err) { edits = {}; }
     docs = data;
     docs.forEach(function (d) {

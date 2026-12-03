@@ -8,12 +8,12 @@ s = re.sub(r'<title>[^<]*</title>', '<title>Lesson tags | MetaHub admin</title>'
 MAIN = r'''<div class="lt-page">
 <nav class="lt-crumb"><span>Admin</span><span>/</span><b>Lesson tags</b></nav>
 <header class="lt-head"><div><h1>Lesson tags</h1>
-<p>Internal tags that course search reads. Students never see them. Edits save in this browser; export the JSON to publish them.</p></div>
+<p>Internal tags of every platform video. Both searches read them; students never see them. English videos take English tags, Portuguese videos Portuguese tags plus the English terms people type. Edits save in this browser; export the JSON to publish them.</p></div>
 <div class="lt-actions"><span class="lt-saved" aria-live="polite"></span>
-<button type="button" class="lt-btn" data-act="export">Export lessons.json</button>
+<button type="button" class="lt-btn" data-act="export">Export videos.json</button>
 <button type="button" class="lt-btn lt-ghost" data-act="reset">Discard all edits</button></div></header>
-<section class="lt-test"><label>Test search <input type="search" placeholder="Type what a student would search, e.g. forrest plot subgroup"></label><ol></ol></section>
-<div class="lt-filter"><input type="search" placeholder="Filter lessons by number, title or tag"><span></span></div>
+<section class="lt-test"><label>Test search (in the language picked below) <input type="search" placeholder="Type what a student would search, e.g. forrest plot subgroup"></label><ol></ol></section>
+<div class="lt-filter"><div class="lt-lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button><button type="button" data-lang="all" aria-pressed="false">All</button></div><input type="search" placeholder="Filter videos by number, title, module or tag"><span></span></div>
 <div class="lt-list"></div>
 </div>'''
 s = re.sub(r'(<main[^>]*>).*?(</main>)', lambda m: m.group(1) + MAIN + m.group(2), s, count=1, flags=re.S)
@@ -33,7 +33,7 @@ STYLE = '''<style>
 .lt-test li{display:flex;gap:10px;align-items:center;font-size:13px}.lt-test li b{color:#00d9b4;min-width:44px;text-align:right}
 .lt-test li i{font-style:normal;color:rgba(212,222,238,.56)}
 .lt-filter{display:flex;gap:12px;align-items:center}.lt-filter span{font-size:12px;color:rgba(212,222,238,.56);white-space:nowrap}
-.lt-rank{margin:22px 0 8px;font:800 17px "Exo 2",sans-serif}.lt-row[hidden],.lt-rank[hidden]{display:none}
+.lt-rank{margin:22px 0 8px;font:800 16px "Exo 2",sans-serif;color:#fff;display:flex;gap:10px;align-items:center}.lt-pill{font:700 10px Outfit,sans-serif;padding:3px 7px;border-radius:6px;background:rgba(0,217,180,.16);color:#00d9b4}.lt-title i{font-style:normal;font-weight:400;font-size:12px;color:rgba(212,222,238,.5)}.lt-lang{display:flex;gap:2px;padding:3px;border-radius:10px;border:1px solid rgba(255,255,255,.12)}.lt-lang button{min-width:40px;padding:6px 8px;border:0;border-radius:7px;background:none;color:rgba(212,222,238,.6);font:700 12px Outfit,sans-serif;cursor:pointer}.lt-lang button[aria-pressed=true]{background:rgba(0,217,180,.16);color:#00d9b4}.lt-row[hidden],.lt-rank[hidden]{display:none}
 .lt-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:4px 14px;padding:12px 14px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:#0d1322;margin-bottom:8px}
 .lt-row.is-edited{border-color:rgba(240,200,40,.45)}.lt-num{font:700 12px "Exo 2",sans-serif;color:#00d9b4;padding-top:2px}
 .lt-title{font-weight:600;font-size:14px;display:flex;gap:10px;align-items:baseline}.lt-title button{margin-left:auto;font:12px Outfit,sans-serif;color:#f0c828;background:none;border:0;cursor:pointer}

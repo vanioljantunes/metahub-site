@@ -1,7 +1,7 @@
 // node tests/search.test.cjs : accuracy (expected lesson in top 1 / top 3) and latency
 const assert = require('assert');
 const S = require('../app/assets/search-engine.js');
-const L = require('../app/assets/lessons.json');
+const L = require('../app/assets/lessons.json'); // MetaRank EN lessons
 const t0 = performance.now(); const idx = S.build(L); const buildMs = performance.now() - t0;
 const cases = [ // [query, acceptable top-1 nums]
   ['subgroup', ['1.4.4', '2.1.3', '2.2.4']], ['subgrupo', ['2.1.3', '1.4.4']], ['egger', ['2.2.5', '2.3.3']],
@@ -13,7 +13,7 @@ const cases = [ // [query, acceptable top-1 nums]
   ['bivariate', ['2.5.3']], ['grade', ['3.2.2', '3.4.3']], ['heatmap', ['3.2.3']],
   ['single arm proportions code', ['2.2.1']], ['diagnostic code', ['2.5.5', '2.5.6']],
   ['metaregression', ['3.1.1', '3.2.1']], ['write discussion', ['2.4.1']], ['conclusao', ['2.4.5']],
-  ['vies de publicacao', ['2.3.2', '2.2.5']], ['binary forest plot', ['1.2.5']], ['bayesian', ['3.5.2']],
+  ['small study effects', ['2.3.2']], ['binary forest plot', ['1.2.5']], ['bayesian', ['3.5.2']],
 ];
 let top1 = 0, top3 = 0; const miss = [];
 for (const [q, want] of cases) {
@@ -30,3 +30,18 @@ const m = idx.search('subgroup', { all: true });
 assert(m.every((x, i) => i === 0 || x.score <= m[i - 1].score), 'sorted');
 assert(m[0].match > 0.9 && m[0].match <= 1, 'match in range');
 assert(top3 === cases.length, 'every case in top 3');
+
+// all-videos catalog (Courses page): one index per language, tags in that language only
+const V = require('../app/assets/videos.json');
+assert(!V.some(v => v.lang === 'en' && v.tags.some(t => /[ãõçáéíóúâêô]/.test(t))), 'no Portuguese tags on English videos');
+const ix = { en: S.build(V.filter(v => v.lang === 'en')), pt: S.build(V.filter(v => v.lang === 'pt')) };
+const vcases = [ // [lang, query, title fragment expected in top 3]
+  ['pt', 'análise de subgrupo', 'subgrupo'], ['pt', 'viés de publicação', 'viés'], ['pt', 'mediana para média', 'median'],
+  ['pt', 'forest plot', 'forest plot'], ['pt', 'extração de dados', 'xtração de dados'], ['en', 'publication bias', 'publication bias'],
+  ['en', 'median to mean', 'median to mean'], ['en', 'data extraction', 'Data Extraction'],
+];
+for (const [l, q, frag] of vcases) {
+  const top = ix[l].search(q, { limit: 3 }).map(h => h.doc.title);
+  assert(top.some(t => t.toLowerCase().includes(frag.toLowerCase())), `${l} "${q}" -> ${top.join(' | ')}`);
+}
+console.log(`videos: ${V.length}, ${vcases.length}/${vcases.length} language cases in top 3`);

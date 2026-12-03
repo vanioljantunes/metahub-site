@@ -322,3 +322,18 @@ mark.mc-hit { background: rgba(0, 217, 180, .28); color: #fff; border-radius: 3p
   margin-left: auto; font: 700 10.5px Outfit, sans-serif; color: var(--mc-cyan);
   background: rgba(0, 217, 180, .12); border-radius: 5px; padding: 2px 6px;
 }
+
+/* ---------- Courses page: search every video, EN/PT switch ---------- */
+.mc-page.mc-all { padding: 0 0 8px; margin: 0 auto 26px; width: 100%; max-width: 1180px; }
+.mc-all-bar { display: flex; gap: 10px; justify-content: center; margin: 0 auto 14px; max-width: 640px; }
+.mc-all .mc-search { flex: 1; width: auto; height: 46px; border-radius: 12px; }
+.mc-all .mc-status { margin: 0 0 12px; text-align: center; }
+.mc-lang { display: flex; padding: 4px; gap: 2px; border-radius: 12px; background: var(--mc-surface); border: 1px solid var(--mc-line-2); }
+.mc-lang button {
+  min-width: 44px; border: 0; border-radius: 8px; background: none; cursor: pointer;
+  font: 700 13px Outfit, sans-serif; color: var(--mc-dim); transition: background .2s, color .2s;
+}
+.mc-lang button[aria-pressed="true"] { background: rgba(0, 217, 180, .16); color: var(--mc-cyan); }
+.mc-all .mc-card { --rank-color: var(--mc-cyan); }
+.mc-all.is-empty .mc-empty { display: block; }
+body.mc-all-searching .mh-course-carousel { display: none; }
