@@ -17,6 +17,11 @@ document.addEventListener('DOMContentLoaded', function () {
   function clean(t) { return t.trim().replace(/\s+/g, ' ').toLowerCase(); }
   function title(d) { return d.num ? d.title.replace(/^\s*[\d.]+\.?\s*/, '') : d.title; }
   function group(d) { return d.course + ' · ' + d.module; }
+  function heading(d) { // where the video sits inside its section: group, then its lesson or domain
+    return [d.group, d.sub !== d.title && d.sub !== d.module ? d.sub : ''].filter(Boolean).join(' · ');
+  }
+  var CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  var shown = {}; // section open/closed; reset when the filter changes (closed by default, open while filtering)
 
   function persist() {
     var n = Object.keys(edits).length;
@@ -40,36 +45,50 @@ document.addEventListener('DOMContentLoaded', function () {
   function renderRow(d) {
     var row = list.querySelector('[data-id="' + d.id + '"]');
     row.classList.toggle('is-edited', !!edits[d.id]);
-    row.innerHTML = '<span class="lt-num">' + esc(d.num) + '</span>' +
-      '<div class="lt-title">' + esc(title(d)) + '<i>' + esc(d.sub) + '</i>' + (edits[d.id] ? '<button type="button" data-act="undo">Undo edits</button>' : '') + '</div>' +
+    row.innerHTML = '<div class="lt-name">' + (d.num ? '<span class="lt-num">' + esc(d.num) + '</span>' : '') + '<b>' + esc(title(d)) + '</b>' +
+      (edits[d.id] ? '<button type="button" data-act="undo">Undo edits</button>' : '') + '</div>' +
       '<div class="lt-tags">' + d.tags.map(function (t, i) {
         return '<span class="lt-tag">' + esc(t) + '<button type="button" data-rm="' + i + '" aria-label="Remove tag ' + esc(t) + '">×</button></span>';
-      }).join('') + '<input class="lt-add" placeholder="Add tag, Enter" aria-label="Add tag to ' + esc(d.num) + '"></div>';
+      }).join('') + '<input class="lt-add" placeholder="Add tag, Enter" aria-label="Add tag to ' + esc(title(d)) + '"></div>';
   }
 
   function render() {
-    var html = '', g = '';
+    var secs = [], byKey = {};
     docs.forEach(function (d) {
-      if (group(d) !== g) { g = group(d); html += '<h2 class="lt-rank"><span class="lt-pill">' + d.lang.toUpperCase() + '</span>' + esc(g) + '</h2>'; }
-      html += '<div class="lt-row" data-id="' + d.id + '"></div>';
+      var k = group(d), sec = byKey[k];
+      if (!sec) { sec = byKey[k] = { key: k, lang: d.lang, heads: [], byHead: {} }; secs.push(sec); }
+      var h = heading(d), grp = sec.byHead[h];
+      if (!grp) { grp = sec.byHead[h] = { name: h, docs: [] }; sec.heads.push(grp); }
+      grp.docs.push(d);
     });
-    list.innerHTML = html;
+    list.innerHTML = secs.map(function (sec) {
+      return '<section class="lt-sec" data-key="' + esc(sec.key) + '"><button type="button" class="lt-sec-head" aria-expanded="false">' +
+        '<span class="lt-pill">' + sec.lang.toUpperCase() + '</span><b>' + esc(sec.key) + '</b><span class="lt-sec-count"></span>' + CHEV + '</button>' +
+        '<div class="lt-sec-body" hidden>' + sec.heads.map(function (grp) {
+          return '<div class="lt-grp">' + (grp.name ? '<h3>' + esc(grp.name) + '</h3>' : '') +
+            grp.docs.map(function (d) { return '<div class="lt-row" data-id="' + d.id + '"></div>'; }).join('') + '</div>';
+        }).join('') + '</div></section>';
+    }).join('');
     docs.forEach(renderRow);
     applyFilter();
   }
 
   function applyFilter() {
-    var q = MetaSearch.fold(filter.value.trim()), shown = 0;
+    var q = MetaSearch.fold(filter.value.trim()), total = 0;
     docs.forEach(function (d) {
-      var ok = (lang === 'all' || d.lang === lang) && (!q || MetaSearch.fold(d.num + ' ' + d.title + ' ' + d.sub + ' ' + d.tags.join(' ')).indexOf(q) !== -1);
-      list.querySelector('[data-id="' + d.id + '"]').hidden = !ok; if (ok) shown++;
+      var ok = (lang === 'all' || d.lang === lang) && (!q || MetaSearch.fold(d.num + ' ' + d.title + ' ' + d.sub + ' ' + (d.group || '') + ' ' + d.tags.join(' ')).indexOf(q) !== -1);
+      list.querySelector('[data-id="' + d.id + '"]').hidden = !ok; if (ok) total++;
     });
-    list.querySelectorAll('.lt-rank').forEach(function (h) {
-      var el = h.nextElementSibling, any = false;
-      while (el && !el.classList.contains('lt-rank')) { if (!el.hidden) any = true; el = el.nextElementSibling; }
-      h.hidden = !any;
+    list.querySelectorAll('.lt-grp').forEach(function (g) { g.hidden = !g.querySelector('.lt-row:not([hidden])'); });
+    list.querySelectorAll('.lt-sec').forEach(function (sec) {
+      var n = sec.querySelectorAll('.lt-row:not([hidden])').length, key = sec.dataset.key;
+      sec.hidden = !n;
+      sec.querySelector('.lt-sec-count').textContent = n + (n === 1 ? ' video' : ' videos');
+      var open = key in shown ? shown[key] : !!q;
+      sec.querySelector('.lt-sec-body').hidden = !open;
+      sec.querySelector('.lt-sec-head').setAttribute('aria-expanded', String(open));
     });
-    count.textContent = shown + ' of ' + docs.length + ' videos';
+    count.textContent = total + ' of ' + docs.length + ' videos';
   }
 
   // the same ranking students get, with the same 15% floor
@@ -82,6 +101,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   list.addEventListener('click', function (e) {
+    var head = e.target.closest('.lt-sec-head');
+    if (head) { var body = head.nextElementSibling; shown[head.parentNode.dataset.key] = body.hidden; applyFilter(); return; }
     var row = e.target.closest('.lt-row'); if (!row) return;
     var d = docs.find(function (x) { return x.id === row.dataset.id; });
     if (e.target.dataset.rm != null) setTags(d, d.tags.filter(function (_, i) { return i !== +e.target.dataset.rm; }));
@@ -96,7 +117,7 @@ document.addEventListener('DOMContentLoaded', function () {
     setTags(d, d.tags.concat(add));
     list.querySelector('[data-id="' + d.id + '"] .lt-add').focus();
   });
-  filter.addEventListener('input', applyFilter);
+  filter.addEventListener('input', function () { shown = {}; applyFilter(); });
   langBtns.forEach(function (b) {
     b.addEventListener('click', function () {
       lang = b.dataset.lang;
