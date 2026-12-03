@@ -2,7 +2,10 @@
    page: neutral charcoal tokens, Inter, 6-8px radius, no gradients / glows / glass / neon, sentence
    case, subdued sidebar with the accent only on the active icon. theme.js handles what CSS can't
    target (inline gradients, oversized radii). */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+/* Inter, self-hosted (latin, weights 400-700) and preloaded in every page head: the page paints
+   in its final font, no swap */
+@font-face { font-family: Inter; font-style: normal; font-weight: 400 700; font-display: block;
+  src: url("inter-latin.woff2") format("woff2"); }
 
 :root {
   --background: 0 0% 100%; --foreground: 224 38% 6%;
@@ -47,6 +50,35 @@ html, body, main, #root { background: var(--mh-bg) !important; background-image:
   backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
 }
 *::before, *::after { background-image: none !important; }
+
+/* mirrored markup that carried gradients, grids and glows: flattened here, before the first paint,
+   so nothing changes colour once the page has loaded */
+.mh-content, .mh-reference-page, .mh-app-icon, .mh-course-poster, .mh-coordinator, [class*="bg-gradient-"],
+[style*="gradient"] { background-image: none !important; }
+.grid-bg, .grid-glow, .mh-coordinator-glow { display: none !important; }
+.mh-progress-fill { background: var(--mh-accent) !important; }
+[class*="bg-gradient-"] { background-color: var(--mh-card) !important; border-color: var(--mh-line) !important; }
+.mh-course-poster, .rounded-\[13px\], .mh-primary-action, .mh-question, .mh-tutoring-card, .mh-tutoring-tag,
+.mh-survey-card, .mh-survey-card textarea, .mh-optional-cta, .mh-survey-submit, .mh-coordinator,
+.mh-coordinator-role, .rounded-full.px-3, .rounded-full.px-2, .rounded-full.px-2\.5, .h-1.rounded-full,
+.mh-app-icon, .mh-tutoring-pills span { border-radius: 8px !important; }
+/* Tutoring / ICU: app.css scopes a neon cyan primary to .mh-tutoring; use the theme's */
+html .mh-tutoring { --primary: 224 38% 6%; }
+html.dark .mh-tutoring { --primary: 167 45% 55%; }
+.mh-content .mh-tutoring-pills span, .mh-content .mh-tutoring-about-title .mh-tutoring-tag, .mh-content .mh-coordinator-role,
+.mh-content .mh-coordinator-content > .mh-tutoring-tag, .mh-content .mh-coordinator h2 em { color: var(--mh-accent) !important; }
+.mh-content .mh-tutoring-pills span, .mh-content .mh-tutoring-about-title .mh-tutoring-tag, .mh-content .mh-coordinator-role,
+.mh-content .mh-coordinator-content a, .mh-content .mh-tutoring-next, .mh-content .mh-timezones-list, .mh-tutoring-join-icon,
+.mh-tutoring .mh-primary-action, .mh-content .mh-app-icon { border-color: var(--mh-line) !important; }
+.mh-content .mh-timezones-list, .mh-tutoring-join, .bg-card\/80 { background-color: var(--mh-card) !important; }
+.mh-survey .mh-required { color: var(--mh-text-2) !important; }
+/* the reference pages' own palette, pointed at the theme tokens */
+html .mh-content, html.dark .mh-content {
+  --ref-surface: var(--mh-card); --ref-border: var(--mh-line); --ref-border-hover: var(--mh-line-strong);
+  --ref-text: var(--mh-text); --ref-heading: var(--mh-text); --ref-dim: var(--mh-text-2); --ref-cyan: var(--mh-accent);
+}
+html.dark .mh-content, html.dark .mh-reference-page { background-color: var(--mh-bg) !important; }
+.bg-card\/60 { background-color: var(--mh-card) !important; }
 
 /* ---------- typography: Inter, natural case, hierarchy by size and weight ---------- */
 body, body *:not(code):not(pre):not(kbd):not(samp):not(.font-mono):not(svg):not(svg *) {
