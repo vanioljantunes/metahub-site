@@ -7,20 +7,21 @@
 :root {
   --background: 0 0% 100%; --foreground: 224 38% 6%;
   --card: 0 0% 100%; --card-foreground: 224 38% 6%; --popover: 0 0% 100%; --popover-foreground: 224 38% 6%;
-  --primary: 167 45% 32%; --primary-foreground: 0 0% 100%;
-  --secondary: 220 31% 94%; --secondary-foreground: 224 38% 6%;
-  --muted: 220 33% 96%; --muted-foreground: 221 16% 35%;
-  --accent: 220 31% 94%; --accent-foreground: 224 38% 6%;
-  --border: 220 25% 88%; --input: 220 25% 88%; --ring: 167 45% 32%;
+  --primary: 224 38% 6%; --primary-foreground: 0 0% 100%;
+  --secondary: 220 43% 93%; --secondary-foreground: 224 38% 6%;
+  --muted: 223 47% 97%; --muted-foreground: 221 16% 35%;
+  --accent: 220 43% 93%; --accent-foreground: 224 38% 6%;
+  --border: 219 29% 87%; --input: 219 29% 87%; --ring: 224 38% 6%;
   --brand-blue: 210 25% 45%; --brand-orange: 35 35% 45%;
   --radius: .5rem;
-  --sidebar-background: 220 33% 96%; --sidebar-foreground: 224 38% 6%; --sidebar-primary: 167 45% 32%;
-  --sidebar-primary-foreground: 0 0% 100%; --sidebar-accent: 219 32% 91%; --sidebar-accent-foreground: 224 38% 6%;
-  --sidebar-border: 220 25% 88%; --sidebar-ring: 167 45% 32%;
-  /* white base; #090C14 is the strong colour (headings, text), its light tints replace the grays */
-  --mh-bg: #ffffff; --mh-side: #f3f5f9; --mh-card: #ffffff; --mh-line: #d9dee8;
-  --mh-text: #090c14; --mh-text-2: #4b5468; --mh-accent: #2f8f7b; --mh-accent-ink: #ffffff;
-  --mh-hover: #eceff5; --mh-active: #e2e7f0; --mh-line-strong: #aab3c5;
+  --sidebar-background: 216 42% 95%; --sidebar-foreground: 224 38% 6%; --sidebar-primary: 224 38% 6%;
+  --sidebar-primary-foreground: 0 0% 100%; --sidebar-accent: 219 40% 90%; --sidebar-accent-foreground: 224 38% 6%;
+  --sidebar-border: 219 29% 87%; --sidebar-ring: 224 38% 6%;
+  /* monochrome light: white base, #090C14 is the strong colour (headings, buttons, selected
+     states), its light tints replace the grays; the teal accent is kept for dark mode only */
+  --mh-bg: #ffffff; --mh-side: #eef2f8; --mh-card: #ffffff; --mh-line: #d3dae7;
+  --mh-text: #090c14; --mh-text-2: #4b5468; --mh-accent: #090c14; --mh-accent-ink: #ffffff;
+  --mh-hover: #e6ebf5; --mh-active: #dce3f0; --mh-line-strong: #9aa6bd;
 }
 .dark {
   --background: 224 38% 6%; --foreground: 220 22% 92%;

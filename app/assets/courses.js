@@ -59,28 +59,24 @@
     rank.classList.toggle('is-open', open);
     rank.querySelector('.mc-rank-head').setAttribute('aria-expanded', String(open));
   }
-  // one rank open at a time; returns true when a rank above it was closed (the page shifts)
+  // one rank open at a time, in one step: the others snap shut and this one snaps open (its
+  // domains fade in), so the page has its final height before the scroll starts
   function openOnly(rank) {
-    var shifted = false;
     ranks.forEach(function (o) {
-      if (o === rank || !o.classList.contains('is-open')) return;
-      if (o.compareDocumentPosition(rank) & Node.DOCUMENT_POSITION_FOLLOWING) shifted = true;
-      setOpen(o, false);
+      if (o !== rank && !o.classList.contains('is-open')) return;
+      o.classList.add('is-instant'); setOpen(o, o === rank);
+      o.offsetHeight; o.classList.remove('is-instant');
     });
-    setOpen(rank, true);
     expandAll.setAttribute('aria-pressed', 'false');
     expandAll.setAttribute('aria-label', 'Expand all ranks');
-    return shifted;
   }
-  function glide(rank, wait) { // after the collapse above settles (.45s), so the target holds still
-    setTimeout(function () {
-      rank.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    }, wait ? 470 : 0);
+  function glide(rank) {
+    rank.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
   ranks.forEach(function (r) {
     r.querySelector('.mc-rank-head').addEventListener('click', function () {
       if (r.classList.contains('is-open')) setOpen(r, false);
-      else if (openOnly(r)) glide(r, true);
+      else { var top = r.getBoundingClientRect().top; openOnly(r); if (r.getBoundingClientRect().top !== top) glide(r); }
       markCurrent(r);
     });
   });
@@ -109,7 +105,7 @@
     c.addEventListener('click', function () {
       var r = page.querySelector('.mc-rank[data-rank="' + c.getAttribute('data-rank') + '"]');
       if (search.value) { search.value = ''; runSearch(); }
-      glide(r, openOnly(r)); markCurrent(r);
+      openOnly(r); glide(r); markCurrent(r);
     });
   });
   window.addEventListener('resize', movePill);

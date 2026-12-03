@@ -3,7 +3,7 @@
 // the page is parsed, and again for nodes added later (search results, dialogs).
 (function () {
   var dark = document.documentElement.classList.contains('dark');
-  var LINE = dark ? '#232a38' : '#d9dee8';
+  var LINE = dark ? '#232a38' : '#d3dae7';
   function hsl(c) { // [h, s, l, alpha] of an rgb()/rgba() string
     var m = c && c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
     if (!m) return null;
@@ -17,7 +17,7 @@
   function saturated(c) { var v = hsl(c); return !!v && v[3] >= 0.15 && v[1] > 0.45 && v[2] > 0.2 && v[2] < 0.85; } // neon category colours
   function teal(c) { var v = hsl(c); return !!v && v[0] >= 150 && v[0] <= 190; }
   var BG = dark ? '#090c14' : '#ffffff', CARD = dark ? '#121724' : '#ffffff';
-  var TEXT2 = dark ? '#9aa3b2' : '#4b5468', ACCENT = dark ? '#56c5ad' : '#2f8f7b', INK = dark ? '#142a22' : '#ffffff';
+  var TEXT2 = dark ? '#9aa3b2' : '#4b5468', ACCENT = dark ? '#56c5ad' : '#090c14', INK = dark ? '#142a22' : '#ffffff';
   // the navy dark palette is itself blue-tinted: surfaces already on a theme token are left alone
   var TOKENS = {};
   if (dark) {

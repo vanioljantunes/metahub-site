@@ -245,7 +245,8 @@
 mark.mc-hit { background: color-mix(in srgb, var(--mh-accent) 28%, transparent); color: var(--mh-text); border-radius: 3px; padding: 0 1px; }
 
 /* opening a rank: domains rise in one after another */
-.mc-rank.is-open .mc-domain { animation: mc-rise .5s var(--mc-ease) both; animation-delay: calc(var(--i) * 55ms + 80ms); }
+.mc-rank.is-open .mc-domain { animation: mc-rise .3s var(--mc-ease) both; }
+.mc-rank.is-instant .mc-rank-body { transition: none; }
 @keyframes mc-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
 /* page entrance */
