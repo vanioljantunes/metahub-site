@@ -60,3 +60,33 @@
   .ls-head { flex-direction: column; }
   .ls-play { font-size: 12px; }
 }
+
+/* Meta-Analysis Academy modules (academy-modules.html): plain accordion, no numbering or timeline */
+.ac-page { width: 100%; max-width: 920px; margin: 0 auto; padding: 24px 40px 56px; color: var(--mh-text); }
+.ac-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+.ac-head h1 { font-size: 28px; font-weight: 620; margin: 0 0 6px; }
+.ac-head p { margin: 0; color: var(--mh-text-2); font-size: 14px; }
+.ac-lang { flex: none; font-size: 12.5px; padding: 6px 11px; border-radius: 6px; border: 1px solid var(--mh-line); color: var(--mh-text); text-decoration: none; background: var(--mh-card); }
+.ac-lang:hover { background: var(--mh-hover); }
+.ac-count { margin: 22px 0 10px; font-size: 12px; font-weight: 600; color: var(--mh-text-2); }
+.ac-modules { display: flex; flex-direction: column; gap: 8px; }
+.ac-module { border: 1px solid var(--mh-line); border-radius: 8px; background: var(--mh-card); }
+.ac-module-head { width: 100%; display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: none; border: 0; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.ac-module-head:hover { background: var(--mh-hover); border-radius: 8px; }
+.ac-module-head svg { flex: none; color: var(--mh-text-2); transition: transform .2s; }
+.ac-module.is-open .ac-module-head svg { transform: rotate(180deg); }
+.ac-module-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.ac-module-text b { font-size: 15px; font-weight: 600; }
+.ac-module-text small { font-size: 12px; color: var(--mh-text-2); }
+.ac-bar { display: block; width: min(240px, 60%); height: 3px; border-radius: 2px; background: var(--mh-hover); margin-top: 5px; overflow: hidden; }
+.ac-bar i { display: block; height: 100%; background: var(--mh-accent); }
+.ac-module-body { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .25s ease; }
+.ac-module-body > div { overflow: hidden; }
+.ac-module.is-open .ac-module-body { grid-template-rows: 1fr; }
+.ac-module.is-open .ac-module-body > div { padding: 0 10px 10px; border-top: 1px solid var(--mh-line); }
+.ac-lesson { display: flex; align-items: center; gap: 10px; padding: 10px 8px; border-radius: 6px; color: var(--mh-text); text-decoration: none; font-size: 13.5px; }
+.ac-lesson:first-child { margin-top: 8px; }
+.ac-lesson:hover { background: var(--mh-hover); }
+.ac-lesson > span:nth-child(2) { flex: 1; min-width: 0; }
+.ac-lesson small { flex: none; font-size: 12px; color: var(--mh-text-2); }
+@media (max-width: 700px) { .ac-page { padding: 18px 15px 40px; } .ac-head { flex-direction: column; } .ac-head h1 { font-size: 23px; } }

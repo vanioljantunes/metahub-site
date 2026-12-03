@@ -39,7 +39,11 @@
       a.removeAttribute('target');
     });
     if (mods.length) fetch('assets/videos.json').then(function (r) { return r.json(); }).then(function (v) {
-      mods.forEach(function (p) { var first = v.find(function (x) { return x.href.indexOf('modules/' + p[1] + '/') !== -1; }); if (first) p[0].setAttribute('href', 'lesson.html?id=' + first.id); });
+      mods.forEach(function (p) {
+        var first = v.find(function (x) { return x.href.indexOf('modules/' + p[1] + '/') !== -1; });
+        // an Academy module opens its module list, any other module its first lesson
+        if (first) p[0].setAttribute('href', first.module === 'Meta-Analysis Academy' ? 'academy-modules.html?lang=' + first.lang : 'lesson.html?id=' + first.id);
+      });
     });
   }
   localize();

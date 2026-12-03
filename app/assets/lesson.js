@@ -11,7 +11,7 @@
   function ext(f) { return (f.name.split('.').pop() || '').toUpperCase(); }
   function back(v) { // where "All modules" goes
     if (/MetaRank/i.test(v.module)) return 'metarank.html';
-    if (/Meta-Analysis Academy/.test(v.module)) return 'academy.html';
+    if (/Meta-Analysis Academy/.test(v.module)) return 'academy-modules.html?lang=' + v.lang;
     if (/Monthly|Eventos Mensais/.test(v.module)) return 'monthly.html';
     return 'courses.html';
   }
