@@ -52,7 +52,11 @@ STYLE = '''<style>
 .lt-sec .lt-grp:last-child .lt-row:last-child{border-bottom:0}
 .lt-sec .lt-row.is-edited{box-shadow:inset 3px 0 0 var(--mh-text-2);padding-left:10px}
 .lt-name{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;font-size:13.5px}.lt-name b{font-weight:600}
-.lt-name button{margin-left:auto;font:12px Inter,sans-serif;color:var(--mh-text-2);background:none;border:0;cursor:pointer}
+.lt-actions{margin-left:auto;display:flex;gap:4px;flex:none}
+.lt-actions a,.lt-actions button{font:500 12px Inter,sans-serif;color:var(--mh-text-2);background:none;border:1px solid var(--mh-line);border-radius:6px;padding:3px 8px;text-decoration:none;cursor:pointer}
+.lt-actions a:hover,.lt-actions button:hover{background:var(--mh-hover);color:var(--mh-text)}
+.lt-actions .lt-edit{color:var(--mh-text);border-color:var(--mh-line-strong)}
+@media (max-width:767px){.lt-name{flex-wrap:wrap}.lt-actions{margin-left:0;width:100%}}
 .lt-sec .lt-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 @media (max-width:767px){.lt-page{padding:20px 14px 60px}.lt-test label{flex-direction:column;align-items:stretch}.lt-row{grid-template-columns:1fr}.lt-tags{grid-column:1}}
 </style>'''

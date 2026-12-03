@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
   function heading(d) { // where the video sits inside its section: group, then its lesson or domain
     return [d.group, d.sub !== d.title && d.sub !== d.module ? d.sub : ''].filter(Boolean).join(' · ');
   }
+  // the platform edits a lesson in a pop-up of its course's admin page; there is no per-lesson address
+  function editUrl(d) { var m = d.href.match(/^(https:\/\/[^/]+)\/showcases\/([0-9a-f-]+)/); return m ? m[1] + '/admin/showcases/' + m[2] : ''; }
   var CHEV = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   var shown = {}; // section open/closed; reset when the filter changes (closed by default, open while filtering)
 
@@ -46,7 +48,11 @@ document.addEventListener('DOMContentLoaded', function () {
     var row = list.querySelector('[data-id="' + d.id + '"]');
     row.classList.toggle('is-edited', !!edits[d.id]);
     row.innerHTML = '<div class="lt-name">' + (d.num ? '<span class="lt-num">' + esc(d.num) + '</span>' : '') + '<b>' + esc(title(d)) + '</b>' +
-      (edits[d.id] ? '<button type="button" data-act="undo">Undo edits</button>' : '') + '</div>' +
+      '<span class="lt-actions">' + (edits[d.id] ? '<button type="button" data-act="undo">Undo edits</button>' : '') +
+      '<a href="lesson.html?id=' + d.id + '">Watch</a>' +
+      '<a href="' + esc(d.href) + '" target="_blank" rel="noopener" data-live>Platform ↗</a>' +
+      (editUrl(d) ? '<a class="lt-edit" href="' + esc(editUrl(d)) + '" target="_blank" rel="noopener" title="Thumbnail, title, description, video, delete: in the course manager">Edit ↗</a>' : '') +
+      '</span></div>' +
       '<div class="lt-tags">' + d.tags.map(function (t, i) {
         return '<span class="lt-tag">' + esc(t) + '<button type="button" data-rm="' + i + '" aria-label="Remove tag ' + esc(t) + '">×</button></span>';
       }).join('') + '<input class="lt-add" placeholder="Add tag, Enter" aria-label="Add tag to ' + esc(title(d)) + '"></div>';

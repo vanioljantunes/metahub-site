@@ -32,7 +32,7 @@
     var mods = [];
     (scope || document).querySelectorAll('a[href*="metahub.metaanalysisacademy.com/showcases/"]').forEach(function (a) {
       var h = a.getAttribute('href'), l = h.match(/[?&]lesson=([0-9a-f-]+)/), s = h.match(/submodules\/([0-9a-f-]+)/), m = h.match(/modules\/([0-9a-f-]+)/);
-      if (a.closest('.ls-player, .ls-file')) return; // "watch / download in the members area" stays external
+      if (a.closest('.ls-player, .ls-file') || a.hasAttribute('data-live')) return; // links meant for the members area stay external
       if (l) a.setAttribute('href', 'lesson.html?id=' + l[1]);
       else if (s) a.setAttribute('href', 'lesson.html?sub=' + s[1]);
       else if (m) mods.push([a, m[1]]);
