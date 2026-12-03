@@ -311,3 +311,9 @@ mark.mc-hit { background: rgba(0, 217, 180, .28); color: #fff; border-radius: 3p
   .mc-page *, .mc-page *::before, .mc-page *::after, .mh-sidebar { animation: none !important; transition: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
 }
+
+/* ---------- Explore courses carousel: smoother slide, wrapping card fades. Kept under
+   reduced motion on purpose (operator request): a short slide, no flashing. ---------- */
+.mh-course-slide { transition: transform .55s cubic-bezier(.22, .8, .24, 1), opacity .45s ease; }
+.mh-course-slide .mh-course-poster { transition: transform .55s cubic-bezier(.22, .8, .24, 1), box-shadow .35s; }
+.mh-course-slide.is-wrap { transition: none; opacity: 0; }

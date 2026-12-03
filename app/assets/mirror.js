@@ -41,7 +41,12 @@
     var render = function () {
       slides.forEach(function (s, k) {
         var p = ((k - i) % n + n) % n; if (p > n / 2) p -= n;
+        var prev = parseFloat(s.style.getPropertyValue('--pos'));
+        // a card wrapping to the other end fades in there instead of sliding across the stage
+        var wrap = Math.abs(p - prev) > 1;
+        if (wrap) s.classList.add('is-wrap');
         s.style.setProperty('--pos', p); s.classList.toggle('is-active', k === i);
+        if (wrap) { void s.offsetWidth; s.classList.remove('is-wrap'); }
       });
       dots.forEach(function (d, k) { d.setAttribute('aria-pressed', String(k === i)); });
     };
