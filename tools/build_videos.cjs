@@ -20,12 +20,22 @@ for (const l of c.lessons) {
     id: l.id, num, title: l.title.trim(), lang: PT.test(show.title) ? 'pt' : 'en', course: show.title.trim(),
     module: (top || m).title.trim(), sub: s.title.trim(),
     href: `https://metahub.metaanalysisacademy.com/showcases/${show.id}/modules/${m.id}/submodules/${s.id}?lesson=${l.id}`,
-    thumb: l.thumbnail_url || '', tags: tags[l.id] || [],
+    thumb: l.thumbnail_url || '', tags: tags[l.id] || [], kind: '',
     _o: [ord(show), ord(top || m), top ? ord(m) : 0, ord(s), ord(l)],
   });
 }
 out.sort((a, b) => { for (let k = 0; k < 5; k++) if (a._o[k] !== b._o[k]) return a._o[k] - b._o[k]; return a.title.localeCompare(b.title); });
 out.forEach(v => delete v._o);
+// kind of class, read by the search intent boost: writing > practice (hands-on, code) > theory
+const f = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const WRITING = /\b(writ\w*|escrev\w*|escrita|report\w*|reportar|relatar|relato\w*|relatorio\w*|rebuttal|carta resposta|abstract|discussion|discussao|conclusion|conclusao)\b/;
+const PRACTICE = /\b(run\w*|rodar|rodando|code|codigo|how to (make|create|perform|import|install|handle|convert|edit|calculate|extract|use|build|plot)|como (fazer|criar|calcular|converter|editar|importar|instalar|extrair|usar)|step by step|passo a passo|tutorial|workshop|hands.on|practic\w*|pratica|dataset|rstudio|stata|review manager|metagen|metabin|metacont|metaprop|metamean|netmeta|mada|dosresmeta|metareg|byvar|metainf|revman|ggplot\w*|in r|no r|meta-analise no r)\b/;
+const THEORY = /\b(what (is|are)|o que (e|sao)|theory|teoria|why|por que|concept\w*|conceito\w*|introduction|introducao|overview|explain\w*|entend\w*)\b/;
+out.forEach(v => {
+  const t = f(v.title), all = f(v.title + ' ' + v.tags.join(' | ') + ' ' + v.sub);
+  v.kind = WRITING.test(t) ? 'writing' : PRACTICE.test(all) ? 'practice' : THEORY.test(all) ? 'theory' : WRITING.test(all) ? 'writing' : '';
+});
 fs.writeFileSync(path.join(root, 'app/assets/videos.json'), JSON.stringify(out).replace(/},{/g, '},\n{'));
 const untagged = out.filter(v => !v.tags.length).length;
+console.log('kinds', JSON.stringify(out.reduce((m, v) => (m[v.kind || 'other'] = (m[v.kind || 'other'] || 0) + 1, m), {})));
 console.log(`videos.json: ${out.length} videos (en ${out.filter(v => v.lang === 'en').length}, pt ${out.filter(v => v.lang === 'pt').length}), untagged ${untagged}`);

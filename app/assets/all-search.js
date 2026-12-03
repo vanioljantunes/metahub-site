@@ -25,6 +25,13 @@
     return out;
   }
 
+  // MetaHub English/Portuguese hold several courses as modules; name the course, not the showcase
+  var MODULE_NAME = { 'MetaRank Content': 'MetaRank', 'Conteúdos do MetaRank': 'MetaRank' };
+  function courseOf(v) {
+    var name = /^MetaHub (English|Portuguese)$/.test(v.course) ? (MODULE_NAME[v.module] || v.module) : v.course;
+    return name.replace(/\s*\(PT\)$|\s+PT$/, '').trim();
+  }
+
   function card(v, words, match) {
     var a = document.createElement('a');
     a.className = 'mc-card';
@@ -35,7 +42,7 @@
       '<div class="mc-card-body"><span class="mc-meta">' + (v.num ? '<span class="mc-num">' + esc(v.num) + '</span>' : '') +
       '<span class="mc-match" title="How closely this video matches your search">' + Math.round(match * 100) + '%</span></span>' +
       '<h3>' + marks(title, words) + '</h3>' +
-      '<span class="mc-card-where">' + esc(v.course) + ' · ' + esc(v.sub) + '</span></div>';
+      '<span class="mc-card-where">' + esc(v.sub) + '</span></div>';
     return a;
   }
 
@@ -46,10 +53,23 @@
     results.innerHTML = '';
     if (!q) { status.textContent = ''; box.classList.remove('is-empty'); return; }
     if (!indexes) { status.textContent = 'Loading videos…'; return; }
-    var words = q.split(/[^a-z0-9.]+/).filter(function (w) { return w.length > 2; }), hits = 0;
+    var words = MetaSearch.tokens(raw).filter(function (w) { return w.length > 2; }), hits = 0;
+    // grouped by the course a video comes from; groups ordered by their best match
+    var groups = new Map();
     indexes[lang].search(raw, { all: true }).forEach(function (h) {
       if (h.match < MIN_MATCH) return;
-      results.appendChild(card(h.doc.v, words, h.match)); hits++;
+      var name = courseOf(h.doc.v), g = groups.get(name);
+      if (!g) groups.set(name, g = { cards: [], titles: new Set() });
+      if (g.titles.has(h.doc.v.title)) return; // same video listed in two places (CV Premium)
+      g.titles.add(h.doc.v.title);
+      g.cards.push(card(h.doc.v, words, h.match)); hits++;
+    });
+    groups.forEach(function (g, name) {
+      var sec = document.createElement('section');
+      sec.className = 'mc-group';
+      sec.innerHTML = '<h3 class="mc-group-head">' + esc(name) + '<span>' + g.cards.length + '</span></h3><div class="mc-group-grid"></div>';
+      g.cards.forEach(function (c) { sec.lastChild.appendChild(c); });
+      results.appendChild(sec);
     });
     status.textContent = hits + (hits === 1 ? ' video found' : ' videos found') + (lang === 'pt' ? ' in Portuguese' : ' in English');
     box.classList.toggle('is-empty', !hits);

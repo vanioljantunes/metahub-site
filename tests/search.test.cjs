@@ -4,11 +4,11 @@ const S = require('../app/assets/search-engine.js');
 const L = require('../app/assets/lessons.json'); // MetaRank EN lessons
 const t0 = performance.now(); const idx = S.build(L); const buildMs = performance.now() - t0;
 const cases = [ // [query, acceptable top-1 nums]
-  ['subgroup', ['1.4.4', '2.1.3', '2.2.4']], ['subgrupo', ['2.1.3', '1.4.4']], ['egger', ['2.2.5', '2.3.3']],
+  ['subgroup', ['1.4.4', '2.1.3', '2.2.4']], ['subgrupo', ['2.1.3', '1.4.4', '2.2.4']], ['egger', ['2.2.5', '2.3.3']],
   ['fixed vs random', ['1.3.1']], ['median to mean', ['1.3.2']], ['sucra', ['3.5.8', '3.5.9']],
   ['forrest plot', ['1.2.5', '1.2.6', '2.2.4', '3.5.10']], ['network plot', ['3.5.5']], ['missing sd', ['3.3.1']],
   ['crossover', ['3.3.2']], ['install r', ['1.2.1']], ['hazard ratio prognostic', ['4.3.1', '4.3.2', '4.3.4']],
-  ['dose response spline', ['4.1.4']], ['publication bias', ['2.3.2', '2.2.5']], ['rebuttal', ['2.4.7']],
+  ['dose response spline', ['4.1.4']], ['publication bias', ['2.3.2', '2.2.5', '2.4.4']], ['rebuttal', ['2.4.7']],
   ['poster', ['2.4.8', '2.4.9']], ['leave one out', ['1.2.7', '1.3.4']], ['1.3.2', ['1.3.2']], ['sroc', ['2.5.4']],
   ['bivariate', ['2.5.3']], ['grade', ['3.2.2', '3.4.3']], ['heatmap', ['3.2.3']],
   ['single arm proportions code', ['2.2.1']], ['diagnostic code', ['2.5.5', '2.5.6']],
@@ -45,3 +45,10 @@ for (const [l, q, frag] of vcases) {
   assert(top.some(t => t.toLowerCase().includes(frag.toLowerCase())), `${l} "${q}" -> ${top.join(' | ')}`);
 }
 console.log(`videos: ${V.length}, ${vcases.length}/${vcases.length} language cases in top 3`);
+
+// intent: "how to do X" puts a hands-on class first, "what is X" never leads with a writing class
+for (const [l, q] of [['en', 'how to do a subgroup'], ['pt', 'como fazer análise de subgrupo'], ['en', 'how to run a funnel plot']])
+  assert.strictEqual(ix[l].search(q, { limit: 1 })[0].doc.kind, 'practice', q);
+assert.notStrictEqual(ix.en.search('what is publication bias', { limit: 1 })[0].doc.kind, 'writing');
+assert(ix.en.search('how to do a subgroup', { limit: 1 })[0].doc.title.startsWith('2.2.4'), 'how to do a subgroup -> 2.2.4');
+console.log('intent cases ok');

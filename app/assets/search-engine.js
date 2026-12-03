@@ -8,7 +8,8 @@
   var FIELD_W = { title: 3, tags: 2.4, domain: 0.5, rank: 0.3 };
   var STOP = new Set(('a an and are as at be by do for from how i in is it of on or the to what when which why with ' +
     'your you vs this that its into can does should ' +
-    'o os as um uma de da do das dos e em no na nos nas para por com como que qual quais se ao aos').split(' '));
+    'o os as um uma de da do das dos e em no na nos nas para por com como que qual quais se ao aos ' +
+    'fazer faco faz explain explique explicar sobre about').split(' '));
 
   function fold(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
   function stem(t) { // light EN/PT plural and suffix folding: plots->plot, analyses->analys, transformacoes->transformaca
@@ -43,16 +44,28 @@
     return prev[b.length];
   }
 
+  // what kind of class the query asks for; the filler words that carry it are dropped as stop words
+  var INTENT = [
+    ['practice', /\b(how (to|do i|can i|do you)( \w+)? (do|run|make|perform|create|code|use|build|fit|calculate|conduct|plot|draw|edit)|run|running|code|tutorial|step by step|hands on|como (fazer|rodar|criar|calcular|usar|plotar|editar)|rodar|rodando|codigo|passo a passo|na pratica)\b/],
+    ['theory', /\b(what (is|are)|why|theory|concept|meaning|o que (e|sao)|por que|porque|teoria|conceito|significa)\b/],
+    ['writing', /\b(write|writing|report|reporting|escrever|escrita|redigir|reportar|relatar)\b/],
+  ];
+  function intent(q) { for (var k = 0; k < INTENT.length; k++) if (INTENT[k][1].test(q)) return INTENT[k][0]; return null; }
+
   function build(docs) {
-    var post = new Map(); // term -> Map(docIndex -> best field weight)
+    var post = new Map(); // term -> Map(docIndex -> weight: best field + a quarter of the others)
     var phrases = [];     // per doc: folded title + tag strings, for phrase bonus
     docs.forEach(function (d, i) {
       var fields = { title: d.title, tags: (d.tags || []).join(' | '), domain: d.domain || '', rank: d.rank || '' };
+      var seenIn = new Map(); // term -> fields it appears in, so a word in title AND tags outranks title only
       Object.keys(fields).forEach(function (f) {
-        tokens(fields[f]).forEach(function (t) {
-          var m = post.get(t); if (!m) post.set(t, m = new Map());
-          m.set(i, Math.max(m.get(i) || 0, FIELD_W[f]));
-        });
+        tokens(fields[f]).forEach(function (t) { var a = seenIn.get(t); if (!a) seenIn.set(t, a = new Set()); a.add(f); });
+      });
+      seenIn.forEach(function (fs, t) {
+        var best = 0, sum = 0;
+        fs.forEach(function (f) { best = Math.max(best, FIELD_W[f]); sum += FIELD_W[f]; });
+        var m = post.get(t); if (!m) post.set(t, m = new Map());
+        m.set(i, best + 0.25 * (sum - best));
       });
       phrases[i] = [fold(d.title)].concat((d.tags || []).map(fold));
     });
@@ -92,6 +105,7 @@
       }
       var qt = tokens(raw);
       if (!qt.length) return [];
+      var want = intent(raw);
       var scores = new Map(), cover = new Map(), ideal = 0;
       qt.forEach(function (q, qi) {
         var seen = new Map(), best = 0;
@@ -113,6 +127,8 @@
         var c = cover.get(i) / qt.length;
         s *= c; // closest class covers every word of the query
         if (qt.length > 1 && phrases[i].some(function (p) { return p.indexOf(raw) !== -1; })) s *= 1.35;
+        // "how to do X" prefers the hands-on class on X, "what is X" the theory one
+        if (want && docs[i].kind === want) s *= 1.3; else if (want && docs[i].kind) s *= 0.9;
         res.push({ i: i, score: s });
       });
       res.sort(function (a, b) { return b.score - a.score || a.i - b.i; });
@@ -126,5 +142,5 @@
     }
     return { search: search, size: N, terms: vocab.length };
   }
-  return { build: build, tokens: tokens, fold: fold };
+  return { build: build, tokens: tokens, fold: fold, intent: intent };
 });

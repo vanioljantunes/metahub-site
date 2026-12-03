@@ -170,7 +170,7 @@
     box.classList.toggle('has-value', !!q);
     page.classList.toggle('is-searching', !!q);
     results.innerHTML = '';
-    var hits = 0, words = q.split(/[^a-z0-9.]+/).filter(function (w) { return w.length > 2; });
+    var hits = 0, words = (window.MetaSearch ? MetaSearch.tokens(raw) : q.split(/\s+/)).filter(function (w) { return w.length > 2; });
     if (q && engine) {
       engine.search(raw, { all: true }).forEach(function (h) {
         var e = byId.get(h.doc.id);
