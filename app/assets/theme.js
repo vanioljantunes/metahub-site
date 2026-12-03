@@ -28,7 +28,7 @@
       el.style.backgroundImage = 'none';
       // a button whose only fill was the gradient becomes a solid, desaturated primary button
       var clear = (hsl(cs.backgroundColor) || [0, 0, 0, 0])[3] < 0.1;
-      if (clear && el.matches('a, button, [role="button"]') && bi.indexOf('gradient') !== -1) { el.style.backgroundColor = ACCENT; el.style.color = INK; }
+      if (clear && el.matches('a, button, [role="button"]') && bi.indexOf('gradient') !== -1 && el.offsetHeight <= 56) { el.style.backgroundColor = ACCENT; el.style.color = INK; }
     }
     // blue-tinted dark surfaces -> neutral charcoal
     var bg = hsl(cs.backgroundColor);
@@ -46,6 +46,11 @@
   }
   function sweep(root) { if (root.nodeType !== 1) return; fix(root); root.querySelectorAll('*').forEach(fix); }
   function run() {
+    // theme toggle (sidebar sun/moon): remembered, applied in <head> before paint, reload re-sweeps colours
+    document.querySelectorAll('.mh-theme').forEach(function (b) {
+      b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+      b.addEventListener('click', function () { localStorage.setItem('mh-theme', dark ? 'light' : 'dark'); location.reload(); });
+    });
     sweep(document.body);
     new MutationObserver(function (list) {
       list.forEach(function (m) { m.addedNodes.forEach(sweep); });

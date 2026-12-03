@@ -92,7 +92,7 @@ ev_html = ''.join(
     f'<div class="hd-event-body"><div class="hd-date">{e(ev["day"])}<small>{e(ev["mon"])}</small></div>'
     f'<div><h3>{e(ev["title"])}</h3><p>{e(ev["meta"])}</p></div></div></a>' for ev in events)
 cl_html = ''.join(
-    f'<a class="hd-course" href="{e(c["href"])}"><div class="hd-thumb"><img src="{e(c["thumb"])}" alt="" loading="lazy" onerror="this.remove()"></div>'
+    f'<a class="hd-course" href="{e(c["href"])}"><div class="hd-thumb" data-label="{e(c["course"])}"><img src="{e(c["thumb"])}" alt="" loading="lazy" onerror="this.remove()"></div>'
     f'<div><h3>{e(c["title"])}</h3><p>{e(c["course"])} · {e(c["date"])}</p></div></a>' for c in classes)
 
 MAIN_INNER = (

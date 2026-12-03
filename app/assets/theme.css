@@ -76,3 +76,7 @@ h1 { letter-spacing: -.02em !important; }
 
 /* ---------- cards: neutral surface, 1px border ---------- */
 .mh-newly-card, .mh-upcoming-card { background: var(--mh-card) !important; border: 1px solid var(--mh-line) !important; border-radius: 8px !important; }
+
+/* First Steps service tiles: neutral cards, icon keeps a small accent */
+.mh-service-tile { background: var(--mh-card) !important; color: var(--mh-text) !important; border: 1px solid var(--mh-line) !important; border-radius: 8px !important; }
+.mh-service-tile:hover { background: var(--mh-hover) !important; }
