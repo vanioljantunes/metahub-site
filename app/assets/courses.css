@@ -369,7 +369,7 @@ body.mc-all-searching .mh-course-carousel { display: none; }
 /* Courses / Academy: 16:9 charcoal program cards instead of portrait posters */
 .mc-programs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; width: 100%; max-width: 1180px; margin: 8px auto 0; }
 .mc-program { display: flex; flex-direction: column; background: var(--mh-card); border: 1px solid var(--mh-line); border-radius: 8px; overflow: hidden; color: var(--mh-text); text-decoration: none; }
-.mc-program:hover { border-color: #525650; }
+.mc-program:hover { border-color: var(--mh-line-strong); }
 .mc-program-art { aspect-ratio: 16 / 9; background: var(--mh-side); border-bottom: 1px solid var(--mh-line); display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px; }
 .mc-program-art span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--mh-active); color: var(--mh-accent); }
 .mc-program-art b { font-size: 22px; font-weight: 600; line-height: 1.2; }

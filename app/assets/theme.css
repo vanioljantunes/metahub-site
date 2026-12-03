@@ -19,23 +19,23 @@
   --sidebar-border: 220 6% 86%; --sidebar-ring: 167 45% 32%;
   --mh-bg: #fafafa; --mh-side: #f3f3f4; --mh-card: #ffffff; --mh-line: #dcdde0;
   --mh-text: #18191b; --mh-text-2: #5d6066; --mh-accent: #2f8f7b; --mh-accent-ink: #ffffff;
-  --mh-hover: #ececee; --mh-active: #e3e6e5;
+  --mh-hover: #ececee; --mh-active: #e3e6e5; --mh-line-strong: #b9bbc0;
 }
 .dark {
-  --background: 220 7% 8%; --foreground: 240 2% 91%;
-  --card: 220 5% 11%; --card-foreground: 240 2% 91%; --popover: 220 5% 11%; --popover-foreground: 240 2% 91%;
+  --background: 224 38% 6%; --foreground: 220 22% 92%;
+  --card: 223 33% 11%; --card-foreground: 220 22% 92%; --popover: 223 33% 11%; --popover-foreground: 220 22% 92%;
   --primary: 167 45% 55%; --primary-foreground: 158 35% 12%;
-  --secondary: 220 5% 18%; --secondary-foreground: 240 2% 91%;
-  --muted: 220 5% 14%; --muted-foreground: 223 4% 66%;
-  --accent: 220 5% 16%; --accent-foreground: 240 2% 91%;
-  --border: 220 6% 20%; --input: 220 6% 20%; --ring: 167 45% 55%;
+  --secondary: 221 28% 16%; --secondary-foreground: 220 22% 92%;
+  --muted: 221 31% 12%; --muted-foreground: 218 13% 65%;
+  --accent: 224 30% 15%; --accent-foreground: 220 22% 92%;
+  --border: 220 23% 18%; --input: 220 23% 18%; --ring: 167 45% 55%;
   --brand-blue: 210 25% 62%; --brand-orange: 35 35% 62%;
-  --sidebar-background: 220 6% 10%; --sidebar-foreground: 240 2% 91%; --sidebar-primary: 167 45% 55%;
-  --sidebar-primary-foreground: 158 35% 12%; --sidebar-accent: 220 5% 18%; --sidebar-accent-foreground: 240 2% 91%;
-  --sidebar-border: 220 4% 18%; --sidebar-ring: 167 45% 55%;
-  --mh-bg: #131416; --mh-side: #18191b; --mh-card: #1b1c1e; --mh-line: #303236;
-  --mh-text: #e8e8e9; --mh-text-2: #a5a7ac; --mh-accent: #56c5ad; --mh-accent-ink: #142a22;
-  --mh-hover: #252729; --mh-active: #303332;
+  --sidebar-background: 223 33% 8%; --sidebar-foreground: 220 22% 92%; --sidebar-primary: 167 45% 55%;
+  --sidebar-primary-foreground: 158 35% 12%; --sidebar-accent: 220 26% 18%; --sidebar-accent-foreground: 220 22% 92%;
+  --sidebar-border: 220 23% 18%; --sidebar-ring: 167 45% 55%;
+  --mh-bg: #090c14; --mh-side: #0e121c; --mh-card: #121724; --mh-line: #232a38; --mh-line-strong: #3a4357;
+  --mh-text: #e6e9ef; --mh-text-2: #9aa3b2; --mh-accent: #56c5ad; --mh-accent-ink: #142a22;
+  --mh-hover: #1a2030; --mh-active: #222a3a;
 }
 
 /* ---------- surfaces and effects ---------- */

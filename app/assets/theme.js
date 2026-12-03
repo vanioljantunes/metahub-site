@@ -3,7 +3,7 @@
 // the page is parsed, and again for nodes added later (search results, dialogs).
 (function () {
   var dark = document.documentElement.classList.contains('dark');
-  var LINE = dark ? '#303236' : '#dcdde0';
+  var LINE = dark ? '#232a38' : '#dcdde0';
   function hsl(c) { // [h, s, l, alpha] of an rgb()/rgba() string
     var m = c && c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
     if (!m) return null;
@@ -16,8 +16,21 @@
   }
   function saturated(c) { var v = hsl(c); return !!v && v[3] >= 0.15 && v[1] > 0.45 && v[2] > 0.2 && v[2] < 0.85; } // neon category colours
   function teal(c) { var v = hsl(c); return !!v && v[0] >= 150 && v[0] <= 190; }
-  var BG = dark ? '#131416' : '#fafafa', CARD = dark ? '#1b1c1e' : '#ffffff';
-  var TEXT2 = dark ? '#a5a7ac' : '#5d6066', ACCENT = dark ? '#56c5ad' : '#2f8f7b', INK = dark ? '#142a22' : '#ffffff';
+  var BG = dark ? '#090c14' : '#fafafa', CARD = dark ? '#121724' : '#ffffff';
+  var TEXT2 = dark ? '#9aa3b2' : '#5d6066', ACCENT = dark ? '#56c5ad' : '#2f8f7b', INK = dark ? '#142a22' : '#ffffff';
+  // the navy dark palette is itself blue-tinted: surfaces already on a theme token are left alone
+  var TOKENS = {};
+  if (dark) {
+    var probe = document.createElement('i');
+    document.documentElement.appendChild(probe);
+    ['hsl(var(--background))', 'hsl(var(--card))', 'hsl(var(--muted))', 'hsl(var(--secondary))', 'hsl(var(--accent))',
+     'hsl(var(--sidebar-background))', 'hsl(var(--sidebar-accent))', 'hsl(var(--border))', 'var(--mh-bg)', 'var(--mh-side)',
+     'var(--mh-card)', 'var(--mh-hover)', 'var(--mh-active)', 'var(--mh-line)'].forEach(function (v) {
+      probe.style.backgroundColor = v; TOKENS[getComputedStyle(probe).backgroundColor] = 1;
+    });
+    probe.remove();
+  }
+  function onToken(c) { return !!TOKENS[c]; }
   function fix(el) {
     if (el.closest('svg') || el.tagName === 'IMG' || el.tagName === 'VIDEO') return;
     // own components are styled on the tokens directly; selected states keep their colour
@@ -30,9 +43,9 @@
       var clear = (hsl(cs.backgroundColor) || [0, 0, 0, 0])[3] < 0.1;
       if (clear && el.matches('a, button, [role="button"]') && bi.indexOf('gradient') !== -1 && el.offsetHeight <= 56) { el.style.backgroundColor = ACCENT; el.style.color = INK; }
     }
-    // blue-tinted dark surfaces -> neutral charcoal
+    // off-palette blue-tinted dark surfaces -> the navy background or card
     var bg = hsl(cs.backgroundColor);
-    if (dark && bg && bg[3] > 0.5 && bg[2] < 0.22 && bg[1] > 0.2 && bg[0] > 190 && bg[0] < 260) el.style.backgroundColor = bg[2] < 0.09 ? BG : CARD;
+    if (dark && bg && !onToken(cs.backgroundColor) && bg[3] > 0.5 && bg[2] < 0.22 && bg[1] > 0.2 && bg[0] > 190 && bg[0] < 260) el.style.backgroundColor = bg[2] < 0.09 ? BG : CARD;
     // neon text: turquoise -> the muted accent, any other saturated hue -> secondary text
     if (saturated(cs.color) && !el.closest('a[href], button')) el.style.color = teal(cs.color) ? ACCENT : TEXT2;
     var rad = parseFloat(cs.borderTopLeftRadius);

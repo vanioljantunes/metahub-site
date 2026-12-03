@@ -48,7 +48,7 @@
   background: var(--mh-card); border: 1px solid var(--mh-line); border-radius: 8px; padding: 17px 19px; min-height: 130px;
   display: flex; flex-direction: column; gap: 13px; color: inherit; text-decoration: none;
 }
-.hd-event:hover, .hd-course:hover { border-color: #525650; }
+.hd-event:hover, .hd-course:hover { border-color: var(--mh-line-strong); }
 .hd-event-top { display: flex; align-items: center; gap: 9px; color: var(--mh-text-2); font-size: 13px; font-weight: 550; }
 .hd-event-top i { display: grid; place-items: center; width: 26px; height: 26px; background: var(--mh-hover); border-radius: 6px; color: var(--mh-text); }
 .hd-event-body { display: flex; align-items: center; gap: 14px; }
