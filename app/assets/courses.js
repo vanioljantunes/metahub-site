@@ -92,7 +92,6 @@
   var fold = function (s) { return s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); };
   var texts = [].slice.call(page.querySelectorAll('[data-text]'));
   texts.forEach(function (el) { el._raw = el.textContent; });
-  var before = null; // which ranks were open before searching
 
   function highlight(el, q) {
     if (!q) { el.textContent = el._raw; return; }
@@ -105,32 +104,51 @@
   }
   function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
+  // search results are a flat grid of lesson thumbnails; the rank containers hide meanwhile
+  var THUMB = 'https://pbtoeotcufqtelsptjqc.supabase.co/storage/v1/object/public/metahub-lesson-thumbnails/';
+  var results = document.createElement('div');
+  results.className = 'mc-results';
+  status.after(results);
+
+  function card(l, d, r, q) {
+    var t = l.querySelector('[data-text]');
+    var id = (l.href.match(/lesson=([0-9a-f-]+)/) || [])[1];
+    var num = l.querySelector('.mc-num').textContent;
+    var dur = l.querySelector('.mc-dur');
+    var done = l.querySelector('.mc-state.is-done');
+    highlight(t, q);
+    var a = document.createElement('a');
+    a.className = 'mc-card';
+    a.href = l.href;
+    a.style.setProperty('--rank-color', getComputedStyle(r).getPropertyValue('--rank-color'));
+    a.innerHTML = '<div class="mc-card-thumb" data-num="' + esc(num) + '">' +
+      (id ? '<img src="' + THUMB + id + '.jpg" alt="" loading="lazy" onerror="this.remove()">' : '') +
+      (done ? '<span class="mc-card-done" aria-label="Completed">' + done.innerHTML + '</span>' : '') + '</div>' +
+      '<div class="mc-card-body"><span class="mc-meta"><span class="mc-num">' + esc(num) + '</span>' +
+      (dur ? '<span class="mc-dur">' + dur.innerHTML + '</span>' : '') + '</span>' +
+      '<h3>' + t.innerHTML + '</h3>' +
+      '<span class="mc-card-where">' + esc(r.querySelector('.mc-rank-name h2').textContent) + ' · ' +
+      esc(d.querySelector('.mc-domain-head [data-text]')._raw) + '</span></div>';
+    highlight(t, '');
+    return a;
+  }
+
   function runSearch() {
     var q = fold(search.value.trim());
     box.classList.toggle('has-value', !!q);
-    if (q && !before) before = ranks.map(function (r) { return r.classList.contains('is-open'); });
+    page.classList.toggle('is-searching', !!q);
+    results.innerHTML = '';
     var hits = 0;
-    ranks.forEach(function (r, ri) {
-      var rankHit = 0;
+    if (q) ranks.forEach(function (r) {
       r.querySelectorAll('.mc-domain').forEach(function (d) {
-        var title = d.querySelector('.mc-domain-head [data-text]');
-        var domainMatch = q && fold(title._raw).indexOf(q) !== -1;
-        var shown = 0;
+        var domainMatch = fold(d.querySelector('.mc-domain-head [data-text]')._raw).indexOf(q) !== -1;
         d.querySelectorAll('.mc-lesson').forEach(function (l) {
-          var t = l.querySelector('[data-text]');
-          var ok = !q || domainMatch || fold(t._raw).indexOf(q) !== -1;
-          l.hidden = !ok; if (ok) shown++;
-          highlight(t, q);
+          if (domainMatch || fold(l.querySelector('[data-text]')._raw).indexOf(q) !== -1) {
+            results.appendChild(card(l, d, r, q)); hits++;
+          }
         });
-        highlight(title, q);
-        d.hidden = q && !shown;
-        if (q) rankHit += domainMatch ? d.querySelectorAll('.mc-lesson').length : shown;
       });
-      r.hidden = q && !rankHit;
-      if (q) { setOpen(r, rankHit > 0); hits += rankHit; }
-      else if (before) setOpen(r, before[ri]);
     });
-    if (!q) before = null;
     status.textContent = q ? hits + (hits === 1 ? ' lesson' : ' lessons') + ' found' : '';
     page.classList.toggle('is-empty', !!q && !hits);
   }
