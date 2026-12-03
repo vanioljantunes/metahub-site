@@ -1,0 +1,5 @@
+/* Admin panel pages (tools/build_admin.py): captured platform markup on the redesign tokens. */
+/* wide admin tables scroll inside their card instead of running past the page */
+.ad-page :has(> table) { overflow-x: auto; }
+.ad-page table { min-width: 100%; }
+.ad-page .ad-muted { font-size: 12px; color: var(--mh-text-2); }
