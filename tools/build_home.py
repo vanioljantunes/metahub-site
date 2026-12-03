@@ -110,9 +110,19 @@ ev_html = ''.join(
     f'<a class="hd-event{" is-empty" if ev.get("empty") else ""}" data-kind="{KIND[ev["kind"]]}" href="{e(ev["href"])}"><div class="hd-event-top"><i>{svg(ev["kind"])}</i>{e(ev["kind"])}</div>'
     f'<div class="hd-event-body"><div class="hd-date">{e(ev["day"])}<small>{e(ev["mon"])}</small></div>'
     f'<div><h3>{e(ev["title"])}</h3><p>{e(ev["meta"])}</p></div></div></a>' for ev in events)
-cl_html = ''.join(
-    f'<a class="hd-course" href="{e(c["href"])}"><div class="hd-thumb" data-label="{e(thumb_label(c["title"]))}"><img src="{e(c["thumb"])}" alt="" loading="lazy" onerror="this.remove()"></div>'
-    f'<div><h3>{e(c["title"])}</h3><p>{e(c["course"])} · {e(c["date"])}</p></div></a>' for c in classes)
+# the three newest lessons, in the Courses carousel (same markup, so mirror.js drives it)
+CHEV = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{}"/></svg>'
+latest = classes[:3]
+cl_html = (
+    '<section class="mh-course-carousel hd-carousel" aria-label="Recently added classes" aria-roledescription="carousel"><div class="mh-course-carousel-row">'
+    f'<button type="button" class="mh-course-arrow" aria-label="Previous class">{CHEV.format("m15 18-6-6 6-6")}</button><div class="mh-course-track">'
+    + ''.join(
+        f'<div class="mh-course-slide{" is-active" if k == 0 else ""}" style="--pos: {(k + 1) % 3 - 1 if k else 0};"><a class="mh-course-card" href="{e(c["href"])}">'
+        f'<div class="mh-course-poster hd-thumb" data-label="{e(thumb_label(c["title"]))}"><img src="{e(c["thumb"])}" alt="" loading="lazy" onerror="this.remove()"></div>'
+        f'<span class="mh-course-name">{e(c["title"])}</span><span class="hd-course-meta">{e(c["course"])} · {e(c["date"])}</span></a></div>'
+        for k, c in enumerate(latest))
+    + f'</div><button type="button" class="mh-course-arrow" aria-label="Next class">{CHEV.format("m9 18 6-6-6-6")}</button></div>'
+    '<div class="mh-course-dots">' + ''.join(f'<button type="button" aria-label="Class {k + 1}" aria-pressed="{str(k == 0).lower()}"></button>' for k in range(len(latest))) + '</div></section>')
 
 MAIN_INNER = (
     '<div class="hd-top"><strong>Workspace / Home</strong><span>MetaHub / Research community</span></div><div class="hd-main">'
@@ -121,7 +131,7 @@ MAIN_INNER = (
     '<section class="hd-section"><div class="hd-section-head"><div><h2>Upcoming</h2><p>Key dates across MetaHub</p></div>'
     f'<a class="hd-link" href="calendar.html">View calendar →</a></div><div class="hd-events">{ev_html}</div></section>'
     '<section class="hd-section"><div class="hd-section-head"><div><h2>Recently added classes</h2><p>Explore the latest lessons</p></div>'
-    f'<a class="hd-link" href="courses.html">View courses →</a></div><div class="hd-classes">{cl_html}</div></section></div>')
+    f'<a class="hd-link" href="courses.html">View courses →</a></div>{cl_html}</section></div>')
 JS = '''<script>(function () {
   var hero = document.querySelector('.hd-hero'); if (!hero) return;
   // dated announcements (an ICU session on a given day) leave the rotation once that day has passed

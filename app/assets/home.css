@@ -82,3 +82,15 @@
   .hd-events, .hd-classes { grid-template-columns: 1fr; }
   .hd-intro h1 { font-size: 26px; }
 }
+
+/* recently added classes: the Courses carousel with 16:9 lesson frames */
+.hd-carousel { max-width: none; }
+.hd-carousel .mh-course-track { --slide-w: min(520px, 46vw); --slide-gap: 24px; }
+.hd-carousel .mh-course-poster { aspect-ratio: 16 / 9; border-radius: 8px; background: var(--mh-side); border-color: var(--mh-line); }
+.hd-carousel .mh-course-poster img { position: relative; z-index: 1; }
+.hd-carousel .mh-course-card { color: inherit; text-decoration: none; gap: 4px; }
+.hd-carousel .mh-course-name { margin-top: 8px; font-size: 15px; font-weight: 600; color: var(--mh-text); }
+.hd-course-meta { font-size: 12.5px; color: var(--mh-text-2); text-align: center; }
+.hd-carousel .mh-course-name { text-align: center; }
+.hd-carousel .mh-course-dots { margin-top: 12px; }
+@media (max-width: 700px) { .hd-carousel .mh-course-track { --slide-w: 72vw; --slide-gap: 12px; } }
