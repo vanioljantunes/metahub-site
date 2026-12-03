@@ -1,0 +1,1375 @@
+[
+{
+"id": "00f5273e-b379-dbdc-27e4-721041be67e7",
+"num": "1.1.1",
+"title": "1.1.1. 101 Organization: Google Enviroment",
+"domain": "Environment Setup, Data Collection, and Viability Assessment",
+"rank": "MetaRank 1",
+"tags": [
+"google drive",
+"organization",
+"folders",
+"workspace",
+"setup",
+"organização",
+"pastas"
+]
+},
+{
+"id": "c01a9c37-7f61-d4b5-e43b-1b4953f2c63c",
+"num": "1.1.2",
+"title": "1.1.2 True viability assessement",
+"domain": "Environment Setup, Data Collection, and Viability Assessment",
+"rank": "MetaRank 1",
+"tags": [
+"viability",
+"feasibility",
+"research idea",
+"pubmed search",
+"previous meta-analysis",
+"viabilidade",
+"ideia de pesquisa"
+]
+},
+{
+"id": "c5a5636c-33a4-442c-a7bf-abb8ce385262",
+"num": "1.1.3",
+"title": "1.1.3 Standardized Data Extraction",
+"domain": "Environment Setup, Data Collection, and Viability Assessment",
+"rank": "MetaRank 1",
+"tags": [
+"data extraction",
+"extraction sheet",
+"spreadsheet",
+"excel",
+"table",
+"extração de dados",
+"planilha"
+]
+},
+{
+"id": "a51bda69-ca03-0e0c-0c28-9f7d43674846",
+"num": "1.2.1",
+"title": "1.2.1. Practical Guide to Installing RStudio on Windows",
+"domain": "Rstudio, basic meta functions, leave one out",
+"rank": "MetaRank 1",
+"tags": [
+"rstudio",
+"r",
+"install",
+"windows",
+"setup",
+"instalar",
+"instalação"
+]
+},
+{
+"id": "5c1c2835-159a-0b6c-5b9c-a7272e575153",
+"num": "1.2.2",
+"title": "1.2.2 The R boxes (R markdown)",
+"domain": "Rstudio, basic meta functions, leave one out",
+"rank": "MetaRank 1",
+"tags": [
+"r markdown",
+"rmarkdown",
+"chunks",
+"code boxes",
+"rstudio",
+"script"
+]
+},
+{
+"id": "021e08a4-2daf-d1d5-c246-3203a5f38f79",
+"num": "1.2.3",
+"title": "1.2.3 What are packages and how to load vc install them",
+"domain": "Rstudio, basic meta functions, leave one out",
+"rank": "MetaRank 1",
+"tags": [
+"packages",
+"library",
+"install.packages",
+"meta package",
+"r",
+"pacotes"
+]
+},
+{
+"id": "a1359d6c-094e-bf2b-4988-4df60e84ed2d",
+"num": "1.2.4",
+"title": "1.2.4 How to import data",
+"domain": "Rstudio, basic meta functions, leave one out",
+"rank": "MetaRank 1",
+"tags": [
+"import",
+"read excel",
+"csv",
+"dataset",
+"readxl",
+"importar dados"
+]
+},
+{
+"id": "ca35b617-0f26-0364-a624-511dfbf2dcab",
+"num": "1.2.5",
+"title": "1.2.5 How to run forest plots for binary outcomes",
+"domain": "Rstudio, basic meta functions, leave one out",
+"rank": "MetaRank 1",
+"tags": [
+"forest plot",
+"binary",
+"dichotomous",
+"odds ratio",
+"risk ratio",
+"metabin",
+"events",
+"desfecho binário",
+"gráfico de floresta"
+]
+},
+{
+"id": "a11dd212-86d0-4f8f-50b6-7199c24b89f7",
+"num": "1.2.6",
+"title": "1.2.6 How to run forest plots for continuous outcomes",
+"domain": "Rstudio, basic meta functions, leave one out",
+"rank": "MetaRank 1",
+"tags": [
+"forest plot",
+"continuous",
+"mean difference",
+"smd",
+"metacont",
+"desfecho contínuo",
+"diferença de médias"
+]
+},
+{
+"id": "4afabf2f-1bf7-df86-4f1c-ef913a04ca02",
+"num": "1.2.7",
+"title": "1.2.7 Leave one out: code and application",
+"domain": "Rstudio, basic meta functions, leave one out",
+"rank": "MetaRank 1",
+"tags": [
+"leave one out",
+"sensitivity analysis",
+"metainf",
+"influence",
+"code",
+"análise de sensibilidade"
+]
+},
+{
+"id": "2a3b3119-f419-bb66-00d3-4febf94a4d30",
+"num": "1.3.1",
+"title": "1.3.1 Random effects vs fixed effects",
+"domain": "Random Effects, Median Conversion, and Interquartile Range (or Range)",
+"rank": "MetaRank 1",
+"tags": [
+"random effects",
+"fixed effect",
+"common effect",
+"model choice",
+"heterogeneity",
+"efeitos aleatórios",
+"efeito fixo"
+]
+},
+{
+"id": "22ba539d-7fbb-91b2-062f-b8e256612cd6",
+"num": "1.3.2",
+"title": "1.3.2 How to convert median to mean",
+"domain": "Random Effects, Median Conversion, and Interquartile Range (or Range)",
+"rank": "MetaRank 1",
+"tags": [
+"median",
+"mean",
+"iqr",
+"range",
+"conversion",
+"wan",
+"hozo",
+"mediana",
+"média",
+"conversão"
+]
+},
+{
+"id": "15f91928-5170-6e74-934e-caac336c0cde",
+"num": "1.3.3",
+"title": "1.3.3 What to do when median conversion is skewed",
+"domain": "Random Effects, Median Conversion, and Interquartile Range (or Range)",
+"rank": "MetaRank 1",
+"tags": [
+"median",
+"skewed",
+"skewness",
+"asymmetric data",
+"log transformation",
+"assimetria",
+"mediana"
+]
+},
+{
+"id": "f8a3fb5b-e36c-5c7e-27a6-829bce210884",
+"num": "1.3.4",
+"title": "1.3.4. How to Interpret a Leave-one-out Analysis",
+"domain": "Random Effects, Median Conversion, and Interquartile Range (or Range)",
+"rank": "MetaRank 1",
+"tags": [
+"leave one out",
+"sensitivity analysis",
+"interpretation",
+"influential study",
+"heterogeneity",
+"interpretar"
+]
+},
+{
+"id": "cd006d8c-1f21-d1bc-2427-178d9261bd54",
+"num": "1.4.1",
+"title": "1.4.1. How to Write an Abstract",
+"domain": "Abstract, introduction and results",
+"rank": "MetaRank 1",
+"tags": [
+"abstract",
+"writing",
+"summary",
+"resumo",
+"escrita"
+]
+},
+{
+"id": "600f5b21-35ff-98c0-28ec-9a91e5d3bded",
+"num": "1.4.2",
+"title": "1.4.2. How to Write an Introduction",
+"domain": "Abstract, introduction and results",
+"rank": "MetaRank 1",
+"tags": [
+"introduction",
+"writing",
+"rationale",
+"gap",
+"introdução",
+"escrita"
+]
+},
+{
+"id": "823aa9a6-dadc-a137-1854-49375d15cfa6",
+"num": "1.4.3",
+"title": "1.4.3. How to Write the Methods Section",
+"domain": "Abstract, introduction and results",
+"rank": "MetaRank 1",
+"tags": [
+"methods",
+"writing",
+"prisma",
+"protocol",
+"search strategy",
+"métodos",
+"metodologia"
+]
+},
+{
+"id": "fd9ccf5b-d55e-9477-2ad1-5c65ab452324",
+"num": "1.4.4",
+"title": "1.4.4. How to Write the Results and subgroup analysis",
+"domain": "Abstract, introduction and results",
+"rank": "MetaRank 1",
+"tags": [
+"results",
+"subgroup analysis",
+"writing",
+"reporting",
+"resultados",
+"subgrupo"
+]
+},
+{
+"id": "9f337dbe-7ccf-fe60-bf19-255fead5041a",
+"num": "1.4.5",
+"title": "1.4.5. How to report sensitivity analysis",
+"domain": "Abstract, introduction and results",
+"rank": "MetaRank 1",
+"tags": [
+"sensitivity analysis",
+"reporting",
+"leave one out",
+"writing",
+"análise de sensibilidade"
+]
+},
+{
+"id": "00bd818a-48e7-0b38-d687-f2c3f72a4b0d",
+"num": "1.5.1",
+"title": "1.5.1. Introduction to the Topic",
+"domain": "How to Write a Systematic Review",
+"rank": "MetaRank 1",
+"tags": [
+"systematic review",
+"introduction",
+"overview",
+"revisão sistemática"
+]
+},
+{
+"id": "fb9c6f0f-24c2-fc1d-0e42-1eef0ab59c58",
+"num": "1.5.2",
+"title": "1.5.2. What Is the Structural Difference Between a Systematic Review (SR) and a Meta-analysis (MA)?",
+"domain": "How to Write a Systematic Review",
+"rank": "MetaRank 1",
+"tags": [
+"systematic review",
+"meta-analysis",
+"difference",
+"structure",
+"sr vs ma",
+"revisão sistemática",
+"metanálise"
+]
+},
+{
+"id": "be064abd-9463-06af-3961-4c06e7db3a0a",
+"num": "1.5.3",
+"title": "1.5.3. How to Write the Results of a Systematic Review",
+"domain": "How to Write a Systematic Review",
+"rank": "MetaRank 1",
+"tags": [
+"systematic review",
+"results",
+"narrative synthesis",
+"writing",
+"revisão sistemática",
+"resultados"
+]
+},
+{
+"id": "99d273d6-76c9-a231-24d4-7effb65c998c",
+"num": "2.1.1",
+"title": "2.1.1 Updating MA: Theory",
+"domain": "Updating meta-analysis and ways to rescue viability",
+"rank": "MetaRank 2",
+"tags": [
+"updating meta-analysis",
+"update",
+"theory",
+"new studies",
+"atualização",
+"atualizar metanálise"
+]
+},
+{
+"id": "7e24d8ce-a093-82d2-905b-e0ccefbd2541",
+"num": "2.1.2",
+"title": "2.1.2 Updating MA: Examples",
+"domain": "Updating meta-analysis and ways to rescue viability",
+"rank": "MetaRank 2",
+"tags": [
+"updating meta-analysis",
+"update",
+"examples",
+"published examples",
+"atualização",
+"exemplos"
+]
+},
+{
+"id": "273ccddc-fd5b-9abf-c020-0c13921a61d2",
+"num": "2.1.3",
+"title": "2.1.3 Subgroup analysis as viability",
+"domain": "Updating meta-analysis and ways to rescue viability",
+"rank": "MetaRank 2",
+"tags": [
+"subgroup analysis",
+"viability",
+"rescue viability",
+"subgrupo",
+"viabilidade"
+]
+},
+{
+"id": "693dd6ba-2bdb-fa3a-79ad-b6842bdaf5f6",
+"num": "2.1.4",
+"title": "2.1.4 Single-arm analysis as viability",
+"domain": "Updating meta-analysis and ways to rescue viability",
+"rank": "MetaRank 2",
+"tags": [
+"single-arm",
+"viability",
+"proportions",
+"rescue viability",
+"braço único",
+"viabilidade"
+]
+},
+{
+"id": "2b8f8561-f95f-4c4f-84b3-f8338fde17f3",
+"num": "2.2.1",
+"title": "2.2.1 Code: meta-analysis of proportions",
+"domain": "Single-arm, effect-size and subgroup",
+"rank": "MetaRank 2",
+"tags": [
+"proportions",
+"single-arm",
+"metaprop",
+"prevalence",
+"code",
+"proporções",
+"prevalência"
+]
+},
+{
+"id": "130c890a-8b35-12a5-5002-b2231e8adb27",
+"num": "2.2.2",
+"title": "2.2.2 Code: meta-analysis of means (continuous)",
+"domain": "Single-arm, effect-size and subgroup",
+"rank": "MetaRank 2",
+"tags": [
+"means",
+"continuous",
+"single-arm",
+"metamean",
+"code",
+"médias",
+"contínuo"
+]
+},
+{
+"id": "eac4e948-f236-b594-5b64-c6115e2f57fa",
+"num": "2.2.3",
+"title": "2.2.3 Code: How to run a meta-analysis of effect size??",
+"domain": "Single-arm, effect-size and subgroup",
+"rank": "MetaRank 2",
+"tags": [
+"effect size",
+"metagen",
+"hazard ratio",
+"generic inverse variance",
+"code",
+"tamanho de efeito"
+]
+},
+{
+"id": "ee2eb4b0-bd2e-dbe4-ee5d-35d9485715bd",
+"num": "2.2.4",
+"title": "2.2.4 How to run a subgroup forest plot?",
+"domain": "Single-arm, effect-size and subgroup",
+"rank": "MetaRank 2",
+"tags": [
+"subgroup",
+"forest plot",
+"subgroup analysis",
+"byvar",
+"code",
+"subgrupo",
+"gráfico de floresta"
+]
+},
+{
+"id": "1c16a56e-4556-ab1b-3d55-226c18eab859",
+"num": "2.2.5",
+"title": "2.2.5. How to run a funnel plot and asymmetry test (Publication bias)?",
+"domain": "Single-arm, effect-size and subgroup",
+"rank": "MetaRank 2",
+"tags": [
+"funnel plot",
+"publication bias",
+"egger test",
+"asymmetry",
+"code",
+"viés de publicação",
+"funil"
+]
+},
+{
+"id": "743e3095-257b-8068-d26f-1ee6e489972a",
+"num": "2.3.1",
+"title": "2.3.1. Applying transformations in meta-analysis of means (skewed)",
+"domain": "Proportions transformations, univariate vs multivariate, small-effect bias",
+"rank": "MetaRank 2",
+"tags": [
+"transformation",
+"log",
+"skewed",
+"means",
+"continuous",
+"transformação",
+"assimetria"
+]
+},
+{
+"id": "2c9e08eb-30f7-2d35-e576-ea6d0aa059bf",
+"num": "2.3.2",
+"title": "2.3.2. What is publication bias and its relationship with funnel and small effects",
+"domain": "Proportions transformations, univariate vs multivariate, small-effect bias",
+"rank": "MetaRank 2",
+"tags": [
+"publication bias",
+"funnel plot",
+"small-study effects",
+"theory",
+"viés de publicação"
+]
+},
+{
+"id": "2b77e501-fe64-c78c-6a84-8103173795cb",
+"num": "2.3.3",
+"title": "2.3.3. When and why to perform funnel plot and asymmetry tests",
+"domain": "Proportions transformations, univariate vs multivariate, small-effect bias",
+"rank": "MetaRank 2",
+"tags": [
+"funnel plot",
+"egger test",
+"asymmetry",
+"ten studies",
+"publication bias",
+"viés de publicação"
+]
+},
+{
+"id": "ba243812-24d8-ad8f-5333-c7a1a427993a",
+"num": "2.4.1",
+"title": "2.4.1. The basic structure of a discussion",
+"domain": "Discussion, conclusion, publication bias, rebuttal letters, posters, writing single-arms",
+"rank": "MetaRank 2",
+"tags": [
+"discussion",
+"writing",
+"structure",
+"discussão",
+"escrita"
+]
+},
+{
+"id": "1d9cacbe-c4a6-fdf8-9e75-0e288b6a68ec",
+"num": "2.4.2",
+"title": "2.4.2. Practical tips on what to do in case of writer's block",
+"domain": "Discussion, conclusion, publication bias, rebuttal letters, posters, writing single-arms",
+"rank": "MetaRank 2",
+"tags": [
+"writer's block",
+"writing",
+"productivity",
+"tips",
+"bloqueio criativo",
+"escrita"
+]
+},
+{
+"id": "4cc2eae2-ddb0-52f9-0794-5baa7c20a3ae",
+"num": "2.4.3",
+"title": "2.4.3. How to present your meta-analysis limitations?",
+"domain": "Discussion, conclusion, publication bias, rebuttal letters, posters, writing single-arms",
+"rank": "MetaRank 2",
+"tags": [
+"limitations",
+"discussion",
+"writing",
+"limitações"
+]
+},
+{
+"id": "4d0812b5-a5d2-3912-77ae-6eeb134a2f33",
+"num": "2.4.4",
+"title": "2.4.4. How to report the risk of bias and publication bias?",
+"domain": "Discussion, conclusion, publication bias, rebuttal letters, posters, writing single-arms",
+"rank": "MetaRank 2",
+"tags": [
+"risk of bias",
+"publication bias",
+"reporting",
+"rob 2",
+"robins-i",
+"risco de viés"
+]
+},
+{
+"id": "8ae34e9d-848a-ef8a-c002-a7b6bd0a4430",
+"num": "2.4.5",
+"title": "2.4.5. How to make a good conclusion?",
+"domain": "Discussion, conclusion, publication bias, rebuttal letters, posters, writing single-arms",
+"rank": "MetaRank 2",
+"tags": [
+"conclusion",
+"writing",
+"discussion",
+"conclusão"
+]
+},
+{
+"id": "401f0915-e5da-36b2-201e-fbedd5d13886",
+"num": "2.4.6",
+"title": "2.4.6. What changes when writing a single-arm meta-analysis",
+"domain": "Discussion, conclusion, publication bias, rebuttal letters, posters, writing single-arms",
+"rank": "MetaRank 2",
+"tags": [
+"single-arm",
+"writing",
+"proportions",
+"braço único",
+"escrita"
+]
+},
+{
+"id": "5d27eee4-4e8a-3ae1-9463-5fd586f3c629",
+"num": "2.4.7",
+"title": "2.4.7. How to write a good rebuttal letter",
+"domain": "Discussion, conclusion, publication bias, rebuttal letters, posters, writing single-arms",
+"rank": "MetaRank 2",
+"tags": [
+"rebuttal letter",
+"response to reviewers",
+"peer review",
+"journal",
+"carta resposta",
+"revisores"
+]
+},
+{
+"id": "9f106135-2cda-f5db-96ef-e292372b5744",
+"num": "2.4.8",
+"title": "2.4.8. How to make better looking posters",
+"domain": "Discussion, conclusion, publication bias, rebuttal letters, posters, writing single-arms",
+"rank": "MetaRank 2",
+"tags": [
+"poster",
+"design",
+"conference",
+"pôster",
+"congresso"
+]
+},
+{
+"id": "efa3b220-ed4a-d748-42ce-c1fa5a7d2829",
+"num": "2.4.9",
+"title": "2.4.9. Presenting Posters and Building Connections at Conferences",
+"domain": "Discussion, conclusion, publication bias, rebuttal letters, posters, writing single-arms",
+"rank": "MetaRank 2",
+"tags": [
+"poster",
+"presentation",
+"conference",
+"networking",
+"congresso",
+"apresentação"
+]
+},
+{
+"id": "1a5f4d4f-ffef-dfc2-6f45-ecc33dd7bb37",
+"num": "2.5.1",
+"title": "2.5.1 Explaining diagnostic design",
+"domain": "Diagnostic Meta-Analysis",
+"rank": "MetaRank 2",
+"tags": [
+"diagnostic accuracy",
+"sensitivity",
+"specificity",
+"2x2 table",
+"diagnóstico",
+"acurácia"
+]
+},
+{
+"id": "e19f7900-23db-6c82-d556-df15632518fb",
+"num": "2.5.2",
+"title": "2.5.2 Data Extraction and viability",
+"domain": "Diagnostic Meta-Analysis",
+"rank": "MetaRank 2",
+"tags": [
+"diagnostic",
+"data extraction",
+"viability",
+"true positive",
+"2x2 table",
+"extração de dados"
+]
+},
+{
+"id": "9e9aceb9-593b-ea05-6d89-ecf9fb12da8a",
+"num": "2.5.3",
+"title": "2.5.3 Univariate vs Bivariate diagnostic meta-analysis",
+"domain": "Diagnostic Meta-Analysis",
+"rank": "MetaRank 2",
+"tags": [
+"diagnostic",
+"bivariate",
+"univariate",
+"reitsma",
+"sensitivity",
+"specificity",
+"bivariado"
+]
+},
+{
+"id": "3c8ac20e-df1f-6fea-9871-3a045d1d29ff",
+"num": "2.5.4",
+"title": "2.5.4 Theory sROC and AUC",
+"domain": "Diagnostic Meta-Analysis",
+"rank": "MetaRank 2",
+"tags": [
+"sroc",
+"auc",
+"roc curve",
+"diagnostic",
+"theory",
+"curva roc"
+]
+},
+{
+"id": "91989d5e-f867-7254-2853-2c1287490a1e",
+"num": "2.5.5",
+"title": "2.5.5 Single-arm diagnostic meta-analysis: Running code",
+"domain": "Diagnostic Meta-Analysis",
+"rank": "MetaRank 2",
+"tags": [
+"diagnostic",
+"single-arm",
+"mada",
+"code",
+"sensitivity",
+"diagnóstico"
+]
+},
+{
+"id": "c3a54667-c714-8e27-0bdc-539c2c91256e",
+"num": "2.5.6",
+"title": "2.5.6 Pairwise diagnostic meta-analysis: Running code",
+"domain": "Diagnostic Meta-Analysis",
+"rank": "MetaRank 2",
+"tags": [
+"diagnostic",
+"pairwise",
+"comparative accuracy",
+"code",
+"diagnóstico"
+]
+},
+{
+"id": "8d319386-1003-1b76-224a-52a5d601f700",
+"num": "3.1.1",
+"title": "3.1.1 Creating and restoring viability with meta-regressions",
+"domain": "Meta-regression for Viability, Placebo Analysis, and Epidemiologic Meta-analysis",
+"rank": "MetaRank 3",
+"tags": [
+"meta-regression",
+"viability",
+"metareg",
+"moderators",
+"metarregressão",
+"viabilidade"
+]
+},
+{
+"id": "7ea2b0b6-ea5f-5384-312e-82e9da588fd0",
+"num": "3.1.2",
+"title": "3.1.2 Python PDF downloader",
+"domain": "Meta-regression for Viability, Placebo Analysis, and Epidemiologic Meta-analysis",
+"rank": "MetaRank 3",
+"tags": [
+"python",
+"pdf",
+"download",
+"full text",
+"automation",
+"baixar artigos"
+]
+},
+{
+"id": "316e8001-ab76-a404-fc42-0ac15dc9da12",
+"num": "3.2.1",
+"title": "3.2.1 How to Run Meta-regressions and Create Bubble Plots",
+"domain": "Running meta-regressions, bubble plot and GRADE",
+"rank": "MetaRank 3",
+"tags": [
+"meta-regression",
+"bubble plot",
+"metareg",
+"moderators",
+"code",
+"metarregressão"
+]
+},
+{
+"id": "7f71081a-3f9b-2624-343d-2fa35181801c",
+"num": "3.2.2",
+"title": "3.2.2 How to Perform a GRADE Assessment",
+"domain": "Running meta-regressions, bubble plot and GRADE",
+"rank": "MetaRank 3",
+"tags": [
+"grade",
+"certainty of evidence",
+"quality of evidence",
+"certeza da evidência"
+]
+},
+{
+"id": "1d72f7a0-3282-fbdf-879b-78e06986903f",
+"num": "3.2.2",
+"title": "3.2.2 How to perform a GRADE assessment (Practice)",
+"domain": "Running meta-regressions, bubble plot and GRADE",
+"rank": "MetaRank 3",
+"tags": [
+"grade",
+"certainty of evidence",
+"practice",
+"gradepro",
+"summary of findings"
+]
+},
+{
+"id": "559bb69d-ba01-6865-f9b4-c02a99ade260",
+"num": "3.2.3",
+"title": "3.2.3 Making a Heatplot with ggplot",
+"domain": "Running meta-regressions, bubble plot and GRADE",
+"rank": "MetaRank 3",
+"tags": [
+"heatplot",
+"heatmap",
+"ggplot2",
+"figure",
+"r",
+"mapa de calor"
+]
+},
+{
+"id": "05908d90-02f1-f2d8-22b8-79003e16edb1",
+"num": "3.3.1",
+"title": "3.3.1 How to Handle Missing Standard Deviations",
+"domain": "Missing standard deviation, cross-over studies and different follow-ups",
+"rank": "MetaRank 3",
+"tags": [
+"missing sd",
+"standard deviation",
+"imputation",
+"standard error",
+"confidence interval",
+"desvio padrão"
+]
+},
+{
+"id": "fdc2ec7d-7454-3dd4-0c75-f94dfa46097c",
+"num": "3.3.2",
+"title": "3.3.2 How to handle cross over-trials",
+"domain": "Missing standard deviation, cross-over studies and different follow-ups",
+"rank": "MetaRank 3",
+"tags": [
+"crossover",
+"cross-over trials",
+"paired data",
+"correlation",
+"ensaio cruzado"
+]
+},
+{
+"id": "c970c544-7b6d-4a3a-9aed-8181fbb8e7ec",
+"num": "3.3.3",
+"title": "3.3.3 What is and why to use GitHub?",
+"domain": "Missing standard deviation, cross-over studies and different follow-ups",
+"rank": "MetaRank 3",
+"tags": [
+"github",
+"git",
+"version control",
+"code sharing",
+"reproducibility"
+]
+},
+{
+"id": "a969b4a8-99a9-cbdd-528c-f9e2d3ed3ae7",
+"num": "3.4.1",
+"title": "3.4.1 Effective slides for an oral presentation",
+"domain": "Oral presentation, GRADE assessment, supplementary material, NMA structure",
+"rank": "MetaRank 3",
+"tags": [
+"slides",
+"oral presentation",
+"powerpoint",
+"conference",
+"apresentação oral"
+]
+},
+{
+"id": "5f2b6269-8fe0-03d6-46cd-a8a2d850e021",
+"num": "3.4.2",
+"title": "3.4.2 Different ways to report your results",
+"domain": "Oral presentation, GRADE assessment, supplementary material, NMA structure",
+"rank": "MetaRank 3",
+"tags": [
+"results",
+"reporting",
+"tables",
+"figures",
+"resultados"
+]
+},
+{
+"id": "04f91f26-4a84-a36c-1d80-6f5fd092de67",
+"num": "3.4.3",
+"title": "3.4.3 Reporting the GRADE Assessment",
+"domain": "Oral presentation, GRADE assessment, supplementary material, NMA structure",
+"rank": "MetaRank 3",
+"tags": [
+"grade",
+"reporting",
+"summary of findings",
+"certainty of evidence"
+]
+},
+{
+"id": "2c8883aa-ec1a-7976-2820-ecc20c8b4dda",
+"num": "3.4.4",
+"title": "3.4.4 How to make a good supplementary material",
+"domain": "Oral presentation, GRADE assessment, supplementary material, NMA structure",
+"rank": "MetaRank 3",
+"tags": [
+"supplementary material",
+"appendix",
+"supplement",
+"material suplementar"
+]
+},
+{
+"id": "28966c27-b6eb-52b7-2305-36fd15334c05",
+"num": "3.4.5",
+"title": "3.4.5 Structure and Checklist of a Network Meta-analysis (NMA)",
+"domain": "Oral presentation, GRADE assessment, supplementary material, NMA structure",
+"rank": "MetaRank 3",
+"tags": [
+"network meta-analysis",
+"nma",
+"prisma-nma",
+"checklist",
+"structure",
+"metanálise em rede"
+]
+},
+{
+"id": "6fe879bb-62b6-a6f9-fa3b-0535204ca4c6",
+"num": "3.4.6",
+"title": "3.4.6 How to write better?",
+"domain": "Oral presentation, GRADE assessment, supplementary material, NMA structure",
+"rank": "MetaRank 3",
+"tags": [
+"writing",
+"style",
+"clarity",
+"escrita",
+"escrever melhor"
+]
+},
+{
+"id": "7f9f230b-f4f9-e366-e2de-be7b81a0faf7",
+"num": "3.5.1",
+"title": "3.5.1 Introduction",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"network meta-analysis",
+"nma",
+"introduction",
+"indirect comparison",
+"metanálise em rede"
+]
+},
+{
+"id": "05a2632d-ffa8-7f19-91a3-e77250849312",
+"num": "3.5.2",
+"title": "3.5.2 Frequentist vs. Bayesian: Which One to Choose?",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"frequentist",
+"bayesian",
+"network meta-analysis",
+"nma",
+"netmeta",
+"gemtc",
+"bayesiano"
+]
+},
+{
+"id": "6e5a39d5-bfaa-35e3-69b3-f216ded6bb02",
+"num": "3.5.3",
+"title": "3.5.3 How to Confirm the Viability of an NMA",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"network meta-analysis",
+"nma",
+"viability",
+"connected network",
+"viabilidade"
+]
+},
+{
+"id": "ec21f86a-554b-6f68-e656-0d296ac65fef",
+"num": "3.5.4",
+"title": "3.5.4 How to Prepare the Dataset for an NMA",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"network meta-analysis",
+"nma",
+"dataset",
+"pairwise",
+"data preparation",
+"banco de dados"
+]
+},
+{
+"id": "c48b5d5f-b193-8b8d-2979-f3598000b4f1",
+"num": "3.5.5",
+"title": "3.5.5 How to Run a Network Plot",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"network plot",
+"netgraph",
+"nma",
+"network meta-analysis",
+"figure"
+]
+},
+{
+"id": "29a8f9a6-5472-9987-8fa6-93ad5d5af2e2",
+"num": "3.5.6",
+"title": "3.5.6 How to Create the Binary NMA Object",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"network meta-analysis",
+"nma",
+"binary",
+"netmeta",
+"pairwise",
+"code"
+]
+},
+{
+"id": "670c19a9-5953-7d53-eb55-3248d98e85fd",
+"num": "3.5.7",
+"title": "3.5.7 How to Create the Continuous NMA Object",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"network meta-analysis",
+"nma",
+"continuous",
+"netmeta",
+"code"
+]
+},
+{
+"id": "8d6810a4-616a-d6c2-2ff0-c9d95be44248",
+"num": "3.5.8",
+"title": "3.5.8 Creating the SUCRA Table",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"sucra",
+"ranking",
+"league table",
+"nma",
+"network meta-analysis"
+]
+},
+{
+"id": "2b6b5847-ce69-8987-a8f3-f664d8110ce5",
+"num": "3.5.9",
+"title": "3.5.9 Ranking Treatments: SUCRA vs. P-score Default",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"sucra",
+"p-score",
+"ranking",
+"treatments",
+"nma"
+]
+},
+{
+"id": "70635f2d-0b31-c076-4f96-6b5164de2b77",
+"num": "3.5.10",
+"title": "3.5.10 Running a Forest Plot",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"forest plot",
+"network meta-analysis",
+"nma",
+"netmeta",
+"gráfico de floresta"
+]
+},
+{
+"id": "504e1f6c-c219-a3ac-d71e-ac92f8cc14d8",
+"num": "3.5.11",
+"title": "3.5.11 Running Node-split Evidence Analysis",
+"domain": "Network Meta-Analysis",
+"rank": "MetaRank 3",
+"tags": [
+"node-split",
+"inconsistency",
+"direct vs indirect",
+"nma",
+"netsplit",
+"inconsistência"
+]
+},
+{
+"id": "e367c9bc-b9c5-4b63-8c79-9ccd272b879f",
+"num": "4.1.0",
+"title": "4.1.0 Dose-response meta-analysis: How this course works",
+"domain": "Dose-response meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"dose-response",
+"course overview",
+"dosresmeta",
+"dose resposta"
+]
+},
+{
+"id": "a8438656-1848-4a27-af28-00fbf5f09ca2",
+"num": "4.1.1",
+"title": "4.1.1 Dose-response meta-analysis: What is it, goals and examples",
+"domain": "Dose-response meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"dose-response",
+"definition",
+"examples",
+"linear trend",
+"dose resposta"
+]
+},
+{
+"id": "d4608fe4-7892-4c6b-8018-41a1cd6d447c",
+"num": "4.1.2",
+"title": "4.1.2 Dose-response meta-analysis: How to assess viability, search strategy and data extraction",
+"domain": "Dose-response meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"dose-response",
+"viability",
+"search strategy",
+"data extraction",
+"dose categories",
+"extração de dados"
+]
+},
+{
+"id": "f3613836-b51a-4d39-bb90-0ce83aac7e7b",
+"num": "4.1.3",
+"title": "4.1.3 Dose-response meta-analysis: Registering PROSPERO and risk of bias",
+"domain": "Dose-response meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"dose-response",
+"prospero",
+"protocol registration",
+"risk of bias",
+"registro"
+]
+},
+{
+"id": "7b7bf4cd-7d1d-4e73-9118-ff1e0558cc06",
+"num": "4.1.4",
+"title": "4.1.4 Dose-response meta-analysis: Statistics theory and code",
+"domain": "Dose-response meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"dose-response",
+"dosresmeta",
+"restricted cubic spline",
+"non-linear",
+"one-stage",
+"two-stage",
+"code",
+"spline"
+]
+},
+{
+"id": "9ef74710-8674-4f01-b567-96aee3c37258",
+"num": "4.1.5",
+"title": "4.1.5 Dose-response meta-analysis: Checklist, writing and interpretation",
+"domain": "Dose-response meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"dose-response",
+"checklist",
+"writing",
+"interpretation",
+"dose-response curve"
+]
+},
+{
+"id": "5af14345-638a-4e59-8d54-5167c10aa72f",
+"num": "4.2.0",
+"title": "4.2.0 Genetic association meta-analysis: How this course works",
+"domain": "Genetic association meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"genetic association",
+"course overview",
+"polymorphism",
+"associação genética"
+]
+},
+{
+"id": "9aea385b-0c49-45c8-9d5e-2e1975989dfa",
+"num": "4.2.1",
+"title": "4.2.1 Genetic association meta-analysis: What is it, goals and examples",
+"domain": "Genetic association meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"genetic association",
+"snp",
+"polymorphism",
+"alleles",
+"examples",
+"genética"
+]
+},
+{
+"id": "ef32dd6e-10c9-4155-85a8-65758d0b93c8",
+"num": "4.2.2",
+"title": "4.2.2 Genetic association meta-analysis: How to assess viability, search strategy and data extraction",
+"domain": "Genetic association meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"genetic association",
+"viability",
+"search strategy",
+"data extraction",
+"genotype counts",
+"hardy-weinberg"
+]
+},
+{
+"id": "bee129d1-b2ba-484b-9c05-2061e58c1cd7",
+"num": "4.2.3",
+"title": "4.2.3 Genetic association meta-analysis: Registering PROSPERO and risk of bias",
+"domain": "Genetic association meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"genetic association",
+"prospero",
+"protocol registration",
+"risk of bias",
+"registro"
+]
+},
+{
+"id": "ef12feac-b975-4bb2-9593-8fc3692fa27f",
+"num": "4.2.4",
+"title": "4.2.4 Genetic association meta-analysis: Statistics theory and code",
+"domain": "Genetic association meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"genetic association",
+"genetic models",
+"dominant",
+"recessive",
+"allelic",
+"hardy-weinberg",
+"code"
+]
+},
+{
+"id": "979fe869-4ed2-4ef3-bcab-d8cd292d43dc",
+"num": "4.2.5",
+"title": "4.2.5 Genetic association meta-analysis: Checklist, writing and interpretation",
+"domain": "Genetic association meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"genetic association",
+"checklist",
+"writing",
+"interpretation"
+]
+},
+{
+"id": "6abfa2c7-8252-4c54-b638-aed9119e2074",
+"num": "4.3.0",
+"title": "4.3.0 Prognostic meta-analysis: How this course works",
+"domain": "Prognostic meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"prognostic",
+"course overview",
+"prognosis",
+"prognóstico"
+]
+},
+{
+"id": "aa8efdfc-b1fd-45fa-99fc-2aa9ce8f0c77",
+"num": "4.3.1",
+"title": "4.3.1 Prognostic meta-analysis: What is it, goals and examples",
+"domain": "Prognostic meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"prognostic",
+"prognostic factor",
+"hazard ratio",
+"examples",
+"prognóstico"
+]
+},
+{
+"id": "e5772339-0484-4803-8285-74beb3fdff38",
+"num": "4.3.2",
+"title": "4.3.2 Prognostic meta-analysis: How to assess viability, search strategy and data extraction",
+"domain": "Prognostic meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"prognostic",
+"viability",
+"search strategy",
+"data extraction",
+"hazard ratio",
+"biomarker"
+]
+},
+{
+"id": "c7b62561-9819-452f-8186-6b663b615a8c",
+"num": "4.3.3",
+"title": "4.3.3 Prognostic meta-analysis: Registering PROSPERO and risk of bias",
+"domain": "Prognostic meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"prognostic",
+"prospero",
+"quips",
+"risk of bias",
+"protocol registration"
+]
+},
+{
+"id": "7141711e-c46c-4b4d-8135-e7f483964079",
+"num": "4.3.4",
+"title": "4.3.4 Prognostic meta-analysis: Statistics theory and code",
+"domain": "Prognostic meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"prognostic",
+"hazard ratio",
+"log hr",
+"metagen",
+"survival",
+"code"
+]
+},
+{
+"id": "1a40ed55-676c-4de8-b54b-778084a4a220",
+"num": "4.3.5",
+"title": "4.3.5 Prognostic meta-analysis: Checklist, writing and interpretation",
+"domain": "Prognostic meta-analysis",
+"rank": "MetaRank 4",
+"tags": [
+"prognostic",
+"checklist",
+"writing",
+"interpretation",
+"prognóstico"
+]
+}
+]

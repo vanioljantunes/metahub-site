@@ -317,3 +317,8 @@ mark.mc-hit { background: rgba(0, 217, 180, .28); color: #fff; border-radius: 3p
 .mh-course-slide { transition: transform .55s cubic-bezier(.22, .8, .24, 1), opacity .45s ease; }
 .mh-course-slide .mh-course-poster { transition: transform .55s cubic-bezier(.22, .8, .24, 1), box-shadow .35s; }
 .mh-course-slide.is-wrap { transition: none; opacity: 0; }
+
+.mc-match {
+  margin-left: auto; font: 700 10.5px Outfit, sans-serif; color: var(--mc-cyan);
+  background: rgba(0, 217, 180, .12); border-radius: 5px; padding: 2px 6px;
+}

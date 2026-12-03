@@ -93,15 +93,6 @@
   var texts = [].slice.call(page.querySelectorAll('[data-text]'));
   texts.forEach(function (el) { el._raw = el.textContent; });
 
-  function highlight(el, q) {
-    if (!q) { el.textContent = el._raw; return; }
-    var raw = el._raw, f = fold(raw), out = '', i = 0, k;
-    while ((k = f.indexOf(q, i)) !== -1) {
-      out += esc(raw.slice(i, k)) + '<mark class="mc-hit">' + esc(raw.slice(k, k + q.length)) + '</mark>';
-      i = k + q.length;
-    }
-    el.innerHTML = out + esc(raw.slice(i));
-  }
   function esc(s) { return s.replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
 
   // search results are a flat grid of lesson thumbnails; the rank containers hide meanwhile
@@ -110,45 +101,77 @@
   results.className = 'mc-results';
   status.after(results);
 
-  function card(l, d, r, q) {
-    var t = l.querySelector('[data-text]');
-    var id = (l.href.match(/lesson=([0-9a-f-]+)/) || [])[1];
+  // every query word (accents folded) marked in the title
+  function marks(raw, words) {
+    var f = fold(raw), on = new Array(raw.length).fill(false), out = '', k;
+    words.forEach(function (w) { for (k = f.indexOf(w); k !== -1; k = f.indexOf(w, k + 1)) for (var x = k; x < k + w.length; x++) on[x] = true; });
+    for (k = 0; k < raw.length; k++) {
+      if (on[k] && (k === 0 || !on[k - 1])) out += '<mark class="mc-hit">';
+      out += esc(raw[k]);
+      if (on[k] && (k === raw.length - 1 || !on[k + 1])) out += '</mark>';
+    }
+    return out;
+  }
+
+  function card(e, words, match) {
+    var l = e.l, r = e.r;
     var num = l.querySelector('.mc-num').textContent;
     var dur = l.querySelector('.mc-dur');
     var done = l.querySelector('.mc-state.is-done');
-    highlight(t, q);
     var a = document.createElement('a');
     a.className = 'mc-card';
     a.href = l.href;
     a.style.setProperty('--rank-color', getComputedStyle(r).getPropertyValue('--rank-color'));
     a.innerHTML = '<div class="mc-card-thumb" data-num="' + esc(num) + '">' +
-      (id ? '<img src="' + THUMB + id + '.jpg" alt="" loading="lazy" onerror="this.remove()">' : '') +
+      '<img src="' + THUMB + e.id + '.jpg" alt="" loading="lazy" onerror="this.remove()">' +
       (done ? '<span class="mc-card-done" aria-label="Completed">' + done.innerHTML + '</span>' : '') + '</div>' +
       '<div class="mc-card-body"><span class="mc-meta"><span class="mc-num">' + esc(num) + '</span>' +
-      (dur ? '<span class="mc-dur">' + dur.innerHTML + '</span>' : '') + '</span>' +
-      '<h3>' + t.innerHTML + '</h3>' +
+      (dur ? '<span class="mc-dur">' + dur.innerHTML + '</span>' : '') +
+      (match != null ? '<span class="mc-match" title="How closely this lesson matches your search">' + Math.round(match * 100) + '%</span>' : '') + '</span>' +
+      '<h3>' + marks(l.querySelector('[data-text]')._raw, words) + '</h3>' +
       '<span class="mc-card-where">' + esc(r.querySelector('.mc-rank-name h2').textContent) + ' · ' +
-      esc(d.querySelector('.mc-domain-head [data-text]')._raw) + '</span></div>';
-    highlight(t, '');
+      esc(e.d.querySelector('.mc-domain-head [data-text]')._raw) + '</span></div>';
     return a;
   }
 
+  // every lesson on the page, by lesson id, in page order
+  var byId = new Map();
+  ranks.forEach(function (r) {
+    r.querySelectorAll('.mc-domain').forEach(function (d) {
+      d.querySelectorAll('.mc-lesson').forEach(function (l) {
+        var id = (l.href.match(/lesson=([0-9a-f-]+)/) || [])[1];
+        if (id) byId.set(id, { id: id, l: l, d: d, r: r });
+      });
+    });
+  });
+
+  // ranked search: MetaSearch over title, internal tags, domain and rank. Tags edited on the
+  // admin Lesson tags page live in this browser (localStorage) and override lessons.json.
+  var engine = null, MIN_MATCH = 0.15;
+  if (window.MetaSearch) fetch('assets/lessons.json').then(function (res) { return res.json(); }).then(function (docs) {
+    var edits = {};
+    try { edits = JSON.parse(localStorage.getItem('mh-lesson-tags') || '{}'); } catch (err) { /* keep lessons.json tags */ }
+    docs.forEach(function (doc) { if (Array.isArray(edits[doc.id])) doc.tags = edits[doc.id]; });
+    engine = MetaSearch.build(docs);
+    if (search.value.trim()) runSearch();
+  });
+
   function runSearch() {
-    var q = fold(search.value.trim());
+    var raw = search.value.trim(), q = fold(raw);
     box.classList.toggle('has-value', !!q);
     page.classList.toggle('is-searching', !!q);
     results.innerHTML = '';
-    var hits = 0;
-    if (q) ranks.forEach(function (r) {
-      r.querySelectorAll('.mc-domain').forEach(function (d) {
-        var domainMatch = fold(d.querySelector('.mc-domain-head [data-text]')._raw).indexOf(q) !== -1;
-        d.querySelectorAll('.mc-lesson').forEach(function (l) {
-          if (domainMatch || fold(l.querySelector('[data-text]')._raw).indexOf(q) !== -1) {
-            results.appendChild(card(l, d, r, q)); hits++;
-          }
-        });
+    var hits = 0, words = q.split(/[^a-z0-9.]+/).filter(function (w) { return w.length > 1; });
+    if (q && engine) {
+      engine.search(raw, { all: true }).forEach(function (h) {
+        var e = byId.get(h.doc.id);
+        if (e && h.match >= MIN_MATCH) { results.appendChild(card(e, words, h.match)); hits++; }
       });
-    });
+    } else if (q) { // engine still loading: plain substring match in page order
+      byId.forEach(function (e) {
+        if (fold(e.l.querySelector('[data-text]')._raw).indexOf(q) !== -1) { results.appendChild(card(e, [q])); hits++; }
+      });
+    }
     status.textContent = q ? hits + (hits === 1 ? ' lesson' : ' lessons') + ' found' : '';
     page.classList.toggle('is-empty', !!q && !hits);
   }
