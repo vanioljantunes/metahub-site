@@ -1,13 +1,13 @@
 # Builds app/admin-lesson-tags.html from the faq.html shell: same sidebar and header,
-# main replaced by the Lesson tags editor. Run: python tools/build_admin_tags.py
+# main replaced by the Videos and tags editor. Run: python tools/build_admin_tags.py
 import re, pathlib
 app = pathlib.Path(__file__).resolve().parent.parent / 'app'
 s = (app / 'faq.html').read_text(encoding='utf-8')
 s = s.replace('mh-nav-item active ', 'mh-nav-item  ')
-s = re.sub(r'<title>[^<]*</title>', '<title>Lesson tags | MetaHub admin</title>', s, count=1)
+s = re.sub(r'<title>[^<]*</title>', '<title>Videos and tags | MetaHub admin</title>', s, count=1)
 MAIN = r'''<div class="lt-page">
-<nav class="lt-crumb"><span>Admin</span><span>/</span><b>Lesson tags</b></nav>
-<header class="lt-head"><div><h1>Lesson tags</h1>
+<nav class="lt-crumb"><span>Admin</span><span>/</span><b>Videos and tags</b></nav>
+<header class="lt-head"><div><h1>Videos and tags</h1>
 <p>Internal tags of every platform video. Both searches read them; students never see them. English videos take English tags, Portuguese videos Portuguese tags plus the English terms people type. Edits save in this browser; export the JSON to publish them.</p></div>
 <div class="lt-actions"><span class="lt-saved" aria-live="polite"></span>
 <button type="button" class="lt-btn" data-act="export">Export videos.json</button>
@@ -48,9 +48,9 @@ STYLE = '''<style>
 .lt-sec-head[aria-expanded="true"] svg{transform:rotate(180deg)}
 .lt-sec-body{padding:2px 14px 12px;border-top:1px solid var(--mh-line)}
 .lt-grp h3{margin:14px 0 6px;font-size:12px;font-weight:600;color:var(--mh-text-2)}
-.lt-sec .lt-row{display:block;padding:9px 0;border:0;border-bottom:1px solid var(--mh-line);border-radius:0;background:none;margin:0}
-.lt-sec .lt-grp:last-child .lt-row:last-child{border-bottom:0}
-.lt-sec .lt-row.is-edited{box-shadow:inset 3px 0 0 var(--mh-text-2);padding-left:10px}
+.lt-sec .lt-row{display:block;padding:10px 12px;border:1px solid var(--mh-line);border-radius:8px;background:var(--mh-bg);margin:0 0 8px}
+.lt-sec .lt-row:hover{border-color:var(--mh-line-strong)}
+.lt-sec .lt-row.is-edited{box-shadow:inset 3px 0 0 var(--mh-accent)}
 .lt-name{display:flex;align-items:baseline;gap:8px;margin-bottom:6px;font-size:13.5px}.lt-name b{font-weight:600}
 .lt-actions{margin-left:auto;display:flex;gap:4px;flex:none}
 .lt-actions a,.lt-actions button{font:500 12px Inter,sans-serif;color:var(--mh-text-2);background:none;border:1px solid var(--mh-line);border-radius:6px;padding:3px 8px;text-decoration:none;cursor:pointer}

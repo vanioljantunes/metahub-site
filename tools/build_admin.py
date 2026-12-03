@@ -63,7 +63,7 @@ AREAS = [('People', ['Users', 'Alumni', 'Roles', 'Groups', 'MetaWriters']),
          ('Content', ['Showcases', 'Course covers', 'Ranks', 'Onboarding', 'Lesson tags']),
          ('Communication', ['Announcements', 'Banners', 'Header Links', 'Survey']),
          ('Events & programs', ['Calendar', 'Conferences', 'Expert Program'])]
-SHOW = {'Showcases': 'Courses'}  # the platform's "Showcases" page is its course manager
+SHOW = {'Showcases': 'Courses', 'Lesson tags': 'Videos and tags'}  # the platform's "Showcases" page is its course manager
 def file_of(label): return 'admin-lesson-tags.html' if label == 'Lesson tags' else f'admin-{slug(label)}.html'
 assert {l for _, ls in AREAS for l in ls} == {x['label'] for x in nav} | {'Lesson tags'}, 'a page is missing from the rail'
 
@@ -93,7 +93,9 @@ for item in nav:
     main = soup.find('main') or soup
     for a in main.find_all('a', href=True):  # admin links stay inside the replica, everything else is inert
         h = a['href'].replace(BASE, '')
-        a['href'] = f'admin-{slug(next((x["label"] for x in nav if x["href"] == h), ""))}.html' if h.startswith('/admin/') and any(x['href'] == h for x in nav) else '#'
+        course = re.match(r'/admin/showcases/([0-9a-f-]{36})$', h)
+        a['href'] = (f'admin-course-{course.group(1)}.html' if course else
+                     f'admin-{slug(next((x["label"] for x in nav if x["href"] == h), ""))}.html' if h.startswith('/admin/') and any(x['href'] == h for x in nav) else '#')
     for form in main.find_all('form'):
         form['onsubmit'] = 'return false'
     html, people = sanitize(BeautifulSoup(''.join(str(c) for c in main.contents), 'html.parser'))
@@ -111,7 +113,7 @@ inner = re.sub(r'^<div class="ad-shell"><nav class="ad-rail".*?</nav>(.*)</div>$
 if 'assets/admin.css' not in lt:
     lt = lt.replace('<link rel="stylesheet" href="assets/theme.css', f'<link rel="stylesheet" href="assets/admin.css?v={V}"><link rel="stylesheet" href="assets/theme.css', 1)
 (app / 'admin-lesson-tags.html').write_text(place(lt, 'admin-lesson-tags.html', inner), encoding='utf-8', newline='')
-desc['Lesson tags'] = 'Internal tags of every video, read by both searches.'
+desc['Lesson tags'] = 'Every MetaHub video with its search tags, and links to watch or edit it.'
 
 # ---- Overview: the central pane ----
 def txt(label): return BeautifulSoup(pages[label], 'html.parser').get_text('\n', strip=True)
@@ -147,3 +149,59 @@ page = place(page, 'admin.html', overview)
 page = page.replace('<script src="assets/mirror.js', f'<script src="assets/admin.js?v={V}"></script><script src="assets/mirror.js', 1)
 (app / 'admin.html').write_text(page, encoding='utf-8', newline='')
 print('admin.html', len(page), 'kpis', re.findall(r'<b>([^<]*)</b><small>', kpis), 'todo', len(todo))
+
+# ---- course manager (the platform's /admin/showcases/<id>): one page per course and tab, from
+# claudeOS/scripts/metahub-admin-course-capture.mjs. Lesson and module pencils open the platform's
+# edit pop-ups (kept as <template>s, filled by assets/admin-course.js); nothing saves in the replica.
+TABS = ['Content', 'Welcome', 'Channels', 'Events', 'Announcements', 'Onboarding', 'Progress', 'Research Groups', 'Tutoring', 'Notifications', 'Certificate', 'Settings']
+ccap = cap / 'courses'
+def course_file(cid, tab='Content'): return f'admin-course-{cid}.html' if tab == 'Content' else f'admin-course-{cid}-{slug(tab)}.html'
+def template(name):
+    soup = BeautifulSoup((ccap / f'{name}.html').read_text(encoding='utf-8'), 'html.parser')
+    for i in soup.find_all('input'): i.attrs.pop('value', None)
+    html, _ = sanitize(soup)
+    return f'<template id="ad-{name}">{html}</template>'
+templates = template('edit-lesson-modal') + template('edit-module-modal')
+courses = sorted({p.name.split('__')[0] for p in ccap.glob('*__content.html')})
+for cid in courses:
+    for tab in TABS:
+        src = ccap / f'{cid}__{slug(tab)}.html'
+        if not src.exists():
+            continue
+        soup = BeautifulSoup(src.read_text(encoding='utf-8'), 'html.parser')
+        main = soup.find('main') or soup
+        name = (main.find('h1').get_text(strip=True) if main.find('h1') else 'Course')
+        for b in main.find_all('button'):  # the tab bar: real links between the tab pages
+            t = b.get_text(strip=True)
+            if t == 'Back to Courses':
+                b.name = 'a'; b['href'] = 'admin-showcases.html'; b.attrs.pop('type', None); continue
+            if t in TABS and not b.find('svg'):
+                b.name = 'a'; b['href'] = course_file(cid, t); b.attrs.pop('type', None)
+                if t == tab: b['aria-current'] = 'page'
+        for a in main.find_all('a', href=True):
+            if a.get_text(strip=True) == 'Back to Courses': a['href'] = 'admin-showcases.html'
+            elif not a['href'].startswith('admin-course-'): a['href'] = '#'
+        for form in main.find_all('form'): form['onsubmit'] = 'return false'
+        html, _ = sanitize(BeautifulSoup(''.join(str(c) for c in main.contents), 'html.parser'))
+        page = re.sub(r'<title>[^<]*</title>', f'<title>{name} · {tab} | Admin | MetaHub</title>', shell, count=1)
+        page = place(page, 'admin-showcases.html', f'<div class="ad-page ad-course" data-course="{cid}" data-tab="{slug(tab)}">{html}</div>{templates}')
+        page = page.replace('<script src="assets/mirror.js', f'<script src="assets/admin-course.js?v={V}"></script><script src="assets/mirror.js', 1)
+        (app / course_file(cid, tab)).write_text(page, encoding='utf-8', newline='')
+    print(course_file(cid), name)
+
+# the Courses admin page: each card's "Manage" button opens that course's manager
+names = {}
+for cid in courses:
+    h1 = BeautifulSoup((ccap / f'{cid}__content.html').read_text(encoding='utf-8'), 'html.parser').find('h1')
+    if h1: names[h1.get_text(strip=True)] = cid
+sc = BeautifulSoup((app / 'admin-showcases.html').read_text(encoding='utf-8'), 'html.parser')
+linked = 0
+for b in [x for x in sc.select('.ad-page button') if x.get_text(strip=True) == 'Manage']:
+    card = b
+    while card.parent and card.get_text(' | ', strip=True).count('Manage') == 1: card = card.parent  # widest box holding one card
+    card = next(c for c in card.children if getattr(c, 'get_text', None) and b in c.descendants) if card.get_text().count('Manage') > 1 else card
+    title = card.get_text(' | ', strip=True).split(' | ')[0]
+    if title in names:
+        b.name = 'a'; b['href'] = course_file(names[title]); b.attrs.pop('type', None); linked += 1
+(app / 'admin-showcases.html').write_text(str(sc), encoding='utf-8', newline='')
+print('Manage links', linked, '/', len(names), 'courses')
