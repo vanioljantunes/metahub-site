@@ -15,7 +15,7 @@ SEARCH_V = re.search(r'assets/mirror\.js\?v=(\d+)', (app / 'courses.html').read_
 MAIN = f'''<div class="mc-page mc-monthly">
 <nav class="mc-crumbs" aria-label="Breadcrumb"><a class="mc-back" href="courses.html"><span class="mc-back-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></span>My Courses</a><span class="mc-crumb-sep">/</span><span class="mc-crumb-here">Monthly classes</span></nav>
 <header class="mc-title mc-monthly-head"><div><h1>Monthly classes</h1><p>One live class a month, recorded.</p></div>
-<div class="mc-lang" role="group" aria-label="Video language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button></div></header>
+<div class="mc-lang" role="group" aria-label="Lesson language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button></div></header>
 <div class="mc-results">{cards}</div>
 </div>'''
 s = (app / 'faq.html').read_text(encoding='utf-8')

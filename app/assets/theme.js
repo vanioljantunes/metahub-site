@@ -51,6 +51,15 @@
       b.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
       b.addEventListener('click', function () { localStorage.setItem('mh-theme', dark ? 'light' : 'dark'); location.reload(); });
     });
+    // embedded videos with an off-system poster (blue, all caps): neutral cover, real player on click
+    document.querySelectorAll('iframe[src*="hotmart"]').forEach(function (f) {
+      var btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'mh-video-cover';
+      btn.innerHTML = '<b></b><span>▶ Play video</span>';
+      btn.firstChild.textContent = f.title || 'Watch the video';
+      f.replaceWith(btn);
+      btn.addEventListener('click', function () { btn.replaceWith(f); });
+    });
     sweep(document.body);
     new MutationObserver(function (list) {
       list.forEach(function (m) { m.addedNodes.forEach(sweep); });

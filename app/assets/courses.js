@@ -1,4 +1,4 @@
-// Courses pages: phone drawer, and on the MetaRank page collapsible ranks,
+// Every page: phone drawer. On the MetaRank page also collapsible ranks,
 // the rank switcher and search across every rank.
 (function () {
   var root = document.documentElement;
@@ -8,11 +8,14 @@
   var main = document.querySelector('main');
   if (side && main) {
     root.classList.add('mc-has-drawer');
-    var logo = (document.querySelector('.mh-brand-dark') || {}).src || '';
+    var light = !document.documentElement.classList.contains('dark'); // white lockup on dark, dark lockup on light
+    var logo = (document.querySelector(light ? '.mh-brand-light' : '.mh-brand-dark') || {}).src || '';
+    var cur = document.querySelector('.mh-nav-item.active span, .mh-nav-child.active');
+    var here = cur ? cur.textContent.trim() : 'MetaHub'; // shared drawer: name the page the student is on
     main.insertAdjacentHTML('afterbegin',
       '<div class="mc-topbar"><button type="button" class="mc-icon-btn mc-menu" aria-label="Open menu" aria-expanded="false">' +
       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>' +
-      '<a href="index.html"><img src="' + logo + '" alt="MetaHub"></a><span class="mc-topbar-title">Courses</span></div>');
+      '<a href="index.html"><img src="' + logo + '" alt="MetaHub"></a><span class="mc-topbar-title">' + here + '</span></div>');
     document.body.insertAdjacentHTML('beforeend', '<div class="mc-scrim"></div>');
     var menu = document.querySelector('.mc-menu');
     var setDrawer = function (open) {
@@ -24,7 +27,8 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
   }
 
-  var page = document.querySelector('.mc-page:not(.mc-all)'); // the Courses page search box is .mc-page too
+  // only the MetaRank page has rank lists; Courses search and Monthly classes reuse .mc-page styling
+  var page = [].slice.call(document.querySelectorAll('.mc-page')).find(function (p) { return p.querySelector('.mc-rank'); });
   if (!page) return;
   var ranks = [].slice.call(page.querySelectorAll('.mc-rank'));
   var chips = [].slice.call(page.querySelectorAll('.mc-chip'));

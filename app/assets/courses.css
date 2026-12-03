@@ -265,7 +265,7 @@ mark.mc-hit { background: color-mix(in srgb, var(--mh-accent) 28%, transparent);
   }
   .mc-topbar img { height: 26px; }
   .mc-topbar .mc-icon-btn { color: var(--mh-text); }
-  .mc-topbar-title { margin-left: auto; font: 700 13px Outfit, sans-serif; color: rgba(212, 222, 238, .6); }
+  .mc-topbar-title { margin-left: auto; font: 600 13px Inter, sans-serif; color: var(--mh-text-2); }
   .mc-scrim {
     display: block; position: fixed; inset: 0; z-index: 35; background: rgba(0, 0, 0, .55);
     opacity: 0; pointer-events: none; transition: opacity .3s;
@@ -354,3 +354,31 @@ body.mc-all-searching .mh-course-carousel { display: none; }
 .mc-monthly .mc-lang { height: 44px; }
 .mc-monthly .mc-card { --rank-color: var(--mc-cyan); }
 .mc-monthly .mc-card[hidden] { display: none; }
+
+/* one accent for every rank (review: no colour per feature); the rank number carries identity */
+.mc-rank, .mc-rank-1, .mc-rank-2, .mc-rank-3, .mc-rank-4 { --rank-color: var(--mh-accent); }
+.mc-chip-dot { background: var(--mh-text-2); }
+.mc-chip[aria-current="true"] .mc-chip-dot { background: var(--mh-accent); }
+@media (max-width: 640px) { /* all four rank shortcuts visible on phones */
+  .mc-toolbar:not(.is-search) .mc-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; overflow: visible; }
+  .mc-toolbar .mc-chip { justify-content: flex-start; min-width: 0; }
+  .mc-toolbar .mc-chip-pill { display: none; }
+  .mc-toolbar .mc-chip[aria-current="true"] { background: var(--mh-active); }
+}
+
+/* Courses / Academy: 16:9 charcoal program cards instead of portrait posters */
+.mc-programs { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; width: 100%; max-width: 1180px; margin: 8px auto 0; }
+.mc-program { display: flex; flex-direction: column; background: var(--mh-card); border: 1px solid var(--mh-line); border-radius: 8px; overflow: hidden; color: var(--mh-text); text-decoration: none; }
+.mc-program:hover { border-color: #525650; }
+.mc-program-art { aspect-ratio: 16 / 9; background: var(--mh-side); border-bottom: 1px solid var(--mh-line); display: flex; flex-direction: column; justify-content: space-between; padding: 18px 20px; }
+.mc-program-art span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; background: var(--mh-active); color: var(--mh-accent); }
+.mc-program-art b { font-size: 22px; font-weight: 600; line-height: 1.2; }
+.mc-program-body { padding: 14px 18px 16px; display: flex; flex-direction: column; gap: 4px; }
+.mc-program-body small { font-size: 12px; color: var(--mh-text-2); }
+.mc-program-body h3 { font-size: 15px; font-weight: 600; margin: 0; }
+.mc-program-body p { font-size: 13px; color: var(--mh-text-2); margin: 0; }
+.mc-program-go { margin-top: 6px; font-size: 13px; color: var(--mh-accent); font-weight: 600; }
+body.mc-all-searching .mc-programs { display: none; }
+
+/* the EN/PT switch beside search filters lessons; the sidebar one is the interface language */
+.mc-lang::before { content: "Lesson language"; display: flex; align-items: center; padding: 0 8px 0 6px; font-size: 12px; font-weight: 600; color: var(--mh-text-2); white-space: nowrap; }

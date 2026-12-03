@@ -80,3 +80,32 @@ h1 { letter-spacing: -.02em !important; }
 /* First Steps service tiles: neutral cards, icon keeps a small accent */
 .mh-service-tile { background: var(--mh-card) !important; color: var(--mh-text) !important; border: 1px solid var(--mh-line) !important; border-radius: 8px !important; }
 .mh-service-tile:hover { background: var(--mh-hover) !important; }
+
+/* ---------- review fixes (Codex + Grok, 2026-12-03) ---------- */
+/* Tutoring / ICU mini calendar: sessions ahead in the accent, past ones muted */
+.mh-tutoring-days .session-day { background: var(--mh-accent) !important; color: var(--mh-accent-ink) !important; }
+.mh-tutoring-days .session-past { background: none !important; color: var(--mh-text-2) !important; text-decoration: line-through; text-decoration-color: var(--mh-line); }
+.mh-tutoring-days .is-today { outline: 1px solid var(--mh-text-2); outline-offset: -1px; }
+.mh-tutoring-days .is-out { visibility: hidden; }
+.mh-tutoring-join[hidden], .mh-tutoring-next details[hidden] { display: none !important; }
+@media (max-width: 767px) { /* join first on phones */
+  .mh-tutoring { display: flex !important; flex-direction: column; }
+  .mh-tutoring > .mh-tutoring-hero { display: contents; }       /* its title, intro and calendar join the flex order */
+  .mh-tutoring > .mh-tutoring-hero > :first-child { order: -2; }
+  .mh-tutoring > .mh-tutoring-join { order: -1; }
+  .mc-lang::before { display: none; }                          /* label kept for screen readers via aria-label */
+  /* First Steps: the service links before the walkthrough video */
+  .mh-step:last-child .mh-step-body { display: flex; flex-direction: column; }
+  .mh-step:last-child .mh-step-body > h2 { order: -3; }
+  .mh-step:last-child .mh-step-body > p { order: -2; }
+  .mh-step:last-child .mh-service-tiles { order: -1; }
+}
+/* decorative blurred halos (MetaWriters header) */
+.blur-xl, .blur-2xl, .blur-3xl { display: none !important; }
+/* neutral cover for embedded videos whose own poster is off-system */
+.mh-video-cover { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 22px 24px;
+  background: var(--mh-side); border: 0; color: var(--mh-text); text-align: left; cursor: pointer; }
+.mh-video-cover b { font-size: 20px; font-weight: 600; max-width: 80%; }
+.mh-video-cover span { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; padding: 8px 14px; border-radius: 6px;
+  background: var(--mh-accent); color: var(--mh-accent-ink); font-weight: 600; font-size: 13px; }
+.mh-video-cover:hover span { filter: brightness(1.06); }

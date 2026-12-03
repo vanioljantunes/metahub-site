@@ -69,30 +69,44 @@ ICON = {  # lucide outline, monochrome
 }
 
 
+KIND = {'ICU Abstracts': 'icu', 'Conferences & Sprints': 'conference', 'Tutoring Sessions': 'tutoring', 'Monthly event': 'monthly'}
+
+
 def svg(k):
     return ('<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" '
             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICON[k] + '</svg>')
 
 
+MONTHS = {m: i + 1 for i, m in enumerate(['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'])}
+
+
+def until(body):  # "on November 22, 2026" -> the slide leaves rotation after that day
+    m = re.search(r'(January|February|March|April|May|June|July|August|September|October|November|December) (\d{1,2}), (\d{4})', body)
+    return f' data-until="{m.group(3)}-{MONTHS[m.group(1).lower()]:02d}-{int(m.group(2)):02d}"' if m else ''
+
+
+# optional image per announcement (tools/announcement-images.json: {"<title>": "<image url>"});
+# with no image the slide is a full-width text panel, nothing is drawn to fill the space
+IMG_FILE = pathlib.Path(__file__).with_name('announcement-images.json')
+IMAGES = __import__('json').loads(IMG_FILE.read_text(encoding='utf-8')) if IMG_FILE.exists() else {}
 slides = []
 for i, a in enumerate(anns):
     btn = (f'<a class="hd-primary" href="{e(a["href"])}" target="_blank" rel="noopener">{e(a["btn"] or "Learn more")} ↗</a>'
            if a['href'] else '')
     slides.append(
-        f'<div class="hd-slide"{"" if i == 0 else " hidden"}><div class="hd-hero-copy"><span class="hd-eyebrow">Announcement</span>'
+        f'<div class="hd-slide{" has-image" if IMAGES.get(a["title"]) else ""}"{until(a["body"])}{"" if i == 0 else " hidden"}>'
+        f'<div class="hd-hero-copy"><span class="hd-eyebrow">Announcement</span>'
         f'<h2>{e(a["title"])}</h2><p>{e(a["body"])}</p>{btn}</div>'
-        f'<div class="hd-hero-art" aria-hidden="true"><div class="hd-paper"><small>MetaHub · Announcement {i + 1} of {len(anns)}</small>'
-        f'<div class="hd-person"><span class="hd-avatar">{i + 1:02d}</span><div><b>{e(a["title"])}</b><small>{e(a["body"][:60])}…</small></div></div>'
-        f'</div></div></div>')
+        + (f'<figure class="hd-ann-img"><img src="{e(IMAGES[a["title"]])}" alt=""></figure>' if IMAGES.get(a["title"]) else '') + '</div>')
 nav = '' if len(anns) < 2 else (
     '<div class="hd-hero-nav"><button type="button" class="hd-prev" aria-label="Previous announcement">‹</button>'
     f'<span class="hd-count">1 / {len(anns)}</span><button type="button" class="hd-next" aria-label="Next announcement">›</button></div>')
 ev_html = ''.join(
-    f'<a class="hd-event{" is-empty" if ev.get("empty") else ""}" href="{e(ev["href"])}"><div class="hd-event-top"><i>{svg(ev["kind"])}</i>{e(ev["kind"])}</div>'
+    f'<a class="hd-event{" is-empty" if ev.get("empty") else ""}" data-kind="{KIND[ev["kind"]]}" href="{e(ev["href"])}"><div class="hd-event-top"><i>{svg(ev["kind"])}</i>{e(ev["kind"])}</div>'
     f'<div class="hd-event-body"><div class="hd-date">{e(ev["day"])}<small>{e(ev["mon"])}</small></div>'
     f'<div><h3>{e(ev["title"])}</h3><p>{e(ev["meta"])}</p></div></div></a>' for ev in events)
 cl_html = ''.join(
-    f'<a class="hd-course" href="{e(c["href"])}"><div class="hd-thumb" data-label="{e(c["course"])}"><img src="{e(c["thumb"])}" alt="" loading="lazy" onerror="this.remove()"></div>'
+    f'<a class="hd-course" href="{e(c["href"])}"><div class="hd-thumb" data-label="{e(c["title"])}"><img src="{e(c["thumb"])}" alt="" loading="lazy" onerror="this.remove()"></div>'
     f'<div><h3>{e(c["title"])}</h3><p>{e(c["course"])} · {e(c["date"])}</p></div></a>' for c in classes)
 
 MAIN_INNER = (
@@ -105,9 +119,15 @@ MAIN_INNER = (
     f'<a class="hd-link" href="courses.html">View courses →</a></div><div class="hd-classes">{cl_html}</div></section></div>')
 JS = '''<script>(function () {
   var hero = document.querySelector('.hd-hero'); if (!hero) return;
+  // dated announcements (an ICU session on a given day) leave the rotation once that day has passed
+  var today = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  hero.querySelectorAll('.hd-slide[data-until]').forEach(function (s) { if (s.dataset.until < today) s.remove(); });
   var slides = [].slice.call(hero.querySelectorAll('.hd-slide')), count = hero.querySelector('.hd-count'), i = 0;
+  var nav = hero.querySelector('.hd-hero-nav'); if (nav && slides.length < 2) nav.remove();
+  slides.forEach(function (s, k) { s.hidden = k !== 0; });
   function go(n) { i = (n + slides.length) % slides.length; slides.forEach(function (s, k) { s.hidden = k !== i; }); if (count) count.textContent = (i + 1) + ' / ' + slides.length; }
   var p = hero.querySelector('.hd-prev'), n = hero.querySelector('.hd-next');
+  if (count) count.textContent = '1 / ' + slides.length;
   if (p) p.addEventListener('click', function () { go(i - 1); });
   if (n) n.addEventListener('click', function () { go(i + 1); });
 })();</script>'''
@@ -115,6 +135,6 @@ JS = '''<script>(function () {
 out = re.sub(r'(<main[^>]*>).*?(</main>)', lambda m: m.group(1) + MAIN_INNER + m.group(2), src, count=1, flags=re.S)
 V = re.search(r'assets/theme\.css\?v=(\d+)', out).group(1)
 out = out.replace('<link rel="stylesheet" href="assets/theme.css', f'<link rel="stylesheet" href="assets/home.css?v={V}"><link rel="stylesheet" href="assets/theme.css', 1)
-out = out.replace('<script src="assets/mirror.js', JS + '<script src="assets/mirror.js', 1)
+out = out.replace('<script src="assets/mirror.js', JS + f'<script src="assets/home.js?v={V}"></script><script src="assets/mirror.js', 1)
 (app / 'index.html').write_text(out, encoding='utf-8', newline='')
 print(f'index.html: {len(anns)} announcements, {len(events)} events, {len(classes)} classes')
