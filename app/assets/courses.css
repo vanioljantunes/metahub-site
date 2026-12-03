@@ -384,3 +384,43 @@ body.mc-all-searching .mh-course-carousel { display: none; }
 
 /* the EN/PT switch beside search filters lessons; the sidebar one is the interface language */
 .mc-lang::before { content: "Lesson language"; display: flex; align-items: center; padding: 0 8px 0 6px; font-size: 12px; font-weight: 600; color: var(--mh-text-2); white-space: nowrap; }
+
+/* ---------- wide screens (courses.js sets html.mc-fit): the MetaRank page is the window, no page
+   scroll; the bar picks the one rank shown, its domains share the height, lessons page with arrows ---------- */
+html.mc-fit, html.mc-fit body { overflow: hidden; }
+html.mc-fit .mc-page.mc-has-ranks { height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; padding: 16px 40px 14px; }
+html.mc-fit .mc-crumbs { margin-bottom: 8px; }
+html.mc-fit .mc-title { margin-bottom: 10px; }
+html.mc-fit .mc-toolbar { flex: none; margin-bottom: 12px; }
+html.mc-fit .mc-expand, html.mc-fit .mc-chev { display: none; }
+html.mc-fit .mc-rank:not(.is-open) { display: none; }
+html.mc-fit .mc-rank.is-open { flex: 1; min-height: 0; display: flex; flex-direction: column; margin: 0; box-shadow: none; }
+html.mc-fit .mc-rank-head { padding: 10px 16px; cursor: default; }
+html.mc-fit .mc-rank-head:hover { background: none; }
+html.mc-fit .mc-rank-body, html.mc-fit .mc-rank-inner, html.mc-fit .mc-rank-content, html.mc-fit .mc-domains { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+html.mc-fit .mc-rank-content { padding: 0 16px 6px; }
+html.mc-fit .mc-domains { gap: 0; align-items: stretch; }
+html.mc-fit .mc-domain {
+  flex: 1; min-height: 0; overflow: hidden; display: grid; align-items: center; padding: 6px 4px; column-gap: 10px;
+  background: none; border: 0; border-radius: 0; border-bottom: 1px solid var(--mc-line);
+  grid-template-columns: 210px 28px minmax(0, 1fr) 28px; grid-template-rows: auto auto; align-content: center;
+  grid-template-areas: "head prev lessons next" "open prev lessons next";
+}
+html.mc-fit .mc-domain:last-child { border-bottom: 0; }
+html.mc-fit .mc-domain-head { grid-area: head; margin: 0; align-self: end; }
+html.mc-fit .mc-domain-head h3 { font-size: 13.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+html.mc-fit .mc-open-domain { grid-area: open; align-self: start; margin-top: 2px; font-size: 11.5px; }
+html.mc-fit .mc-lessons { grid-area: lessons; display: flex; flex-direction: row; overflow: hidden; padding: 2px; gap: 10px; }
+html.mc-fit .mc-lesson { flex: 0 0 calc((100% - (var(--per, 5) - 1) * 10px) / var(--per, 5)); padding: 7px 9px; }
+html.mc-fit .mc-lesson:hover { transform: none; }
+html.mc-fit .mc-lesson-text { font-size: 12.5px; }
+html.mc-fit .mc-lesson-text [data-text] { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mc-lane-arrow { display: none; }
+html.mc-fit .mc-lane-arrow {
+  display: grid; place-items: center; width: 28px; height: 28px; align-self: center; padding: 0; border-radius: 50%;
+  border: 1px solid var(--mh-line); background: var(--mh-card); color: var(--mh-text); font-size: 17px; line-height: 1; cursor: pointer;
+}
+html.mc-fit .mc-lane-arrow:hover { background: var(--mh-hover); }
+html.mc-fit .mc-lane-arrow[disabled] { visibility: hidden; }
+html.mc-fit .mc-lane-arrow.prev { grid-area: prev; }
+html.mc-fit .mc-lane-arrow.next { grid-area: next; }
