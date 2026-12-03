@@ -27,6 +27,25 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
   }
 
+  // ---- links into the platform's lessons open the replica's lesson page ----
+  function localize(scope) {
+    var mods = [];
+    (scope || document).querySelectorAll('a[href*="metahub.metaanalysisacademy.com/showcases/"]').forEach(function (a) {
+      var h = a.getAttribute('href'), l = h.match(/[?&]lesson=([0-9a-f-]+)/), s = h.match(/submodules\/([0-9a-f-]+)/), m = h.match(/modules\/([0-9a-f-]+)/);
+      if (a.closest('.ls-player, .ls-file')) return; // "watch / download in the members area" stays external
+      if (l) a.setAttribute('href', 'lesson.html?id=' + l[1]);
+      else if (s) a.setAttribute('href', 'lesson.html?sub=' + s[1]);
+      else if (m) mods.push([a, m[1]]);
+      a.removeAttribute('target');
+    });
+    if (mods.length) fetch('assets/videos.json').then(function (r) { return r.json(); }).then(function (v) {
+      mods.forEach(function (p) { var first = v.find(function (x) { return x.href.indexOf('modules/' + p[1] + '/') !== -1; }); if (first) p[0].setAttribute('href', 'lesson.html?id=' + first.id); });
+    });
+  }
+  localize();
+  new MutationObserver(function (list) { list.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) localize(n.parentNode || n); }); }); })
+    .observe(document.body, { childList: true, subtree: true });
+
   // only the MetaRank page has rank lists; Courses search and Monthly classes reuse .mc-page styling
   var page = [].slice.call(document.querySelectorAll('.mc-page')).find(function (p) { return p.querySelector('.mc-rank'); });
   if (!page) return;
@@ -143,7 +162,7 @@
   ranks.forEach(function (r) {
     r.querySelectorAll('.mc-domain').forEach(function (d) {
       d.querySelectorAll('.mc-lesson').forEach(function (l) {
-        var id = (l.href.match(/lesson=([0-9a-f-]+)/) || [])[1];
+        var id = (l.href.match(/(?:lesson=|[?&]id=)([0-9a-f-]+)/) || [])[1];
         if (id) byId.set(id, { id: id, l: l, d: d, r: r });
       });
     });

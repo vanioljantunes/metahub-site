@@ -18,7 +18,7 @@ for (const l of c.lessons) {
   const num = (l.title.match(/^\s*(\d+(?:\.\d+){1,3})\.?\s/) || [])[1] || '';
   out.push({
     id: l.id, num, title: l.title.trim(), lang: PT.test(show.title) ? 'pt' : 'en', course: show.title.trim(),
-    module: (top || m).title.trim(), sub: s.title.trim(),
+    module: (top || m).title.trim(), group: top ? m.title.trim() : '', sub: s.title.trim(),
     href: `https://metahub.metaanalysisacademy.com/showcases/${show.id}/modules/${m.id}/submodules/${s.id}?lesson=${l.id}`,
     thumb: l.thumbnail_url || '', tags: tags[l.id] || [], kind: '',
     _o: [ord(show), ord(top || m), top ? ord(m) : 0, ord(s), ord(l)],

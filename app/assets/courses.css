@@ -57,13 +57,13 @@
   color: var(--mc-dim); font: 700 13px Outfit, sans-serif; white-space: nowrap;
   transition: color .2s, background .2s;
 }
-.mc-chip:hover { color: var(--mc-text); background: rgba(255, 255, 255, .04); }
+.mc-chip:hover { color: var(--mc-text); background: var(--mh-hover); }
 .mc-chip[aria-current="true"] { color: var(--mh-text); }
 .mc-chip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--rank-color); box-shadow: 0 0 8px var(--rank-color); }
 .mc-chip-count { font-size: 11px; font-weight: 600; color: var(--mc-dim); }
 .mc-chip-pill { /* sliding active marker */
   position: absolute; z-index: 0; top: 0; left: 0; height: 100%; border-radius: 6px;
-  background: rgba(255, 255, 255, .07); border: 1px solid var(--mc-line-2);
+  background: var(--mh-hover); border: 1px solid var(--mc-line-2);
   transition: transform .35s var(--mc-ease), width .35s var(--mc-ease), opacity .2s;
   pointer-events: none;
 }
@@ -83,10 +83,10 @@
 .mc-search.has-value .mc-search-clear { display: block; }
 .mc-icon-btn {
   width: 40px; height: 40px; flex-shrink: 0; border-radius: 6px; display: grid; place-items: center;
-  color: var(--mc-dim); border: 1px solid var(--mc-line-2); background: rgba(255, 255, 255, .03);
+  color: var(--mc-dim); border: 1px solid var(--mc-line-2); background: var(--mh-hover);
   transition: color .2s, background .2s;
 }
-.mc-icon-btn:hover { color: var(--mh-text); background: rgba(255, 255, 255, .07); }
+.mc-icon-btn:hover { color: var(--mh-text); background: var(--mh-hover); }
 .mc-icon-btn svg { transition: transform .3s var(--mc-ease); }
 .mc-expand[aria-pressed="true"] svg { transform: rotate(180deg); }
 
@@ -115,7 +115,7 @@
   width: 100%; display: flex; align-items: center; gap: 16px; padding: 16px 20px; text-align: left;
   border-radius: 8px; transition: background .2s;
 }
-.mc-rank-head:hover { background: rgba(255, 255, 255, .025); }
+.mc-rank-head:hover { background: var(--mh-hover); }
 .mc-emblem { position: relative; width: 52px; height: 52px; flex-shrink: 0; display: grid; place-items: center; }
 .mc-emblem svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mc-emblem-ring { transform: rotate(-90deg); }
@@ -125,7 +125,7 @@
 .mc-rank-name h2 { font: 800 21px "Exo 2", sans-serif; color: var(--rank-color); }
 .mc-rank-name span { font-size: 13px; color: var(--mc-dim); }
 .mc-rank-progress { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: var(--mc-dim); }
-.mc-bar { width: 120px; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, .07); overflow: hidden; }
+.mc-bar { width: 120px; height: 6px; border-radius: 999px; background: var(--mh-hover); overflow: hidden; }
 .mc-bar i { display: block; height: 100%; border-radius: inherit; background: var(--mh-accent); }
 .mc-chev {
   width: 34px; height: 34px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center;
@@ -143,10 +143,10 @@
 .mc-intro {
   display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 16px;
   padding: 8px 12px; border-radius: 9px; font-size: 13px; font-weight: 600;
-  border: 1px solid var(--mc-line-2); background: rgba(255, 255, 255, .03); color: var(--mc-text);
+  border: 1px solid var(--mc-line-2); background: var(--mh-hover); color: var(--mc-text);
   transition: border-color .2s, background .2s;
 }
-.mc-intro:hover { border-color: color-mix(in srgb, var(--rank-color) 50%, transparent); background: rgba(255, 255, 255, .06); }
+.mc-intro:hover { border-color: color-mix(in srgb, var(--rank-color) 50%, transparent); background: var(--mh-hover); }
 
 /* domains: full titles, no truncation, no nested scrollers */
 .mc-domains { display: grid; gap: 14px; grid-template-columns: 1fr; align-items: start; }
@@ -155,7 +155,7 @@
 .mc-domain {
   --domain-color: var(--mh-text-2);
   border-radius: 8px; padding: 12px;
-  background: rgba(255, 255, 255, .02); border: 1px solid var(--mc-line);
+  background: var(--mh-hover); border: 1px solid var(--mc-line);
   border-top: 3px solid var(--domain-color);
 }
 /* one neutral domain colour: the guide drops a saturated colour per feature */
@@ -173,14 +173,14 @@
 
 .mc-lesson {
   display: flex; align-items: center; gap: 10px; padding: 9px 10px; border-radius: 9px;
-  background: rgba(255, 255, 255, .025); border: 1px solid var(--mc-line);
+  background: var(--mh-hover); border: 1px solid var(--mc-line);
   transition: background .18s, border-color .18s, transform .18s var(--mc-ease);
 }
-.mc-lesson:hover { background: rgba(255, 255, 255, .055); border-color: color-mix(in srgb, var(--domain-color) 40%, transparent); transform: translateX(3px); }
+.mc-lesson:hover { background: var(--mh-hover); border-color: color-mix(in srgb, var(--domain-color) 40%, transparent); transform: translateX(3px); }
 .mc-lesson[hidden] { display: none; }
 .mc-state {
   width: 24px; height: 24px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center;
-  border: 1.5px solid rgba(255, 255, 255, .22); color: var(--mc-dim); transition: transform .2s var(--mc-ease), border-color .2s;
+  border: 1.5px solid var(--mh-line); color: var(--mc-dim); transition: transform .2s var(--mc-ease), border-color .2s;
 }
 .mc-lesson:hover .mc-state { transform: scale(1.12); border-color: var(--domain-color); color: var(--mh-text); }
 .mc-state.is-done { background: var(--mh-accent); border-color: var(--mh-accent); color: var(--mh-accent-ink); }
@@ -190,7 +190,7 @@
 .mc-dur {
   flex-shrink: 0; display: inline-flex; align-items: center; gap: 4px;
   padding: 1px 6px; border-radius: 5px; font: 600 10.5px Outfit, sans-serif; font-variant-numeric: tabular-nums;
-  color: var(--mh-text); background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .1);
+  color: var(--mh-text-2); background: var(--mh-hover); border: 1px solid var(--mh-line);
 }
 .mc-dur.is-unknown { color: var(--mc-dim); background: none; }
 .mc-open-domain { display: inline-flex; align-items: center; gap: 4px; margin-top: 10px; font-size: 12px; color: var(--mc-dim); transition: color .2s, gap .2s; }
