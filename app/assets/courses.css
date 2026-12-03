@@ -424,3 +424,29 @@ html.mc-fit .mc-lane-arrow:hover { background: var(--mh-hover); }
 html.mc-fit .mc-lane-arrow[disabled] { visibility: hidden; }
 html.mc-fit .mc-lane-arrow.prev { grid-area: prev; }
 html.mc-fit .mc-lane-arrow.next { grid-area: next; }
+
+/* ---------- phones: crumbs, title, search and rank chips form one full-width band; the search is
+   always shown, first, as a highlighted field (no icon toggle) ---------- */
+@media (max-width: 767px) {
+  .mc-page:has(.mc-rank) { padding-top: 0; }
+  .mc-page:has(.mc-rank) > .mc-crumbs, .mc-page:has(.mc-rank) > .mc-title {
+    background: var(--mh-card); margin: 0 -14px; padding-left: 14px; padding-right: 14px;
+  }
+  .mc-page:has(.mc-rank) > .mc-crumbs { padding-top: 14px; padding-bottom: 10px; }
+  .mc-page:has(.mc-rank) > .mc-title { padding-bottom: 2px; }
+  .mc-page:has(.mc-rank) > .mc-toolbar {
+    margin: 0 -14px 16px; padding: 10px 14px 12px; border: 0; border-bottom: 1px solid var(--mc-line); border-radius: 0;
+    flex-direction: column; align-items: stretch; gap: 10px;
+  }
+  .mc-page:has(.mc-rank) .mc-toolbar .mc-mode { display: none; }
+  .mc-page:has(.mc-rank) .mc-toolbar .mc-tools { display: flex; order: -1; animation: none; }
+  .mc-page:has(.mc-rank) .mc-toolbar .mc-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; overflow: visible; animation: none; }
+  .mc-page:has(.mc-rank) .mc-search {
+    height: 46px; padding: 0 14px; border-radius: 8px; background: var(--mh-bg);
+    border: 1.5px solid color-mix(in srgb, var(--mh-accent) 55%, var(--mh-line));
+  }
+  .mc-page:has(.mc-rank) .mc-search svg { color: var(--mh-accent); }
+  .mc-page:has(.mc-rank) .mc-search input { font-size: 15px; }
+  .mc-page:has(.mc-rank) .mc-search input::placeholder { color: var(--mh-text-2); }
+  .mc-rank { scroll-margin-top: 190px; }
+}

@@ -13,7 +13,7 @@ MAIN = r'''<div class="lt-page">
 <button type="button" class="lt-btn" data-act="export">Export videos.json</button>
 <button type="button" class="lt-btn lt-ghost" data-act="reset">Discard all edits</button></div></header>
 <section class="lt-test"><label>Test search (in the language picked below) <input type="search" placeholder="Type what a student would search, e.g. forrest plot subgroup"></label><ol></ol></section>
-<div class="lt-filter"><div class="lt-lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button><button type="button" data-lang="all" aria-pressed="false">All</button></div><input type="search" placeholder="Filter videos by number, title, module or tag"><span></span></div>
+<div class="lt-filter"><div class="lt-lang" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="pt" aria-pressed="false">PT</button><button type="button" data-lang="all" aria-pressed="true">All</button></div><input type="search" placeholder="Filter videos by number, title, module or tag"><span></span></div>
 <div class="lt-list"></div>
 </div>'''
 s = re.sub(r'(<main[^>]*>).*?(</main>)', lambda m: m.group(1) + MAIN + m.group(2), s, count=1, flags=re.S)
@@ -44,6 +44,9 @@ STYLE = '''<style>
 @media (max-width:767px){.lt-page{padding:20px 14px 60px}.lt-test label{flex-direction:column;align-items:stretch}.lt-row{grid-template-columns:1fr}.lt-tags{grid-column:1}}
 </style>'''
 s = s.replace('</head>', STYLE + '</head>', 1)
-s = s.replace('<script src="assets/mirror.js?v=202612030920">', '<script src="assets/search-engine.js?v=202612030920"></script><script src="assets/admin-lesson-tags.js?v=202612030920"></script><script src="assets/mirror.js?v=202612030920">', 1)
+# insert before mirror.js whatever its version is (a fixed '?v=' match broke silently after a bump)
+V = re.search(r'assets/mirror\.js\?v=(\d+)', s).group(1)
+s, n = re.subn(r'<script src="assets/mirror\.js', f'<script src="assets/search-engine.js?v={V}"></script><script src="assets/admin-lesson-tags.js?v={V}"></script><script src="assets/mirror.js', s, count=1)
+assert n == 1, 'mirror.js script tag not found'
 (app / 'admin-lesson-tags.html').write_text(s, encoding='utf-8', newline='')
 print('wrote admin-lesson-tags.html', len(s))

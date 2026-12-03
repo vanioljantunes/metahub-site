@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var test = page.querySelector('.lt-test input');
   var testOut = page.querySelector('.lt-test ol');
   var langBtns = [].slice.call(page.querySelectorAll('.lt-lang button'));
-  var docs = [], original = {}, edits = {}, engines = {}, lang = 'en';
+  var docs = [], original = {}, edits = {}, engines = {}, lang = 'all';
 
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function clean(t) { return t.trim().replace(/\s+/g, ' ').toLowerCase(); }
