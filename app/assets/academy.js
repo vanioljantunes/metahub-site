@@ -32,7 +32,7 @@
         var pct = Math.round(100 * vids.filter(function (v) { return done[v.id]; }).length / vids.length);
         return '<section class="ac-module">' +
           '<button type="button" class="ac-module-head" aria-expanded="false" aria-controls="ac-m' + k + '">' +
-          '<span class="ac-module-text"><b>' + esc(m.name) + '</b><small>' + m.subs.length + ' ' + (m.subs.length === 1 ? T.lesson : T.lessons) + ' · ' + pct + '%</small>' +
+          '<span class="ac-module-text"><b>' + esc(m.name) + '</b><small>' + vids.length + ' ' + (vids.length === 1 ? T.lesson : T.lessons) + ' · ' + pct + '%</small>' +
           '<span class="ac-bar"><i style="width:' + pct + '%"></i></span></span>' + CHEV + '</button>' +
           '<div class="ac-module-body" id="ac-m' + k + '"><div>' + m.subs.map(function (s) {
             var d = s.videos.every(function (v) { return done[v.id]; });
