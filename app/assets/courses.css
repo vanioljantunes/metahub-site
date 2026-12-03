@@ -260,7 +260,7 @@ mark.mc-hit { background: color-mix(in srgb, var(--mh-accent) 28%, transparent);
   .mc-has-drawer .mh-sidebar-head { height: auto; padding: 14px 16px; }
   .mc-topbar {
     display: flex; position: sticky; top: 0; z-index: 30; height: 56px; align-items: center; gap: 12px; padding: 0 12px;
-    background: rgba(9, 12, 20, .92); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    background: var(--mh-side);
     border-bottom: 1px solid rgba(255, 255, 255, .07);
   }
   .mc-topbar img { height: 26px; }

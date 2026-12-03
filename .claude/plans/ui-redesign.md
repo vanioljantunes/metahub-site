@@ -1,5 +1,5 @@
 # Platform redesign to the Home prototype + UI guide
-Progress: 11/12 (92%)
+Progress: 12/12 (100%)
 Started: 2026-12-03 BRT   Updated: 2026-12-03 BRT
 
 ## Goal
@@ -19,7 +19,7 @@ routes, search, assessment and carousel keep working. Live on Pages, screenshots
 - [x] 7. assessment.css + admin page on tokens
 - [x] 8. Screenshot all pages 1536, fix regressions (w=2)
 - [x] 9. Phone 390 pass on Home, Courses, MetaRank, Discover
-- [ ] 10. Commit + push, Pages verify
+- [x] 10. Commit + push, Pages verify
 
 ## Notes
 Light mode exists in app.css (:root) besides .dark; both get neutral tokens.
