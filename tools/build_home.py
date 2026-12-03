@@ -89,6 +89,11 @@ def until(body):  # "on November 22, 2026" -> the slide leaves rotation after th
 # with no image the slide is a full-width text panel, nothing is drawn to fill the space
 IMG_FILE = pathlib.Path(__file__).with_name('announcement-images.json')
 IMAGES = __import__('json').loads(IMG_FILE.read_text(encoding='utf-8')) if IMG_FILE.exists() else {}
+def thumb_label(title):  # frame text when a lesson has no image: its number, never the title (shown below)
+    m = re.match(r'\s*(\d+(?:\.\d+){1,3})', title)
+    return m.group(1) if m else 'No preview'
+
+
 slides = []
 for i, a in enumerate(anns):
     btn = (f'<a class="hd-primary" href="{e(a["href"])}" target="_blank" rel="noopener">{e(a["btn"] or "Learn more")} ↗</a>'
@@ -106,7 +111,7 @@ ev_html = ''.join(
     f'<div class="hd-event-body"><div class="hd-date">{e(ev["day"])}<small>{e(ev["mon"])}</small></div>'
     f'<div><h3>{e(ev["title"])}</h3><p>{e(ev["meta"])}</p></div></div></a>' for ev in events)
 cl_html = ''.join(
-    f'<a class="hd-course" href="{e(c["href"])}"><div class="hd-thumb" data-label="{e(c["title"])}"><img src="{e(c["thumb"])}" alt="" loading="lazy" onerror="this.remove()"></div>'
+    f'<a class="hd-course" href="{e(c["href"])}"><div class="hd-thumb" data-label="{e(thumb_label(c["title"]))}"><img src="{e(c["thumb"])}" alt="" loading="lazy" onerror="this.remove()"></div>'
     f'<div><h3>{e(c["title"])}</h3><p>{e(c["course"])} · {e(c["date"])}</p></div></a>' for c in classes)
 
 MAIN_INNER = (
