@@ -24,7 +24,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setDrawer(false); });
   }
 
-  var page = document.querySelector('.mc-page');
+  var page = document.querySelector('.mc-page:not(.mc-all)'); // the Courses page search box is .mc-page too
   if (!page) return;
   var ranks = [].slice.call(page.querySelectorAll('.mc-rank'));
   var chips = [].slice.call(page.querySelectorAll('.mc-chip'));
@@ -150,7 +150,7 @@
   var engine = null, MIN_MATCH = 0.15;
   // tags: videos.json (every platform video, English tags); lessons.json only for page lessons without a video
   if (window.MetaSearch) Promise.all(['assets/videos.json', 'assets/lessons.json'].map(function (u) {
-    return fetch(u).then(function (res) { return res.json(); });
+    return fetch(u, { cache: 'no-cache' }).then(function (res) { return res.json(); });
   })).then(function (data) {
     var seen = new Set(), docs = [];
     data[0].concat(data[1]).forEach(function (doc) {

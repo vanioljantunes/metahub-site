@@ -46,7 +46,7 @@
 
   // what kind of class the query asks for; the filler words that carry it are dropped as stop words
   var INTENT = [
-    ['practice', /\b(how (to|do i|can i|do you)( \w+)? (do|run|make|perform|create|code|use|build|fit|calculate|conduct|plot|draw|edit)|run|running|code|tutorial|step by step|hands on|como (fazer|rodar|criar|calcular|usar|plotar|editar)|rodar|rodando|codigo|passo a passo|na pratica)\b/],
+    ['practice', /\b(how (to|do i|can i|do you)\b|run|running|code|tutorial|step by step|hands on|como (fazer|rodar|criar|calcular|usar|plotar|editar)|rodar|rodando|codigo|passo a passo|na pratica)\b/],
     ['theory', /\b(what (is|are)|why|theory|concept|meaning|o que (e|sao)|por que|porque|teoria|conceito|significa)\b/],
     ['writing', /\b(write|writing|report|reporting|escrever|escrita|redigir|reportar|relatar)\b/],
   ];
@@ -129,6 +129,8 @@
         if (qt.length > 1 && phrases[i].some(function (p) { return p.indexOf(raw) !== -1; })) s *= 1.35;
         // "how to do X" prefers the hands-on class on X, "what is X" the theory one
         if (want && docs[i].kind === want) s *= 1.3; else if (want && docs[i].kind) s *= 0.9;
+        // a tutorial titled "How to ..." / "Como rodar ..." is the closest answer to a how-to question
+        if (want === 'practice' && /(how to|como (fazer|rodar|criar))/.test(phrases[i][0])) s *= 1.1;
         res.push({ i: i, score: s });
       });
       res.sort(function (a, b) { return b.score - a.score || a.i - b.i; });

@@ -44,6 +44,6 @@ STYLE = '''<style>
 @media (max-width:767px){.lt-page{padding:20px 14px 60px}.lt-test label{flex-direction:column;align-items:stretch}.lt-row{grid-template-columns:1fr}.lt-tags{grid-column:1}}
 </style>'''
 s = s.replace('</head>', STYLE + '</head>', 1)
-s = s.replace('<script src="assets/mirror.js">', '<script src="assets/search-engine.js"></script><script src="assets/admin-lesson-tags.js"></script><script src="assets/mirror.js">', 1)
+s = s.replace('<script src="assets/mirror.js?v=202612030851">', '<script src="assets/search-engine.js?v=202612030851"></script><script src="assets/admin-lesson-tags.js?v=202612030851"></script><script src="assets/mirror.js?v=202612030851">', 1)
 (app / 'admin-lesson-tags.html').write_text(s, encoding='utf-8', newline='')
 print('wrote admin-lesson-tags.html', len(s))

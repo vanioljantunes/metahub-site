@@ -26,9 +26,10 @@
   }
 
   // MetaHub English/Portuguese hold several courses as modules; name the course, not the showcase
-  var MODULE_NAME = { 'MetaRank Content': 'MetaRank', 'Conteúdos do MetaRank': 'MetaRank' };
+  var MODULE_NAME = { 'MetaRank Content': 'MetaRank', 'Conteúdos do MetaRank': 'MetaRank',
+    'Meta-Analysis Academy': 'Meta-Analysis Academy', 'CV Premium': 'CV Premium' };
   function courseOf(v) {
-    var name = /^MetaHub (English|Portuguese)$/.test(v.course) ? (MODULE_NAME[v.module] || v.module) : v.course;
+    var name = /^MetaHub (English|Portuguese)$/.test(v.course) ? (MODULE_NAME[v.module] || 'MetaHub') : v.course;
     return name.replace(/\s*\(PT\)$|\s+PT$/, '').trim();
   }
 
@@ -67,7 +68,8 @@
     groups.forEach(function (g, name) {
       var sec = document.createElement('section');
       sec.className = 'mc-group';
-      sec.innerHTML = '<h3 class="mc-group-head">' + esc(name) + '<span>' + g.cards.length + '</span></h3><div class="mc-group-grid"></div>';
+      sec.innerHTML = '<h3 class="mc-group-head"><small>Course</small>' + esc(name) +
+        '<span>' + g.cards.length + (g.cards.length === 1 ? ' video' : ' videos') + '</span></h3><div class="mc-group-grid"></div>';
       g.cards.forEach(function (c) { sec.lastChild.appendChild(c); });
       results.appendChild(sec);
     });
@@ -87,7 +89,7 @@
   box.querySelector('.mc-search-clear').addEventListener('click', function () { input.value = ''; run(); input.focus(); });
   setLang(lang);
 
-  fetch('assets/videos.json').then(function (r) { return r.json(); }).then(function (videos) {
+  fetch('assets/videos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (videos) {
     var edits = {};
     try { edits = JSON.parse(localStorage.getItem('mh-lesson-tags') || '{}'); } catch (err) { /* keep file tags */ }
     var docs = { en: [], pt: [] };

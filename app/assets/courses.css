@@ -340,8 +340,12 @@ body.mc-all-searching .mh-course-carousel { display: none; }
 .mc-all .mc-results { display: block; }
 .mc-group { margin-bottom: 26px; }
 .mc-group-head {
-  display: flex; align-items: center; gap: 10px; margin: 0 0 12px;
-  font: 800 18px "Exo 2", sans-serif; color: #fff;
+  display: flex; align-items: center; gap: 10px; margin: 6px 0 14px; padding-bottom: 10px;
+  font: 800 22px "Exo 2", sans-serif; color: #fff; border-bottom: 1px solid var(--mc-line-2);
+}
+.mc-group-head small {
+  font: 700 10px Outfit, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--mc-dim);
+  border: 1px solid var(--mc-line-2); border-radius: 6px; padding: 3px 7px;
 }
 .mc-group-head span { font: 700 11px Outfit, sans-serif; color: var(--mc-cyan); background: rgba(0, 217, 180, .12); border-radius: 6px; padding: 2px 7px; }
 .mc-group-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }

@@ -116,7 +116,7 @@ document.addEventListener('DOMContentLoaded', function () {
     persist(); render();
   });
 
-  fetch('assets/videos.json').then(function (r) { return r.json(); }).then(function (data) {
+  fetch('assets/videos.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (data) {
     try { edits = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (err) { edits = {}; }
     docs = data;
     docs.forEach(function (d) {
