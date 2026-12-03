@@ -1,0 +1,25 @@
+/* Discover your Rank assessment: states the snapshot never rendered */
+[role="dialog"][hidden], .fixed.inset-0[data-state][hidden] { display: none !important; }
+button[data-answer][aria-pressed="true"] { color: #fff; }
+button[data-answer="yes"][aria-pressed="true"] { border-color: rgba(0, 217, 180, .7); background: rgba(0, 217, 180, .16); color: #00d9b4; }
+button[data-answer="maybe"][aria-pressed="true"] { border-color: rgba(240, 200, 40, .65); background: rgba(240, 200, 40, .14); color: #f0c828; }
+button[data-answer="no"][aria-pressed="true"] { border-color: rgba(255, 120, 120, .6); background: rgba(255, 120, 120, .12); color: #ff8a8a; }
+button[title][data-state="current"] svg { color: hsl(var(--primary)); }
+button[title][data-state="done"] svg { color: hsl(var(--primary)); opacity: .7; }
+.mh-as-about { margin: 10px 0 4px; padding: 12px 14px; border-radius: 12px; border: 1px solid hsl(var(--border)); font-size: 13px; color: hsl(var(--muted-foreground)); }
+.mh-as-about b { display: block; color: hsl(var(--foreground)); margin-bottom: 6px; }
+.mh-as-about p { margin: 4px 0; }
+.mh-as-result { text-align: center; padding: 8px 0 4px; }
+.mh-as-result img { margin: 6px auto 8px; display: block; }
+.mh-as-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .15em; text-transform: uppercase; color: hsl(var(--primary) / .8); }
+.mh-as-result h3 { font: 800 22px "Exo 2", sans-serif; margin: 0 0 14px; }
+.mh-as-result ul { list-style: none; margin: 0 auto 16px; padding: 0; max-width: 420px; display: grid; gap: 6px; text-align: left; }
+.mh-as-result li { display: flex; justify-content: space-between; padding: 8px 12px; border-radius: 10px; border: 1px solid hsl(var(--border)); font-size: 13px; }
+.mh-as-result li b { color: hsl(var(--primary)); }
+.mh-as-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.mh-as-actions button { padding: 9px 16px; border-radius: 10px; font-weight: 600; font-size: 14px; border: 1px solid hsl(var(--border)); }
+.mh-as-actions [data-act="claim"] { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: transparent; }
+.mh-as-note { margin-top: 10px; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.mh-as-claimed { display: flex; align-items: center; gap: 14px; margin: 0 auto 16px; padding: 12px 18px; border-radius: 14px; border: 1px solid hsl(var(--primary) / .35); background: hsl(var(--primary) / .06); width: fit-content; text-align: left; }
+.mh-as-claimed small { display: block; font-size: 11px; color: hsl(var(--muted-foreground)); }
+.mh-as-claimed b { font: 800 18px "Exo 2", sans-serif; }

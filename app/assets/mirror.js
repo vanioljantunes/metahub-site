@@ -55,8 +55,10 @@
     dots.forEach(function (d, k) { d.addEventListener('click', function () { i = k; render(); }); });
     var DEST = { 'MetaRank': 'metarank.html', 'Meta-Analysis Academy': 'academy.html', 'Monthly classes': 'monthly.html' };
     slides.forEach(function (s, k) {
-      s.querySelector('button').addEventListener('click', function () {
-        if (k !== i) { i = k; render(); return; }
+      // Courses page cards are buttons; Academy page cards are links to the live module
+      s.querySelector('.mh-course-card').addEventListener('click', function (e) {
+        if (k !== i) { e.preventDefault(); i = k; render(); return; }
+        if (this.tagName === 'A') return;
         var name = s.querySelector('.mh-course-name').textContent.trim();
         location.href = DEST[name] || 'index.html';
       });
