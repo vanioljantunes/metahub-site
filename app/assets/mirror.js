@@ -16,7 +16,7 @@
   });
   // sidebar: collapse button and the compact rail the app uses below 768px
   var space = document.querySelector('.mh-sidebar-space');
-  var drawer = document.querySelector('link[href="assets/courses.css"]'); // course pages use a drawer instead
+  var drawer = document.querySelector('link[href^="assets/courses.css"]'); // course pages use a drawer instead
   if (space) {
     var narrow = matchMedia('(max-width: 767px)');
     var user = null;
