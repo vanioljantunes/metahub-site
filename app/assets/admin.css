@@ -1,5 +1,59 @@
-/* Admin panel pages (tools/build_admin.py): captured platform markup on the redesign tokens. */
-/* wide admin tables scroll inside their card instead of running past the page */
+/* Admin panel pages (tools/build_admin.py): one shell, a grouped rail and the central pane, on the
+   redesign tokens. */
+.ad-shell { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 100vh; }
+.ad-rail { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; padding: 22px 12px 24px;
+  border-right: 1px solid var(--mh-line); background: var(--mh-bg); display: flex; flex-direction: column; gap: 1px; }
+.ad-rail-area { margin: 16px 10px 5px; font-size: 11px; font-weight: 600; color: var(--mh-text-2); }
+.ad-rail-item { display: block; padding: 7px 10px; border-radius: 6px; font-size: 13px; color: var(--mh-text-2); text-decoration: none; }
+.ad-rail-item:hover { background: var(--mh-hover); color: var(--mh-text); }
+.ad-rail-item.is-current { background: var(--mh-active); color: var(--mh-text); font-weight: 600; }
+.ad-page { min-width: 0; }
+
+/* overview */
+.ad-overview { max-width: 1180px; padding: 30px 36px 48px; color: var(--mh-text); }
+.ad-head h1 { font-size: 28px; font-weight: 620; margin: 0 0 4px; }
+.ad-head p, .ad-muted { color: var(--mh-text-2); font-size: 13.5px; margin: 0; }
+.ad-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 22px 0 18px; }
+.ad-kpi { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 1px solid var(--mh-line); border-radius: 8px;
+  background: var(--mh-card); color: inherit; text-decoration: none; }
+.ad-kpi:hover { border-color: var(--mh-line-strong); }
+.ad-kpi span { font-size: 12px; color: var(--mh-text-2); }
+.ad-kpi b { font-size: 24px; font-weight: 650; line-height: 1.2; }
+.ad-kpi small { font-size: 11.5px; color: var(--mh-text-2); }
+.ad-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.ad-panel { border: 1px solid var(--mh-line); border-radius: 8px; background: var(--mh-card); padding: 14px 16px; }
+.ad-panel h2, .ad-areas-title { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+.ad-todo, .ad-event { display: flex; gap: 12px; align-items: center; padding: 9px 8px; margin: 0 -8px; border-radius: 6px; color: inherit; text-decoration: none; }
+.ad-todo { justify-content: space-between; flex-wrap: wrap; row-gap: 2px; }
+.ad-todo:hover, .ad-event:hover { background: var(--mh-hover); }
+.ad-todo b, .ad-event b { font-size: 13.5px; font-weight: 600; }
+.ad-todo span, .ad-event small { font-size: 12.5px; color: var(--mh-text-2); }
+.ad-event > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.ad-event > span:last-child b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ad-date { flex: none; width: 40px; text-align: center; font-size: 11px; color: var(--mh-text-2); border-right: 1px solid var(--mh-line); padding-right: 10px; }
+.ad-date b { display: block; font-size: 17px; color: var(--mh-text); }
+.ad-areas-title { margin-top: 26px; }
+.ad-areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.ad-area { border: 1px solid var(--mh-line); border-radius: 8px; background: var(--mh-card); padding: 12px 10px; }
+.ad-area h3 { font-size: 12px; font-weight: 600; color: var(--mh-text-2); margin: 0 6px 6px; }
+.ad-area a { display: block; padding: 7px 6px; border-radius: 6px; color: inherit; text-decoration: none; }
+.ad-area a:hover { background: var(--mh-hover); }
+.ad-area a b { display: block; font-size: 13.5px; font-weight: 600; }
+.ad-area a span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12px; color: var(--mh-text-2); }
+
+/* captured pages inside the pane */
+.ad-page .ad-muted { font-size: 12px; }
 .ad-page :has(> table) { overflow-x: auto; }
 .ad-page table { min-width: 100%; }
-.ad-page .ad-muted { font-size: 12px; color: var(--mh-text-2); }
+
+@media (max-width: 1200px) { .ad-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ad-areas { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 860px) {
+  .ad-shell { grid-template-columns: minmax(0, 1fr); }
+  .ad-rail { min-width: 0; }
+  .ad-rail { position: static; height: auto; flex-direction: row; overflow-x: auto; gap: 4px; padding: 10px 12px; border-right: 0; border-bottom: 1px solid var(--mh-line); }
+  .ad-rail-area { display: none; }
+  .ad-rail-item { white-space: nowrap; }
+  .ad-overview { padding: 20px 15px 40px; }
+  .ad-kpis { grid-template-columns: 1fr 1fr; }
+  .ad-cols, .ad-areas { grid-template-columns: minmax(0, 1fr); }
+}
