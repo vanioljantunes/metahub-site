@@ -11,14 +11,21 @@
 .ls-title svg { color: var(--mh-accent); flex: none; }
 .ls-grid { display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 20px; align-items: start; }
 
-.ls-list { background: var(--mh-card); border: 1px solid var(--mh-line); border-radius: 8px; padding: 14px; position: sticky; top: 16px; }
+.ls-list { background: var(--mh-card); border: 1px solid var(--mh-line); border-radius: 8px; padding: 14px 10px 10px; position: sticky; top: 16px;
+  display: flex; flex-direction: column; min-height: 0; }
+.ls-list-top { flex: none; padding: 0 4px; }
+.ls-items { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; margin-top: 4px; }
+.ls-find { width: 100%; box-sizing: border-box; margin: 0 0 8px; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--mh-line);
+  background: var(--mh-bg); color: var(--mh-text); font: 13px Inter, sans-serif; outline: 0; }
+.ls-find:focus { border-color: var(--mh-line-strong); }
+.ls-item[hidden] { display: none; }
 .ls-list-head { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; color: var(--mh-text-2); }
 .ls-bar { height: 4px; border-radius: 2px; background: var(--mh-hover); margin: 8px 0 12px; overflow: hidden; }
 .ls-bar i { display: block; height: 100%; background: var(--mh-accent); }
-.ls-item { display: flex; gap: 10px; align-items: flex-start; padding: 10px; border-radius: 6px; border: 1px solid transparent; color: var(--mh-text); text-decoration: none; margin-bottom: 4px; }
+.ls-item { display: flex; gap: 10px; align-items: center; min-height: 40px; padding: 6px 8px; border-radius: 6px; border: 1px solid transparent; color: var(--mh-text); text-decoration: none; margin-bottom: 2px; }
 .ls-item:hover { background: var(--mh-hover); }
-.ls-item.is-current { background: var(--mh-active); border-color: var(--mh-line); }
-.ls-item b { display: block; font-size: 13.5px; font-weight: 550; line-height: 1.35; }
+.ls-item.is-current { background: color-mix(in srgb, var(--mh-accent) 14%, transparent); border-color: color-mix(in srgb, var(--mh-accent) 35%, transparent); box-shadow: inset 3px 0 0 var(--mh-accent); }
+.ls-item b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; font-weight: 550; line-height: 1.3; }
 .ls-item small { font-size: 11.5px; color: var(--mh-text-2); }
 .ls-check { flex: none; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--mh-line); font-size: 11px; margin-top: 1px; }
 .ls-check.is-done { background: var(--mh-accent); border-color: var(--mh-accent); color: var(--mh-accent-ink); }
@@ -55,7 +62,7 @@
 @media (max-width: 900px) {
   .ls-page { padding: 18px 15px 40px; }
   .ls-grid { grid-template-columns: 1fr; }
-  .ls-list { position: static; }
+  .ls-list { position: static; max-height: 320px; }
   .ls-title { font-size: 22px; }
   .ls-head { flex-direction: column; }
   .ls-play { font-size: 12px; }
@@ -90,3 +97,10 @@
 .ac-lesson > span:nth-child(2) { flex: 1; min-width: 0; }
 .ac-lesson small { flex: none; font-size: 12px; color: var(--mh-text-2); }
 @media (max-width: 700px) { .ac-page { padding: 18px 15px 40px; } .ac-head { flex-direction: column; } .ac-head h1 { font-size: 23px; } }
+
+/* lesson and Academy pages: breadcrumb, back link and title stay at the top while the page scrolls */
+.ls-sticky { position: sticky; top: 0; z-index: 12; background: var(--mh-bg); margin: -24px -40px 0; padding: 18px 40px 10px; border-bottom: 1px solid transparent; }
+.ls-sticky .ls-title { margin-bottom: 0; }
+.ls-sticky + .ls-grid, .ls-sticky + .ac-count { margin-top: 18px; }
+.ac-page .ls-sticky { padding-bottom: 12px; }
+@media (max-width: 900px) { .ls-sticky { top: 56px; margin: -18px -15px 0; padding: 12px 15px 8px; } }

@@ -23,9 +23,9 @@
     });
     document.title = 'Meta-Analysis Academy | MetaHub';
     root.innerHTML =
-      '<nav class="ls-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><a href="academy.html">' + esc(T.course) + '</a><span>›</span><b>Meta-Analysis Academy</b></nav>' +
+      '<header class="ls-sticky"><nav class="ls-crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>›</span><a href="academy.html">' + esc(T.course) + '</a><span>›</span><b>Meta-Analysis Academy</b></nav>' +
       '<div class="ac-head"><div><h1>Meta-Analysis Academy</h1><p>' + esc(T.intro) + '</p></div>' +
-      '<a class="ac-lang" href="academy-modules.html?lang=' + T.otherLang + '">' + esc(T.other) + '</a></div>' +
+      '<a class="ac-lang" href="academy-modules.html?lang=' + T.otherLang + '">' + esc(T.other) + '</a></div></header>' +
       '<p class="ac-count">' + mods.length + ' ' + T.modules + '</p>' +
       '<div class="ac-modules">' + mods.map(function (m, k) {
         var vids = [].concat.apply([], m.subs.map(function (s) { return s.videos; }));

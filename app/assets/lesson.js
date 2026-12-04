@@ -34,16 +34,17 @@
       var stars = '';
       for (var k = 1; k <= 5; k++) stars += '<i class="' + (m.rating >= k - 0.25 ? 'on' : '') + '">★</i>';
       root.innerHTML =
-        '<nav class="ls-crumbs" aria-label="Breadcrumb">' + crumbs.join('<span>›</span>') + '</nav>' +
+        '<header class="ls-sticky"><nav class="ls-crumbs" aria-label="Breadcrumb">' + crumbs.join('<span>›</span>') + '</nav>' +
         '<div class="ls-tags"><a class="ls-back" href="' + back(cur) + '">‹ All modules</a><span class="ls-badge">' + esc(cur.group || cur.module) + '</span></div>' +
-        '<h1 class="ls-title">' + ICON_STACK + '<span>' + esc(cur.sub) + '</span></h1>' +
-        '<div class="ls-grid"><aside class="ls-list" aria-label="Lessons"><div class="ls-list-head"><span>Lessons</span><span>' + nDone + '/' + list.length + '</span></div>' +
+        '<h1 class="ls-title">' + ICON_STACK + '<span>' + esc(cur.sub) + '</span></h1></header>' +
+        '<div class="ls-grid"><aside class="ls-list" aria-label="Lessons"><div class="ls-list-top"><div class="ls-list-head"><span>Course content</span><span>' + nDone + '/' + list.length + '</span></div>' +
         '<div class="ls-bar"><i style="width:' + Math.round(100 * nDone / list.length) + '%"></i></div>' +
+        (list.length > 6 ? '<input class="ls-find" type="search" placeholder="Find a lesson…" aria-label="Find a lesson">' : '') + '</div><div class="ls-items">' +
         list.map(function (v) {
           return '<a class="ls-item' + (v === cur ? ' is-current' : '') + '" href="lesson.html?id=' + v.id + '"' + (v === cur ? ' aria-current="page"' : '') + '>' +
             '<span class="ls-check' + (done[v.id] ? ' is-done' : '') + '" aria-hidden="true">' + (done[v.id] ? '✓' : '') + '</span>' +
-            '<span><b>' + esc(v.title) + '</b><small>Video</small></span></a>';
-        }).join('') + '</aside>' +
+            '<span><b>' + esc(v.title) + '</b></span></a>';
+        }).join('') + '</div></aside>' +
         '<section class="ls-main"><div class="ls-player"><img src="' + esc(cur.thumb) + '" alt="" onerror="this.remove()">' +
         '<span class="ls-chip">Lesson ' + (i + 1) + '</span>' +
         (prev ? '<a class="ls-arrow ls-prev" href="lesson.html?id=' + prev.id + '" aria-label="Previous lesson">‹</a>' : '') +
@@ -59,6 +60,20 @@
             '<a href="' + esc(cur.href) + '" target="_blank" rel="noopener" title="Download in the members area">Members area ↗</a></div>';
         }).join('') + '</div>' : '') +
         '</section></div>';
+      // the playlist is as tall as the player and its prev/next row, scrolls on its own, current lesson in view
+      var aside = root.querySelector('.ls-list'), items = aside.querySelector('.ls-items');
+      var fit = function () {
+        var main = root.querySelector('.ls-player'), nav = root.querySelector('.ls-nav');
+        aside.style.height = innerWidth > 900 ? (main.offsetHeight + nav.offsetHeight + 12) + 'px' : '';
+      };
+      fit(); window.addEventListener('resize', fit);
+      var here = items.querySelector('.is-current');
+      if (here) items.scrollTop = here.offsetTop - items.offsetTop - items.clientHeight / 2 + here.offsetHeight / 2;
+      var find = aside.querySelector('.ls-find');
+      if (find) find.addEventListener('input', function () {
+        var q = find.value.trim().toLowerCase();
+        items.querySelectorAll('.ls-item').forEach(function (a) { a.hidden = !!q && a.textContent.toLowerCase().indexOf(q) === -1; });
+      });
       // completed is kept in this browser (the replica has no accounts)
       root.querySelector('.ls-done').addEventListener('click', function () {
         if (done[cur.id]) delete done[cur.id]; else done[cur.id] = 1;
