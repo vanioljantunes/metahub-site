@@ -114,6 +114,8 @@
     });
   });
   window.addEventListener('resize', movePill);
+  // Ctrl/Cmd + K jumps to the search, as the hint in the field says
+  document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); search.focus(); } });
   movePill(); // no rank chosen yet: the four sections start collapsed
 
   // ---- wide screens: the page is the window (no page scroll), one rank, lessons paged by arrows ----

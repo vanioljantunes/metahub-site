@@ -496,3 +496,53 @@ html:not(.dark) .mc-lane-arrow:hover { background: var(--mh-blue-hover); }
 }
 html.mc-fit .mc-domain { --mc-headw: 210px; }
 html:not(.dark) .mc-domain::before { background: #e6ebf5; }
+
+/* ---------- MetaRank header (operator mockup): plain back link, stacked title, full-width search,
+   "Your progress" card whose four columns are the rank switcher ---------- */
+.mc-back-plain { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--mh-accent); text-decoration: none; }
+.mc-back-plain:hover { text-decoration: underline; }
+.mc-page:has(.mc-progress) .mc-crumbs { margin-bottom: 10px; }
+.mc-page:has(.mc-progress) .mc-title { display: block; margin-bottom: 14px; }
+.mc-page:has(.mc-progress) .mc-title h1 { margin-bottom: 4px; }
+.mc-page:has(.mc-progress) .mc-toolbar {
+  position: static; display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  margin: 0 0 18px; padding: 0; background: none; border: 0; border-radius: 0;
+}
+.mc-page:has(.mc-progress) .mc-toolbar .mc-mode, .mc-page:has(.mc-progress) .mc-expand, .mc-page:has(.mc-progress) .mc-chip-pill { display: none !important; }
+.mc-page:has(.mc-progress) .mc-tools { display: flex; width: 100%; }
+.mc-page:has(.mc-progress) .mc-search { flex: 1; width: auto; height: 50px; padding: 0 16px; border-radius: 8px;
+  background: color-mix(in srgb, var(--mh-accent) 6%, var(--mh-card)); border: 1px solid color-mix(in srgb, var(--mh-accent) 30%, var(--mh-line)); }
+.mc-page:has(.mc-progress) .mc-search input { font-size: 15px; }
+.mc-kbd { flex: none; font: 500 11.5px Inter, sans-serif; color: var(--mh-text-2); padding: 3px 7px; border-radius: 6px;
+  border: 1px solid var(--mh-line); background: var(--mh-card); }
+.mc-search.has-value .mc-kbd { display: none; }
+.mc-progress { border: 1px solid var(--mh-line); border-radius: 8px; background: var(--mh-card); padding: 12px 14px 14px; }
+.mc-progress-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; font-size: 13px; }
+.mc-progress-head b { font-weight: 600; color: var(--mh-text); }
+.mc-progress-head span { color: var(--mh-text-2); font-size: 12.5px; }
+.mc-page:has(.mc-progress) .mc-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; overflow: visible; flex: none; }
+.mc-progress .mc-chip { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; border-radius: 8px;
+  background: none; border: 1px solid transparent; text-align: left; cursor: pointer; color: var(--mh-text); }
+.mc-progress .mc-chip:hover { background: var(--mh-hover); }
+.mc-page .mc-progress .mc-chip[aria-current="true"] { background: color-mix(in srgb, var(--mh-accent) 8%, transparent) !important; border-color: color-mix(in srgb, var(--mh-accent) 35%, transparent); color: var(--mh-text) !important; }
+.mc-chip-name { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; font-weight: 600; color: var(--mh-accent); }
+.mc-chip-check { color: #1fa855; }
+.mc-chip-bar { display: block; height: 4px; border-radius: 2px; background: var(--mh-hover); overflow: hidden; }
+.mc-chip-bar i { display: block; height: 100%; width: var(--p); background: var(--mh-accent); border-radius: 2px; }
+.mc-chip.is-complete .mc-chip-bar i { background: #1fa855; }
+.mc-progress .mc-chip .mc-chip-count { font-size: 12px; color: var(--mh-text-2) !important; font-weight: 500; }
+@media (max-width: 767px) {
+  .mc-page:has(.mc-progress) .mc-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mc-page:has(.mc-progress) > .mc-toolbar { margin: 0 -14px 16px; padding: 10px 14px 12px; background: var(--mh-card); }
+}
+/* short windows in fit mode: the header shrinks so the five domain lanes keep their cards whole */
+@media (max-height: 900px) {
+  html.mc-fit .mc-title p { display: none; }
+  html.mc-fit .mc-page:has(.mc-progress) .mc-title { margin-bottom: 8px; }
+  html.mc-fit .mc-page:has(.mc-progress) .mc-toolbar { gap: 8px; margin-bottom: 10px; }
+  html.mc-fit .mc-page:has(.mc-progress) .mc-search { height: 40px; }
+  html.mc-fit .mc-progress { padding: 6px 10px; }
+  html.mc-fit .mc-progress-head { margin-bottom: 2px; }
+  html.mc-fit .mc-progress .mc-chip { display: grid; grid-template-columns: auto minmax(30px, 1fr) auto; align-items: center; gap: 8px; padding: 5px 8px; }
+  html.mc-fit .mc-rank.is-open .mc-rank-head { display: none; } /* the progress card already names the open rank */
+}
