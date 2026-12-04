@@ -486,3 +486,13 @@ html:not(.dark) .mc-lane-arrow:hover { background: #222a3a; }
 /* Courses search: the bar stays put while the person types and scrolls through results */
 .mc-all-bar { position: sticky; top: 0; z-index: 15; background: var(--mh-bg); padding: 10px 0; margin-top: -10px; }
 @media (max-width: 767px) { .mc-all-bar { top: 56px; } }
+
+/* the domain names read as their own column: a tinted panel behind it in the wide layout */
+@container mc-page (min-width: 1080px) {
+  .mc-domain { --mc-headw: 230px; position: relative; isolation: isolate; }
+  .mc-domain::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: calc(var(--mc-headw) + 2px); z-index: -1;
+    border-radius: 8px; background: var(--mh-hover); }
+  .mc-domain .mc-domain-head, .mc-domain .mc-open-domain { padding-left: 12px; padding-right: 10px; }
+}
+html.mc-fit .mc-domain { --mc-headw: 210px; }
+html:not(.dark) .mc-domain::before { background: #e6ebf5; }

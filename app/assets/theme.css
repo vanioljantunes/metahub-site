@@ -209,3 +209,34 @@ a[href*="wa.me"]:not(.mh-nav-item):not(.mh-help-strip):not(.mh-action) { color: 
 /* the second WhatsApp group button stays secondary: green outline */
 a.mh-action.secondary[href*="m.metaanalysis.academy/metahub"][href] { background: transparent !important; color: var(--mh-whatsapp) !important; border: 1px solid var(--mh-whatsapp) !important; }
 html.dark a.mh-action.secondary[href*="m.metaanalysis.academy/metahub"][href] { color: #3ecf75 !important; border-color: #3ecf75 !important; }
+
+/* ---------- light mode, site-wide: icon squares, arrows and selected controls in navy ---------- */
+html:not(.dark) .hd-event-top i, html:not(.dark) .mh-section-icon, html:not(.dark) .mh-walkthrough-icon, html:not(.dark) .mh-q-icon,
+html:not(.dark) .mh-tutoring-join-icon, html:not(.dark) .mh-app-icon, html:not(.dark) .ls-file-icon, html:not(.dark) .ad-date b,
+html:not(.dark) .mh-domain-badge {
+  background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important;
+}
+html:not(.dark) .hd-event-top i svg, html:not(.dark) .mh-section-icon svg, html:not(.dark) .ls-file-icon svg { color: #ffffff !important; }
+html:not(.dark) .ad-date b { background: none !important; color: #090c14 !important; }
+/* round arrows and pagers */
+html:not(.dark) .hd-hero-nav button, html:not(.dark) .mh-course-arrow, html:not(.dark) .ls-arrow,
+html:not(.dark) .cal-nav button, html:not(.dark) .mc-icon-btn {
+  background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important;
+}
+html:not(.dark) .hd-hero-nav button:hover, html:not(.dark) .mh-course-arrow:hover, html:not(.dark) .ls-arrow:hover,
+html:not(.dark) .cal-nav button:hover, html:not(.dark) .mc-icon-btn:hover { background: #222a3a !important; }
+html:not(.dark) .mh-course-dots button[aria-pressed="true"] { background: #090c14 !important; }
+/* selected states and back links */
+html:not(.dark) .cal-views button[aria-pressed="true"], html:not(.dark) .ad-rail-item.is-current,
+html:not(.dark) .ls-back, html:not(.dark) .mh-calendar-chip[aria-pressed="true"] {
+  background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important;
+}
+html:not(.dark) .ls-back:hover { background: #222a3a !important; }
+/* secondary actions: navy outline */
+html:not(.dark) .ls-done:not(.is-done), html:not(.dark) .ac-lang, html:not(.dark) .ls-badge, html:not(.dark) .hd-link {
+  border-color: #090c14 !important; color: #090c14 !important;
+}
+html:not(.dark) .ls-done.is-done { background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important; }
+/* MetaRank emblem ring and rank accents */
+html:not(.dark) .mc-rank { --rank-color: #090c14; }
+html:not(.dark) .mc-ring-fill { stroke: #090c14 !important; }

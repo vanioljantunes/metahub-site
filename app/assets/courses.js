@@ -60,6 +60,7 @@
   // ---- collapse / expand ----
   function setOpen(rank, open) {
     rank.classList.toggle('is-open', open);
+    if (typeof fit === 'function' && page.classList.contains('mc-has-ranks')) setTimeout(fit); // full-window view follows the open rank
     rank.querySelector('.mc-rank-head').setAttribute('aria-expanded', String(open));
   }
   // one rank open at a time, in one step: the others snap shut and this one snaps open (its
@@ -74,13 +75,12 @@
     expandAll.setAttribute('aria-label', 'Expand all ranks');
   }
   function glide(rank) {
-    if (fitting()) { lanes(); return; } // the window shows the rank already
+    if (fitting() || (page.clientWidth >= 1080 && innerHeight >= 600)) { fit(); return; } // the window shows the rank already
     rank.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   }
   ranks.forEach(function (r) {
     r.querySelector('.mc-rank-head').addEventListener('click', function () {
-      if (fitting()) return; // the bar picks the rank on wide screens
-      if (r.classList.contains('is-open')) setOpen(r, false);
+      if (r.classList.contains('is-open')) { setOpen(r, false); chips.forEach(function (c) { c.setAttribute('aria-current', 'false'); }); movePill(); fit(); return; }
       else { var top = r.getBoundingClientRect().top; openOnly(r); if (r.getBoundingClientRect().top !== top) glide(r); }
       markCurrent(r);
     });
@@ -114,19 +114,15 @@
     });
   });
   window.addEventListener('resize', movePill);
-  markCurrent(ranks[0]);
+  movePill(); // no rank chosen yet: the four sections start collapsed
 
   // ---- wide screens: the page is the window (no page scroll), one rank, lessons paged by arrows ----
   page.classList.add('mc-has-ranks');
   function fitting() { return document.documentElement.classList.contains('mc-fit'); }
-  function fit() {
-    var on = page.clientWidth >= 1080 && innerHeight >= 600 && !page.classList.contains('is-searching');
-    if (on === fitting()) { if (on) lanes(); return; }
-    document.documentElement.classList.toggle('mc-fit', on);
-    if (!on) return;
-    var c = page.querySelector('.mc-chip[aria-current="true"]');
-    openOnly((c && page.querySelector('.mc-rank[data-rank="' + c.getAttribute('data-rank') + '"]')) || ranks[0]);
-    window.scrollTo(0, 0); lanes();
+  function fit() { // the page starts with the four ranks collapsed; opening one fills the window with it
+    var on = !!page.querySelector('.mc-rank.is-open') && page.clientWidth >= 1080 && innerHeight >= 600 && !page.classList.contains('is-searching');
+    if (on !== fitting()) { document.documentElement.classList.toggle('mc-fit', on); if (on) window.scrollTo(0, 0); }
+    if (on) lanes();
   }
   function lanes() {
     page.querySelectorAll('.mc-rank.is-open .mc-domain').forEach(function (d) {
