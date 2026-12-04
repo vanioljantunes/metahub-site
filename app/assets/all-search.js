@@ -75,18 +75,47 @@
     groups.forEach(function (g, name) {
       var sec = document.createElement('section');
       sec.className = 'mc-group';
-      sec.innerHTML = '<h3 class="mc-group-head"><small>Course</small>' + esc(name) +
-        '<span>' + g.cards.length + (g.cards.length === 1 ? ' video' : ' videos') + '</span></h3><div class="mc-group-grid"></div>';
+      sec.innerHTML = '<div class="mc-group-bar"><h3 class="mc-group-head"><small>Course</small>' + esc(name) +
+        '<span>' + g.cards.length + (g.cards.length === 1 ? ' video' : ' videos') + '</span></h3>' +
+        '<div class="mc-group-nav"><button type="button" class="mc-strip-btn" data-step="-1" aria-label="Previous videos in ' + esc(name) + '">‹</button>' +
+        '<span class="mc-strip-page"></span>' +
+        '<button type="button" class="mc-strip-btn" data-step="1" aria-label="Next videos in ' + esc(name) + '">›</button></div></div>' +
+        '<div class="mc-group-grid"></div>';
       g.cards.forEach(function (c) { sec.lastChild.appendChild(c); });
       frag.appendChild(sec);
     });
     // one swap, at the old height: the page never gets shorter for a moment, so it does not jump
     results.style.minHeight = results.offsetHeight + 'px';
     results.replaceChildren(frag);
+    strips();
     requestAnimationFrame(function () { results.style.minHeight = ''; });
     status.textContent = hits + (hits === 1 ? ' video found' : ' videos found') + (lang === 'pt' ? ' in Portuguese' : ' in English');
     box.classList.toggle('is-empty', !hits);
   }
+
+  // each course is one row: 4 videos on wide screens, 3 on medium, 1 on phones; arrows page through it
+  function perRow(w) { return w >= 1000 ? 4 : w >= 680 ? 3 : 1; }
+  function strips() {
+    results.querySelectorAll('.mc-group').forEach(function (sec) {
+      var strip = sec.querySelector('.mc-group-grid'), n = strip.children.length, per = perRow(strip.clientWidth);
+      strip.style.setProperty('--per', per);
+      sec._pages = Math.max(1, Math.ceil(n / per)); sec._page = Math.min(sec._page || 0, sec._pages - 1);
+      sec.querySelector('.mc-group-nav').hidden = sec._pages < 2;
+      page(sec, 0);
+    });
+  }
+  function page(sec, by) {
+    var strip = sec.querySelector('.mc-group-grid');
+    sec._page = Math.max(0, Math.min(sec._pages - 1, sec._page + by));
+    strip.scrollTo({ left: sec._page * (strip.clientWidth + 14), behavior: by ? 'smooth' : 'auto' }); // a page = the row width + one gap
+    var b = sec.querySelectorAll('.mc-strip-btn');
+    b[0].disabled = sec._page === 0; b[1].disabled = sec._page >= sec._pages - 1;
+    sec.querySelector('.mc-strip-page').textContent = (sec._page + 1) + ' / ' + sec._pages;
+  }
+  results.addEventListener('click', function (e) {
+    var b = e.target.closest('.mc-strip-btn'); if (b) page(b.closest('.mc-group'), +b.dataset.step);
+  });
+  window.addEventListener('resize', function () { if (results.children.length) strips(); });
 
   function setLang(l) {
     lang = l; localStorage.setItem('mh-search-lang', l);

@@ -362,6 +362,18 @@ body.mc-all-searching .mh-course-carousel { display: none; }
 .mc-group-head span { font: 700 11px Outfit, sans-serif; color: var(--mc-cyan); background: color-mix(in srgb, var(--mh-accent) 12%, transparent); border-radius: 6px; padding: 2px 7px; }
 .mc-group-grid { display: grid; gap: 14px; grid-template-columns: 1fr; }
 @container mc-page (min-width: 720px) { .mc-group-grid { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); } }
+/* search results: each course is a one-row carousel (all-search.js sets --per and pages it) */
+.mc-all .mc-group-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.mc-all .mc-group-nav { display: flex; align-items: center; gap: 6px; flex: none; }
+.mc-all .mc-group-nav[hidden] { display: none; }
+.mc-strip-page { font-size: 12px; color: var(--mh-text-2); min-width: 38px; text-align: center; font-variant-numeric: tabular-nums; }
+.mc-strip-btn { width: 32px; height: 32px; display: grid; place-items: center; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--mh-line); background: var(--mh-card); color: var(--mh-text); font-size: 18px; line-height: 1; }
+.mc-strip-btn:hover:not([disabled]) { background: var(--mh-hover); }
+.mc-strip-btn[disabled] { opacity: .35; cursor: default; }
+html:not(.dark) .mc-strip-btn:not([disabled]) { background: #090c14; border-color: #090c14; color: #ffffff; }
+.mc-all .mc-group-grid { display: flex; gap: 14px; overflow: hidden; padding: 0; }
+.mc-all .mc-group-grid > .mc-card { flex: 0 0 calc((100% - (var(--per, 4) - 1) * 14px) / var(--per, 4)); min-width: 0; }
 
 /* ---------- Monthly classes page ---------- */
 .mc-page.mc-monthly { width: 100%; }
