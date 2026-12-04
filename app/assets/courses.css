@@ -450,3 +450,23 @@ html.mc-fit .mc-lane-arrow.next { grid-area: next; }
   .mc-page:has(.mc-rank) .mc-search input::placeholder { color: var(--mh-text-2); }
   .mc-rank { scroll-margin-top: 190px; }
 }
+
+/* ---------- light mode: navy fills and light-blue tints on the MetaRank page ---------- */
+html:not(.dark) .mc-chip[aria-current="true"] { background: #090c14 !important; color: #ffffff; }
+html:not(.dark) .mc-chip[aria-current="true"] .mc-chip-count { color: #aab3c5; }
+html:not(.dark) .mc-chip[aria-current="true"] .mc-chip-dot { background: #ffffff; }
+html:not(.dark) .mc-chip-pill { background: #090c14; }
+html:not(.dark) .mc-back { background: #090c14; border-color: #090c14; color: #ffffff; }
+html:not(.dark) .mc-back .mc-back-icon { background: #222a3a; color: #ffffff; }
+html:not(.dark) .mc-rank-head { background: #eef2f8; border-radius: 8px 8px 0 0; }
+html:not(.dark) .mc-rank-head:hover { background: #e6ebf5; }
+html:not(.dark) .mc-rank:not(.is-open) .mc-rank-head { border-radius: 8px; }
+html:not(.dark) .mc-intro { background: #e6ebf5 !important; border-color: #d3dae7 !important; }
+html:not(.dark) .mc-badge { background: #090c14; color: #ffffff; }
+html:not(.dark) .mc-lesson { background: #f3f6fb; border-color: #dce3f0; }
+html:not(.dark) .mc-lesson:hover { background: #e6ebf5; border-color: #9aa6bd; }
+html:not(.dark) .mc-state:not(.is-done) { border-color: #090c14; color: #090c14; }
+html:not(.dark) .mc-num { color: #090c14; }
+html:not(.dark) .mc-dur { background: #ffffff; }
+html:not(.dark) .mc-lane-arrow { background: #090c14; border-color: #090c14; color: #ffffff; }
+html:not(.dark) .mc-lane-arrow:hover { background: #222a3a; }

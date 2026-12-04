@@ -187,3 +187,25 @@ html:not(.dark) .mh-sidebar, html:not(.dark) .mc-topbar {
 html:not(.dark) .mh-sidebar .mh-brand-light { display: none !important; }
 html:not(.dark) .mh-sidebar .mh-brand-dark { display: block !important; }
 html:not(.dark) .mc-topbar { border-bottom-color: #232a38; }
+
+/* ---------- light mode: navy fills for numbered steps, main buttons and tile icons ---------- */
+html:not(.dark) .mh-step-number { background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important; }
+html:not(.dark) .mh-action:not(.secondary) { background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important; }
+html:not(.dark) .mh-action:not(.secondary):hover { background: #222a3a !important; }
+html:not(.dark) .mh-action.secondary { background: #ffffff !important; color: #090c14 !important; border: 1px solid #090c14 !important; }
+html:not(.dark) .mh-action.secondary:hover { background: var(--mh-hover) !important; }
+html:not(.dark) .mh-service-tile-icon { background: #090c14 !important; color: #ffffff !important; }
+
+/* ---------- WhatsApp and support are green, in both themes ---------- */
+:root { --mh-whatsapp: #1fa855; --mh-whatsapp-ink: #ffffff; --mh-whatsapp-hover: #188a45; }
+a.mh-action[href*="m.metaanalysis.academy/metahub"][href], a.mh-action[href*="wa.me"][href],
+.mh-help-strip[href*="wa.me"] { background: var(--mh-whatsapp) !important; color: var(--mh-whatsapp-ink) !important; border-color: var(--mh-whatsapp) !important; }
+a.mh-action[href*="m.metaanalysis.academy/metahub"][href]:hover, a.mh-action[href*="wa.me"][href]:hover,
+.mh-help-strip[href*="wa.me"]:hover { background: var(--mh-whatsapp-hover) !important; }
+.mh-help-strip[href*="wa.me"] strong, .mh-help-strip[href*="wa.me"] span, .mh-help-strip[href*="wa.me"] svg { color: var(--mh-whatsapp-ink) !important; }
+.mh-nav-item.mh-support > svg, .mh-nav-item.mh-support { color: var(--mh-whatsapp) !important; }
+html.dark .mh-nav-item.mh-support > svg, html.dark .mh-nav-item.mh-support, html:not(.dark) .mh-sidebar .mh-nav-item.mh-support { color: #3ecf75 !important; }
+a[href*="wa.me"]:not(.mh-nav-item):not(.mh-help-strip):not(.mh-action) { color: var(--mh-whatsapp) !important; }
+/* the second WhatsApp group button stays secondary: green outline */
+a.mh-action.secondary[href*="m.metaanalysis.academy/metahub"][href] { background: transparent !important; color: var(--mh-whatsapp) !important; border: 1px solid var(--mh-whatsapp) !important; }
+html.dark a.mh-action.secondary[href*="m.metaanalysis.academy/metahub"][href] { color: #3ecf75 !important; border-color: #3ecf75 !important; }
