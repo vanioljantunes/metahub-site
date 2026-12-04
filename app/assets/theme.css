@@ -10,20 +10,20 @@
 :root {
   --background: 0 0% 100%; --foreground: 224 38% 6%;
   --card: 0 0% 100%; --card-foreground: 224 38% 6%; --popover: 0 0% 100%; --popover-foreground: 224 38% 6%;
-  --primary: 224 38% 6%; --primary-foreground: 0 0% 100%;
+  --primary: 224 55% 28%; --primary-foreground: 0 0% 100%;
   --secondary: 220 43% 93%; --secondary-foreground: 224 38% 6%;
   --muted: 223 47% 97%; --muted-foreground: 221 16% 35%;
   --accent: 220 43% 93%; --accent-foreground: 224 38% 6%;
-  --border: 219 29% 87%; --input: 219 29% 87%; --ring: 224 38% 6%;
+  --border: 219 29% 87%; --input: 219 29% 87%; --ring: 224 55% 28%;
   --brand-blue: 210 25% 45%; --brand-orange: 35 35% 45%;
   --radius: .5rem;
-  --sidebar-background: 216 42% 95%; --sidebar-foreground: 224 38% 6%; --sidebar-primary: 224 38% 6%;
+  --sidebar-background: 216 42% 95%; --sidebar-foreground: 224 38% 6%; --sidebar-primary: 224 55% 28%;
   --sidebar-primary-foreground: 0 0% 100%; --sidebar-accent: 219 40% 90%; --sidebar-accent-foreground: 224 38% 6%;
   --sidebar-border: 219 29% 87%; --sidebar-ring: 224 38% 6%;
   /* monochrome light: white base, #090C14 is the strong colour (headings, buttons, selected
      states), its light tints replace the grays; the teal accent is kept for dark mode only */
   --mh-bg: #ffffff; --mh-side: #eef2f8; --mh-card: #ffffff; --mh-line: #d3dae7;
-  --mh-text: #090c14; --mh-text-2: #4b5468; --mh-accent: #090c14; --mh-accent-ink: #ffffff;
+  --mh-text: #090c14; --mh-text-2: #4b5468; --mh-accent: #20356f; --mh-accent-ink: #ffffff; --mh-blue: #20356f; --mh-blue-hover: #2a4489;
   --mh-hover: #e6ebf5; --mh-active: #dce3f0; --mh-line-strong: #9aa6bd;
 }
 .dark {
@@ -63,7 +63,7 @@ html, body, main, #root { background: var(--mh-bg) !important; background-image:
 .mh-coordinator-role, .rounded-full.px-3, .rounded-full.px-2, .rounded-full.px-2\.5, .h-1.rounded-full,
 .mh-app-icon, .mh-tutoring-pills span { border-radius: 8px !important; }
 /* Tutoring / ICU: app.css scopes a neon cyan primary to .mh-tutoring; use the theme's */
-html .mh-tutoring { --primary: 224 38% 6%; }
+html .mh-tutoring { --primary: 224 55% 28%; }
 html.dark .mh-tutoring { --primary: 167 45% 55%; }
 .mh-content .mh-tutoring-pills span, .mh-content .mh-tutoring-about-title .mh-tutoring-tag, .mh-content .mh-coordinator-role,
 .mh-content .mh-coordinator-content > .mh-tutoring-tag, .mh-content .mh-coordinator h2 em { color: var(--mh-accent) !important; }
@@ -189,12 +189,12 @@ html:not(.dark) .mh-sidebar .mh-brand-dark { display: block !important; }
 html:not(.dark) .mc-topbar { border-bottom-color: #232a38; }
 
 /* ---------- light mode: navy fills for numbered steps, main buttons and tile icons ---------- */
-html:not(.dark) .mh-step-number { background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important; }
-html:not(.dark) .mh-action:not(.secondary) { background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important; }
-html:not(.dark) .mh-action:not(.secondary):hover { background: #222a3a !important; }
-html:not(.dark) .mh-action.secondary { background: #ffffff !important; color: #090c14 !important; border: 1px solid #090c14 !important; }
+html:not(.dark) .mh-step-number { background: var(--mh-blue) !important; color: #ffffff !important; border-color: var(--mh-blue) !important; }
+html:not(.dark) .mh-action:not(.secondary) { background: var(--mh-blue) !important; color: #ffffff !important; border-color: var(--mh-blue) !important; }
+html:not(.dark) .mh-action:not(.secondary):hover { background: var(--mh-blue-hover) !important; }
+html:not(.dark) .mh-action.secondary { background: #ffffff !important; color: var(--mh-blue) !important; border: 1px solid var(--mh-blue) !important; }
 html:not(.dark) .mh-action.secondary:hover { background: var(--mh-hover) !important; }
-html:not(.dark) .mh-service-tile-icon { background: #090c14 !important; color: #ffffff !important; }
+html:not(.dark) .mh-service-tile-icon { background: var(--mh-blue) !important; color: #ffffff !important; }
 
 /* ---------- WhatsApp and support are green, in both themes ---------- */
 :root { --mh-whatsapp: #1fa855; --mh-whatsapp-ink: #ffffff; --mh-whatsapp-hover: #188a45; }
@@ -214,29 +214,29 @@ html.dark a.mh-action.secondary[href*="m.metaanalysis.academy/metahub"][href] { 
 html:not(.dark) .hd-event-top i, html:not(.dark) .mh-section-icon, html:not(.dark) .mh-walkthrough-icon, html:not(.dark) .mh-q-icon,
 html:not(.dark) .mh-tutoring-join-icon, html:not(.dark) .mh-app-icon, html:not(.dark) .ls-file-icon, html:not(.dark) .ad-date b,
 html:not(.dark) .mh-domain-badge {
-  background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important;
+  background: var(--mh-blue) !important; color: #ffffff !important; border-color: var(--mh-blue) !important;
 }
 html:not(.dark) .hd-event-top i svg, html:not(.dark) .mh-section-icon svg, html:not(.dark) .ls-file-icon svg { color: #ffffff !important; }
-html:not(.dark) .ad-date b { background: none !important; color: #090c14 !important; }
+html:not(.dark) .ad-date b { background: none !important; color: var(--mh-blue) !important; }
 /* round arrows and pagers */
 html:not(.dark) .hd-hero-nav button, html:not(.dark) .mh-course-arrow, html:not(.dark) .ls-arrow,
 html:not(.dark) .cal-nav button, html:not(.dark) .mc-icon-btn {
-  background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important;
+  background: var(--mh-blue) !important; color: #ffffff !important; border-color: var(--mh-blue) !important;
 }
 html:not(.dark) .hd-hero-nav button:hover, html:not(.dark) .mh-course-arrow:hover, html:not(.dark) .ls-arrow:hover,
-html:not(.dark) .cal-nav button:hover, html:not(.dark) .mc-icon-btn:hover { background: #222a3a !important; }
-html:not(.dark) .mh-course-dots button[aria-pressed="true"] { background: #090c14 !important; }
+html:not(.dark) .cal-nav button:hover, html:not(.dark) .mc-icon-btn:hover { background: var(--mh-blue-hover) !important; }
+html:not(.dark) .mh-course-dots button[aria-pressed="true"] { background: var(--mh-blue) !important; }
 /* selected states and back links */
 html:not(.dark) .cal-views button[aria-pressed="true"], html:not(.dark) .ad-rail-item.is-current,
 html:not(.dark) .ls-back, html:not(.dark) .mh-calendar-chip[aria-pressed="true"] {
-  background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important;
+  background: var(--mh-blue) !important; color: #ffffff !important; border-color: var(--mh-blue) !important;
 }
-html:not(.dark) .ls-back:hover { background: #222a3a !important; }
+html:not(.dark) .ls-back:hover { background: var(--mh-blue-hover) !important; }
 /* secondary actions: navy outline */
 html:not(.dark) .ls-done:not(.is-done), html:not(.dark) .ac-lang, html:not(.dark) .ls-badge, html:not(.dark) .hd-link {
-  border-color: #090c14 !important; color: #090c14 !important;
+  border-color: var(--mh-blue) !important; color: var(--mh-blue) !important;
 }
-html:not(.dark) .ls-done.is-done { background: #090c14 !important; color: #ffffff !important; border-color: #090c14 !important; }
+html:not(.dark) .ls-done.is-done { background: var(--mh-blue) !important; color: #ffffff !important; border-color: var(--mh-blue) !important; }
 /* MetaRank emblem ring and rank accents */
-html:not(.dark) .mc-rank { --rank-color: #090c14; }
-html:not(.dark) .mc-ring-fill { stroke: #090c14 !important; }
+html:not(.dark) .mc-rank { --rank-color: var(--mh-blue); }
+html:not(.dark) .mc-ring-fill { stroke: var(--mh-blue) !important; }

@@ -94,3 +94,6 @@
 .hd-carousel .mh-course-name { text-align: center; }
 .hd-carousel .mh-course-dots { margin-top: 12px; }
 @media (max-width: 700px) { .hd-carousel .mh-course-track { --slide-w: 72vw; --slide-gap: 12px; } }
+
+/* the "Workspace / Home" bar stays at the top while the page scrolls */
+.hd-top { position: sticky; top: 0; z-index: 20; background: var(--mh-bg); }
