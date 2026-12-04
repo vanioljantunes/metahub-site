@@ -171,22 +171,22 @@ h1 { letter-spacing: -.02em !important; }
 /* ---------- light mode: white page, navy (#090C14) side bar with white text. The phone top bar and
    menu drawer (the side bar on phones) match. Tokens are re-pointed inside them, so every part of the
    bar (items, groups, language switch, account chip) follows ---------- */
-html:not(.dark) .mh-sidebar, html:not(.dark) .mc-topbar {
-  --mh-side: #090c14; --mh-bg: #090c14; --mh-card: #121724; --mh-line: #232a38; --mh-line-strong: #3a4357;
-  --mh-text: #ffffff; --mh-text-2: #aab3c5; --mh-hover: #1a2030; --mh-active: #222a3a;
-  --mh-accent: #ffffff; --mh-accent-ink: #090c14;
-  --background: 224 38% 6%; --foreground: 0 0% 100%; --card: 223 33% 11%; --card-foreground: 0 0% 100%;
-  --popover: 223 33% 11%; --popover-foreground: 0 0% 100%; --primary: 0 0% 100%; --primary-foreground: 224 38% 6%;
-  --secondary: 221 28% 16%; --secondary-foreground: 0 0% 100%; --muted: 221 31% 12%; --muted-foreground: 219 18% 72%;
-  --accent: 224 30% 15%; --accent-foreground: 0 0% 100%; --border: 220 23% 18%; --input: 220 23% 18%; --ring: 0 0% 100%;
-  --sidebar-background: 224 38% 6%; --sidebar-foreground: 0 0% 100%; --sidebar-primary: 0 0% 100%;
-  --sidebar-primary-foreground: 224 38% 6%; --sidebar-accent: 220 26% 18%; --sidebar-accent-foreground: 0 0% 100%;
-  --sidebar-border: 220 23% 18%; --sidebar-ring: 0 0% 100%;
+html:not(.dark) .mh-sidebar, html:not(.dark) .mc-topbar, html:not(.dark) .ad-rail {
+  --mh-side: #20356f; --mh-bg: #20356f; --mh-card: #2a4489; --mh-line: #34508f; --mh-line-strong: #5672b0;
+  --mh-text: #ffffff; --mh-text-2: #c5d0e8; --mh-hover: #2a4489; --mh-active: #34519e;
+  --mh-accent: #ffffff; --mh-accent-ink: #20356f;
+  --background: 224 55% 28%; --foreground: 0 0% 100%; --card: 224 53% 35%; --card-foreground: 0 0% 100%;
+  --popover: 224 53% 35%; --popover-foreground: 0 0% 100%; --primary: 0 0% 100%; --primary-foreground: 224 55% 28%;
+  --secondary: 224 50% 39%; --secondary-foreground: 0 0% 100%; --muted: 224 53% 33%; --muted-foreground: 222 44% 84%;
+  --accent: 224 53% 35%; --accent-foreground: 0 0% 100%; --border: 222 47% 38%; --input: 222 47% 38%; --ring: 0 0% 100%;
+  --sidebar-background: 224 55% 28%; --sidebar-foreground: 0 0% 100%; --sidebar-primary: 0 0% 100%;
+  --sidebar-primary-foreground: 224 55% 28%; --sidebar-accent: 223 50% 41%; --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 222 47% 38%; --sidebar-ring: 0 0% 100%;
   color: #ffffff; color-scheme: dark;
 }
 html:not(.dark) .mh-sidebar .mh-brand-light { display: none !important; }
 html:not(.dark) .mh-sidebar .mh-brand-dark { display: block !important; }
-html:not(.dark) .mc-topbar { border-bottom-color: #232a38; }
+html:not(.dark) .mc-topbar { border-bottom-color: #34508f; }
 
 /* ---------- light mode: navy fills for numbered steps, main buttons and tile icons ---------- */
 html:not(.dark) .mh-step-number { background: var(--mh-blue) !important; color: #ffffff !important; border-color: var(--mh-blue) !important; }
@@ -204,7 +204,7 @@ a.mh-action[href*="m.metaanalysis.academy/metahub"][href]:hover, a.mh-action[hre
 .mh-help-strip[href*="wa.me"]:hover { background: var(--mh-whatsapp-hover) !important; }
 .mh-help-strip[href*="wa.me"] strong, .mh-help-strip[href*="wa.me"] span, .mh-help-strip[href*="wa.me"] svg { color: var(--mh-whatsapp-ink) !important; }
 .mh-nav-item.mh-support > svg, .mh-nav-item.mh-support { color: var(--mh-whatsapp) !important; }
-html.dark .mh-nav-item.mh-support > svg, html.dark .mh-nav-item.mh-support, html:not(.dark) .mh-sidebar .mh-nav-item.mh-support { color: #3ecf75 !important; }
+html.dark .mh-nav-item.mh-support > svg, html.dark .mh-nav-item.mh-support, html:not(.dark) .mh-sidebar .mh-nav-item.mh-support { color: #5fe08f !important; }
 a[href*="wa.me"]:not(.mh-nav-item):not(.mh-help-strip):not(.mh-action) { color: var(--mh-whatsapp) !important; }
 /* the second WhatsApp group button stays secondary: green outline */
 a.mh-action.secondary[href*="m.metaanalysis.academy/metahub"][href] { background: transparent !important; color: var(--mh-whatsapp) !important; border: 1px solid var(--mh-whatsapp) !important; }
@@ -227,7 +227,7 @@ html:not(.dark) .hd-hero-nav button:hover, html:not(.dark) .mh-course-arrow:hove
 html:not(.dark) .cal-nav button:hover, html:not(.dark) .mc-icon-btn:hover { background: var(--mh-blue-hover) !important; }
 html:not(.dark) .mh-course-dots button[aria-pressed="true"] { background: var(--mh-blue) !important; }
 /* selected states and back links */
-html:not(.dark) .cal-views button[aria-pressed="true"], html:not(.dark) .ad-rail-item.is-current,
+html:not(.dark) .cal-views button[aria-pressed="true"],
 html:not(.dark) .ls-back, html:not(.dark) .mh-calendar-chip[aria-pressed="true"] {
   background: var(--mh-blue) !important; color: #ffffff !important; border-color: var(--mh-blue) !important;
 }
@@ -240,3 +240,5 @@ html:not(.dark) .ls-done.is-done { background: var(--mh-blue) !important; color:
 /* MetaRank emblem ring and rank accents */
 html:not(.dark) .mc-rank { --rank-color: var(--mh-blue); }
 html:not(.dark) .mc-ring-fill { stroke: var(--mh-blue) !important; }
+html:not(.dark) .ad-rail-item.is-current { background: var(--mh-active) !important; color: #ffffff !important; }
+html:not(.dark) .ad-rail { border-right-color: #34508f; }
