@@ -34,17 +34,23 @@
     return name.replace(/\s*\(PT\)$|\s+PT$/, '').trim();
   }
 
+  // one card per video, kept between keystrokes: only the highlight and the match change, so the
+  // thumbnails never reload and nothing blinks while the person types
+  var cards = {};
   function card(v, words, match) {
-    var a = document.createElement('a');
-    a.className = 'mc-card';
-    a.href = v.href;
-    var title = v.num ? v.title.replace(/^\s*[\d.]+\.?\s*/, '') : v.title;
-    a.innerHTML = '<div class="mc-card-thumb" data-num="' + esc(v.num || '') + '">' +
-      (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</div>' +
-      '<div class="mc-card-body"><span class="mc-meta">' + (v.num ? '<span class="mc-num">' + esc(v.num) + '</span>' : '') +
-      '<span class="mc-match" title="How closely this video matches your search">' + Math.round(match * 100) + '%</span></span>' +
-      '<h3>' + marks(title, words) + '</h3>' +
-      '<span class="mc-card-where">' + esc(v.sub) + '</span></div>';
+    var title = v.num ? v.title.replace(/^\s*[\d.]+\.?\s*/, '') : v.title, a = cards[v.id];
+    if (!a) {
+      a = cards[v.id] = document.createElement('a');
+      a.className = 'mc-card';
+      a.href = v.href;
+      a.innerHTML = '<div class="mc-card-thumb" data-num="' + esc(v.num || '') + '">' +
+        (v.thumb ? '<img src="' + esc(v.thumb) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</div>' +
+        '<div class="mc-card-body"><span class="mc-meta">' + (v.num ? '<span class="mc-num">' + esc(v.num) + '</span>' : '') +
+        '<span class="mc-match" title="How closely this video matches your search"></span></span>' +
+        '<h3></h3><span class="mc-card-where">' + esc(v.sub) + '</span></div>';
+    }
+    a.querySelector('.mc-match').textContent = Math.round(match * 100) + '%';
+    a.querySelector('h3').innerHTML = marks(title, words);
     return a;
   }
 
@@ -52,9 +58,8 @@
     var raw = input.value.trim(), q = fold(raw);
     label.classList.toggle('has-value', !!q);
     document.body.classList.toggle('mc-all-searching', !!q);
-    results.innerHTML = '';
-    if (!q) { status.textContent = ''; box.classList.remove('is-empty'); return; }
-    if (!indexes) { status.textContent = 'Loading videos…'; return; }
+    if (!q) { results.replaceChildren(); status.textContent = ''; box.classList.remove('is-empty'); return; }
+    if (!indexes) { results.replaceChildren(); status.textContent = 'Loading videos…'; return; }
     var words = MetaSearch.tokens(raw).filter(function (w) { return w.length > 2; }), hits = 0;
     // grouped by the course a video comes from; groups ordered by their best match
     var groups = new Map();
@@ -66,14 +71,19 @@
       g.titles.add(h.doc.v.title);
       g.cards.push(card(h.doc.v, words, h.match)); hits++;
     });
+    var frag = document.createDocumentFragment();
     groups.forEach(function (g, name) {
       var sec = document.createElement('section');
       sec.className = 'mc-group';
       sec.innerHTML = '<h3 class="mc-group-head"><small>Course</small>' + esc(name) +
         '<span>' + g.cards.length + (g.cards.length === 1 ? ' video' : ' videos') + '</span></h3><div class="mc-group-grid"></div>';
       g.cards.forEach(function (c) { sec.lastChild.appendChild(c); });
-      results.appendChild(sec);
+      frag.appendChild(sec);
     });
+    // one swap, at the old height: the page never gets shorter for a moment, so it does not jump
+    results.style.minHeight = results.offsetHeight + 'px';
+    results.replaceChildren(frag);
+    requestAnimationFrame(function () { results.style.minHeight = ''; });
     status.textContent = hits + (hits === 1 ? ' video found' : ' videos found') + (lang === 'pt' ? ' in Portuguese' : ' in English');
     box.classList.toggle('is-empty', !hits);
   }

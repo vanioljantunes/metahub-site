@@ -470,3 +470,7 @@ html:not(.dark) .mc-num { color: #090c14; }
 html:not(.dark) .mc-dur { background: #ffffff; }
 html:not(.dark) .mc-lane-arrow { background: #090c14; border-color: #090c14; color: #ffffff; }
 html:not(.dark) .mc-lane-arrow:hover { background: #222a3a; }
+
+/* Courses search: the bar stays put while the person types and scrolls through results */
+.mc-all-bar { position: sticky; top: 0; z-index: 15; background: var(--mh-bg); padding: 10px 0; margin-top: -10px; }
+@media (max-width: 767px) { .mc-all-bar { top: 56px; } }
