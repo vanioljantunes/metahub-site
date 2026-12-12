@@ -20,6 +20,8 @@ document.addEventListener('DOMContentLoaded', function () {
   if (FILES) {
     page.querySelector('[data-act="export"]').textContent = 'Export files.json';
     filter.placeholder = 'Filter files by name, folder, lesson or tag';
+    var intro = page.querySelector('header p');
+    if (intro) intro.textContent = 'Internal tags of every file students can find: Code Library, Drive, files attached to lessons and material links in lesson descriptions. Code Library and Drive files show in both languages, so they carry English and Portuguese tags; lesson files follow their lesson. Edits save in this browser; export the JSON to publish them.';
   }
   // lesson id behind a row: a video is its own lesson; a lesson file id is lf:<lessonId>:<name>
   function lessonId(d) { return !FILES ? d.id : /^l[fl]:/.test(d.id) ? d.id.split(':')[1] : ''; }

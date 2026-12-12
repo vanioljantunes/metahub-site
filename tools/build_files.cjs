@@ -31,8 +31,20 @@ for (const [src, folders, files, href] of [
     if (missing.length) console.warn('no tags for folder:', missing.join(', '));
     out.push({ id: (src === 'Drive' ? 'dr:' : 'cl:') + f.id, name: bare(f.name), ext: ext(f.name), size: f.file_size || 0,
       source: src, where: chain.slice().reverse().join(' › '), lang: 'both', href,
-      tags: uniq(chain.flatMap(n => folderTags[n] || [])) });
+      tags: uniq((folderTags._files[bare(f.name)] || []).concat(chain.flatMap(n => folderTags[n] || []))) });
   }
+}
+
+// lessons without a video (text pages such as "Drive da Publicação") are not in videos.json; take the
+// ones in a published submodule, with the language of their course and no tags of their own
+const BASE = 'https://metahub.metaanalysisacademy.com/showcases/';
+const showLang = {}; for (const v of videos) { const m = v.href.match(/showcases\/([0-9a-f-]+)/); if (m) showLang[m[1]] = v.lang; }
+const ex = raw.extra_lessons || { lessons: [], submodules: [], modules: [] };
+for (const l of ex.lessons) {
+  const sm = ex.submodules.find(x => x.id === l.submodule_id), mo = sm && ex.modules.find(x => x.id === sm.module_id);
+  if (!mo || sm.status !== 'published' || byLesson.has(l.id) || !showLang[mo.showcase_id]) continue;
+  byLesson.set(l.id, { title: l.title, lang: showLang[mo.showcase_id], tags: [],
+    href: BASE + mo.showcase_id + '/modules/' + mo.id + '/submodules/' + sm.id + '?lesson=' + l.id });
 }
 
 // files attached to a lesson: the lesson's language and tags
@@ -40,7 +52,7 @@ let skipped = 0;
 const sorted = raw.showcase_lesson_files.slice().sort((a, b) => (a.order_index ?? 0) - (b.order_index ?? 0));
 for (const f of sorted) {
   const v = byLesson.get(f.lesson_id);
-  if (!v) { skipped++; continue; } // lesson not playable in the catalogue (inactive or hidden)
+  if (!v) { skipped++; continue; } // lesson inactive, unpublished, or newer than videos.json
   out.push({ id: 'lf:' + f.lesson_id + ':' + slug(f.name), name: bare(f.name), ext: ext(f.name), size: f.file_size || 0,
     source: 'Lesson', where: v.title, lang: v.lang, href: v.href, tags: v.tags || [] });
 }
@@ -60,7 +72,7 @@ for (const l of raw.lesson_desc) {
       if (!MATERIAL.test(url) || /\/forms\//.test(url) || seen.has(url)) continue;
       seen.add(url);
       let label = anchor && !/^https?:/.test(anchor) ? anchor : text(block).replace(/https?:\/\/\S+/g, '').replace(/^[\s\-–•⁠]+|[\s:–\-]+$/g, '');
-      if (!label) label = above;
+      if (label.length < 12) label = above || v.title; // "Acesse", "edit": the line above (or the lesson) names the link
       if (!label) label = decodeURIComponent(url.split(/[?#]/)[0].replace(/\/$/, '').split('/').pop()).replace(/[-_]/g, ' ');
       out.push({ id: 'll:' + l.id + ':' + slug(url).slice(-40), name: label.slice(0, 120), ext: 'link', size: 0,
         source: 'Lesson', where: v.title, lang: v.lang, href: v.href, tags: v.tags || [] });
