@@ -546,3 +546,12 @@ html:not(.dark) .mc-domain::before { background: #e6ebf5; }
   html.mc-fit .mc-progress .mc-chip { display: grid; grid-template-columns: auto minmax(30px, 1fr) auto; align-items: center; gap: 8px; padding: 5px 8px; }
   html.mc-fit .mc-rank.is-open .mc-rank-head { display: none; } /* the progress card already names the open rank */
 }
+
+/* Courses search: Videos | Files switch and file cards (all-search.js) */
+.mc-all-bar { max-width: 780px; }
+.mc-kind::before { content: none; }
+.mc-file-thumb { display: grid; place-items: center; background: color-mix(in srgb, var(--mh-accent) 10%, var(--mh-side)); }
+.mc-file-thumb b { font: 800 22px/1 "Exo 2", sans-serif; letter-spacing: .06em; color: var(--mc-cyan); }
+@media (min-width: 641px) { .mc-file-thumb { aspect-ratio: 3 / 1; } }
+.mc-file-thumb small { position: absolute; bottom: 8px; right: 10px; font-size: 11px; color: var(--mh-text-2); }
+@media (max-width: 640px) { .mc-all-bar { flex-wrap: wrap; } .mc-all-bar .mc-search { flex: 1 1 100%; } }
