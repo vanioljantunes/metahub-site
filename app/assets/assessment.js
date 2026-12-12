@@ -107,7 +107,7 @@
           return '<li><span>' + esc(d.title) + '</span><b>' + LEVEL[level(answers[i])] + '</b></li>';
         }).join('') + '</ul><div class="mh-as-actions"><button type="button" data-act="review">Review Answers</button>' +
         '<button type="button" data-act="claim">Claim Your MetaRank</button></div>' +
-        '<p class="mh-as-note">After confirming, your MetaRank stays on the Discover your Rank page</p>';
+        '<p class="mh-as-note">After confirming, your MetaRank stays on the MetaRank page</p>';
       back.disabled = false; next.style.display = 'none';
     }
   }
@@ -140,7 +140,7 @@
     box.className = 'mh-as-claimed';
     box.innerHTML = '<img src="assets/medals/metarank-' + RANK[saved.rank].toLowerCase() + '.webp" alt="" width="72" height="90">' +
       '<div><small>Your MetaRank</small><b>MetaRank ' + saved.rank + ' · ' + RANK[saved.rank] + '</b></div>';
-    start.before(box);
+    start.before(box); start.textContent = 'Retake assessment';
   }
 
   setOpen(false);

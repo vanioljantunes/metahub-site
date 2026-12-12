@@ -1,6 +1,14 @@
 // Restores the bits of behaviour the React app owned, for the static mirror.
 (function () {
   var GROUPS = {"MetaWriters": "<div id=\":r0:\" class=\"mh-nav-children\"><a class=\"mh-nav-child \" href=\"metawriters.html\">About</a><a class=\"mh-nav-child \" href=\"metawriters-submit.html\">Submit a paper</a><a class=\"mh-nav-child \" href=\"metawriters-my-papers.html\">My submissions</a><a class=\"mh-nav-child \" href=\"https://metahub.metaanalysisacademy.com/metawriters/team\">Team workspace</a></div>", "Conferences": "<div id=\":r1:\" class=\"mh-nav-children\"><a class=\"mh-nav-child \" href=\"sprints.html#program\">About</a><a class=\"mh-nav-child \" href=\"sprints.html#conferences\">Conferences &amp; deadlines</a></div>", "Experts Program": "<div id=\":r2:\" class=\"mh-nav-children\"><a class=\"mh-nav-child \" href=\"expert-apply.html#program\">Program</a><a class=\"mh-nav-child \" href=\"expert-apply.html#applications\">My applications</a></div>"};
+  // one MetaRank entry: the hub (discover-rank.html) holds the assessment and links to the videos
+  var page = location.pathname.split('/').pop();
+  document.querySelectorAll('a.mh-nav-item[href="discover-rank.html"]').forEach(function (a) { a.remove(); });
+  document.querySelectorAll('a.mh-nav-item[href="metarank.html"]').forEach(function (a) {
+    a.href = 'discover-rank.html'; a.setAttribute('aria-label', 'MetaRank'); a.querySelector('span').textContent = 'MetaRank';
+    var on = page === 'discover-rank.html' || page === 'metarank.html';
+    a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page');
+  });
   // sidebar groups (MetaWriters, Conferences, Experts Program, Admin)
   document.querySelectorAll('.mh-nav-group > button').forEach(function (b) {
     var name = b.textContent.trim(), kids = GROUPS[name];

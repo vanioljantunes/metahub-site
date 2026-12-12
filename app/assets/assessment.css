@@ -23,3 +23,28 @@ button[title][data-state="done"] svg { color: hsl(var(--primary)); opacity: .7; 
 .mh-as-claimed { display: flex; align-items: center; gap: 14px; margin: 0 auto 16px; padding: 12px 18px; border-radius: 14px; border: 1px solid hsl(var(--primary) / .35); background: hsl(var(--primary) / .06); width: fit-content; text-align: left; }
 .mh-as-claimed small { display: block; font-size: 11px; color: hsl(var(--muted-foreground)); }
 .mh-as-claimed b { font: 800 18px "Exo 2", sans-serif; }
+
+/* MetaRank hub (discover-rank.html): banner on top, assessment left, videos right */
+.mr-hub { max-width: 1120px; margin: 0 auto; padding: 32px 28px 48px; display: grid; gap: 22px; }
+.mr-hub .mh-eyebrow { margin-bottom: 10px; }
+.mr-hub-banner { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 28px; align-items: center; padding: 30px 32px; border-radius: 20px;
+  border: 1px solid hsl(var(--primary) / .28); background: linear-gradient(135deg, hsl(var(--primary) / .12), hsl(var(--secondary) / .08)); }
+.mr-hub-banner h1 { font: 800 30px/1.15 "Exo 2", sans-serif; margin: 0 0 12px; }
+.mr-hub-banner p:not(.mh-eyebrow) { margin: 0 0 8px; max-width: 620px; font-size: 15px; line-height: 1.6; color: hsl(var(--muted-foreground)); }
+.mr-hub-medals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, auto); gap: 14px; }
+.mr-hub-medals li { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: 11px; color: hsl(var(--muted-foreground)); }
+.mr-hub-medals b { display: block; font-size: 12px; color: hsl(var(--foreground)); }
+.mr-hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.mr-hub-card { display: flex; flex-direction: column; align-items: flex-start; padding: 26px 28px; border-radius: 18px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
+.mr-hub-card h2 { font: 800 22px "Exo 2", sans-serif; margin: 0 0 8px; }
+.mr-hub-card > p:not(.mh-eyebrow) { margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: hsl(var(--muted-foreground)); }
+.mr-hub-card .mh-primary-action { margin-top: auto; padding: 13px 22px; font-size: 14px; border-radius: 12px; }
+.mr-hub-card .mh-as-claimed { margin: 0 0 16px; }
+@media (max-width: 860px) {
+  .mr-hub { padding: 20px 16px 36px; gap: 16px; }
+  .mr-hub-banner { grid-template-columns: 1fr; padding: 22px 20px; }
+  .mr-hub-banner h1 { font-size: 24px; }
+  .mr-hub-grid { grid-template-columns: 1fr; gap: 16px; }
+  .mr-hub-medals { gap: 10px; }
+  .mr-hub-medals img { width: 44px; height: 55px; }
+}
