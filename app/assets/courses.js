@@ -120,6 +120,9 @@
 
   // ---- wide screens: the page is the window (no page scroll), one rank, lessons paged by arrows ----
   page.classList.add('mc-has-ranks');
+  // metarank.html#metarank-2 (the hub's rank buttons) opens that rank on arrival
+  var hashRank = location.hash.match(/^#metarank-([1-4])$/);
+  if (hashRank) { var hr = page.querySelector('.mc-rank[data-rank="' + hashRank[1] + '"]'); if (hr) { openOnly(hr); markCurrent(hr); } }
   function fitting() { return document.documentElement.classList.contains('mc-fit'); }
   function fit() { // the page starts with the four ranks collapsed; opening one fills the window with it
     var on = !!page.querySelector('.mc-rank.is-open') && page.clientWidth >= 1080 && innerHeight >= 600 && !page.classList.contains('is-searching');

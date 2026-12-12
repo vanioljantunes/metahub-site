@@ -55,7 +55,23 @@ button[title][data-state="done"] svg { color: hsl(var(--primary)); opacity: .7; 
 .mr-hub-card h2 { font: 800 22px "Exo 2", sans-serif; margin: 0 0 8px; }
 .mr-hub-card > p:not(.mh-eyebrow) { margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: hsl(var(--muted-foreground)); }
 .mr-hub-card .mh-primary-action { margin-top: auto; padding: 13px 22px; font-size: 14px; border-radius: 12px; }
-.mr-hub-card .mh-as-claimed { margin: 0 0 16px; }
+/* Your MetaRank: medal + text + button; locked medal with "?" until the assessment is taken */
+.mr-me { display: flex; align-items: center; gap: 24px; width: 100%; }
+.mr-me-medal { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 112px; height: 136px; border-radius: 16px; background: hsl(var(--primary) / .08); }
+.mr-me-medal.is-empty img { filter: grayscale(1) brightness(.55); opacity: .45; }
+.mr-me-medal span { position: absolute; font: 800 40px "Exo 2", sans-serif; color: hsl(var(--primary)); }
+.mr-me-medal:not(.is-empty) span { display: none; }
+.mr-me h2 { margin-bottom: 6px; }
+.mr-me-text { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+.mr-me-text a { color: hsl(var(--primary)); font-weight: 600; }
+/* MetaRank videos: one button per rank, each opens that rank's section */
+.mr-rank-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.mr-rank-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid hsl(var(--border));
+  background: hsl(var(--primary) / .05); color: inherit; text-decoration: none; transition: border-color .15s, background .15s; }
+.mr-rank-btn:hover, .mr-rank-btn:focus-visible { border-color: hsl(var(--primary) / .6); background: hsl(var(--primary) / .12); }
+.mr-rank-btn small { display: block; font-size: 11px; color: hsl(var(--muted-foreground)); }
+.mr-rank-btn b { font: 800 15px "Exo 2", sans-serif; }
+.mr-rank-go { margin-left: auto; color: hsl(var(--primary)); font-weight: 700; }
 @media (min-width: 861px) and (max-width: 1360px) {
   .mr-path { grid-template-columns: repeat(3, 1fr); }
   .mr-step-4 { grid-column: 1 / -1; }
@@ -70,4 +86,7 @@ button[title][data-state="done"] svg { color: hsl(var(--primary)); opacity: .7; 
   .mr-path { grid-template-columns: 1fr; gap: 28px; }
   .mr-step:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -24px; transform: translateX(-50%); }
   .mr-hub-grid { grid-template-columns: 1fr; gap: 16px; }
+  .mr-me { gap: 16px; }
+  .mr-me-medal { width: 84px; height: 104px; }
+  .mr-me-medal img { width: 72px; height: 90px; }
 }

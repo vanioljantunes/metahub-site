@@ -133,14 +133,18 @@
   var start = [].slice.call(document.querySelectorAll('main button')).find(function (b) { return /Start assessment|Retake/.test(b.textContent); });
   if (start) start.addEventListener('click', function () { setOpen(true); });
 
-  function showClaimed() {
+  function showClaimed() { // the hub's "Your MetaRank" card: medal, rank and when it was taken
     var saved = JSON.parse(localStorage.getItem('mh-metarank-result') || 'null');
-    if (!saved || !start) return;
-    var box = document.querySelector('.mh-as-claimed') || document.createElement('div');
-    box.className = 'mh-as-claimed';
-    box.innerHTML = '<img src="assets/medals/metarank-' + RANK[saved.rank].toLowerCase() + '.webp" alt="" width="72" height="90">' +
-      '<div><small>Your MetaRank</small><b>MetaRank ' + saved.rank + ' · ' + RANK[saved.rank] + '</b></div>';
-    start.before(box); start.textContent = 'Retake assessment';
+    var me = document.querySelector('.mr-me');
+    if (!saved || !me || !start) return;
+    var name = RANK[saved.rank];
+    me.querySelector('.mr-me-medal').classList.remove('is-empty');
+    me.querySelector('.mr-me-medal img').src = 'assets/medals/metarank-' + name.toLowerCase() + '.webp';
+    me.querySelector('.mr-me-medal img').alt = 'MetaRank ' + saved.rank + ' medal';
+    me.querySelector('h2').textContent = 'MetaRank ' + saved.rank + ' · ' + name;
+    me.querySelector('.mr-me-text').innerHTML = 'Assessed on ' + new Date(saved.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) +
+      '. <a href="metarank.html#metarank-' + saved.rank + '">Go to your rank\'s videos →</a>';
+    start.textContent = 'Retake assessment';
   }
 
   setOpen(false);
