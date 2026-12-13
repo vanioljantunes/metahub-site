@@ -66,8 +66,14 @@
     play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
     file: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
     link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+    event: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
     check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
   };
+
+  // a reference to a class, a file or an event / program
+  function refIcon(r) { return r.type === 'lesson' ? ICON.play : r.type === 'event' ? ICON.event : ICON.file; }
+  function refKind(r) { return r.type === 'lesson' ? 'Class · ' : r.type === 'event' ? '' : 'File · '; }
+  function refTarget(r) { return /^https?:/.test(r.href) ? ' target="_blank" rel="noopener noreferrer"' : ''; }
 
   // ---------- shared bits ----------
   function changeNote(item) { // what an admin or the author changed, shown to everyone
@@ -87,8 +93,8 @@
   function attachments(item) {
     var h = '';
     if (item.refs && item.refs.length) h += '<div class="fo-refs">' + item.refs.map(function (r) {
-      return '<a class="fo-ref" href="' + esc(r.href) + '">' + (r.type === 'lesson' ? ICON.play : ICON.file) +
-        '<span><b>' + esc(r.title) + '</b><small>' + (r.type === 'lesson' ? 'Class · ' : 'File · ') + esc(r.where) + '</small></span></a>';
+      return '<a class="fo-ref" href="' + esc(r.href) + '"' + refTarget(r) + '>' + refIcon(r) +
+        '<span><b>' + esc(r.title) + '</b><small>' + refKind(r) + esc(r.where) + '</small></span></a>';
     }).join('') + '</div>';
     if (item.links && item.links.length) h += '<ul class="fo-links">' + item.links.map(function (u) {
       return '<li><a href="' + esc(safeUrl(u)) + '" target="_blank" rel="noopener noreferrer">' + ICON.link + esc(u.replace(/^https?:\/\//, '')) + '</a></li>';
@@ -114,12 +120,12 @@
       '<div class="fo-attach-row"><label class="fo-btn fo-ghost fo-file">Add screenshot<input type="file" accept="image/*" multiple hidden data-act="shot"></label>' +
       '<span class="fo-or">or paste an image into the text</span></div>' +
       '<div class="fo-attach-row"><input type="url" class="fo-input" placeholder="Paste a link (https://…)" data-role="link"><button type="button" class="fo-btn fo-ghost" data-act="add-link">Add link</button></div>' +
-      (withRefs ? '<div class="fo-picker"><input type="search" class="fo-input" placeholder="Point to a class or file: type a topic, e.g. funnel plot" data-role="pick" autocomplete="off"><ol class="fo-pick-list"></ol></div>' : '') +
+      (withRefs ? '<div class="fo-picker"><input type="search" class="fo-input" placeholder="Point to a class, file or event: type a topic, e.g. funnel plot, ICU, experts" data-role="pick" autocomplete="off"><ol class="fo-pick-list"></ol></div>' : '') +
       '<div class="fo-draft"></div></div>';
   }
   function drawDraft(form) {
     form.querySelector('.fo-draft').innerHTML =
-      draft.refs.map(function (r, i) { return '<span class="fo-chip">' + (r.type === 'lesson' ? ICON.play : ICON.file) + esc(r.title) + '<button type="button" data-act="drop" data-kind="refs" data-i="' + i + '" aria-label="Remove">×</button></span>'; }).join('') +
+      draft.refs.map(function (r, i) { return '<span class="fo-chip">' + refIcon(r) + esc(r.title) + '<button type="button" data-act="drop" data-kind="refs" data-i="' + i + '" aria-label="Remove">×</button></span>'; }).join('') +
       draft.links.map(function (u, i) { return '<span class="fo-chip">' + ICON.link + esc(u.replace(/^https?:\/\//, '').slice(0, 50)) + '<button type="button" data-act="drop" data-kind="links" data-i="' + i + '" aria-label="Remove">×</button></span>'; }).join('') +
       draft.shots.map(function (s, i) { return '<span class="fo-chip fo-chip-img"><img src="' + s + '" alt=""><button type="button" data-act="drop" data-kind="shots" data-i="' + i + '" aria-label="Remove">×</button></span>'; }).join('');
   }
@@ -139,9 +145,44 @@
 
   // class and file picker (admin answers): the same index as the Courses search
   var pickIndex = null;
+  // programs: one entry each, pointing at its page; tags carry the words students use (EN + PT)
+  var PROGRAMS = [
+    ['Experts Program', 'expert-apply.html', 'experts expert program mentor mentoria application candidatura especialistas'],
+    ['MetaPeers', 'https://metapeers.metaanalysisacademy.com', 'metapeers peers community comunidade networking colleagues colegas'],
+    ['ICU Abstracts', 'icu-abstracts.html', 'icu abstracts uti dos abstracts abstract review revisão de resumo'],
+    ['Sprints and conferences', 'sprints.html#conferences', 'sprint supersprint conferences congress deadlines congresso prazos submission'],
+    ['Tutoring Sessions', 'tutoring.html', 'tutoring monitoria bilingual bilíngue live session sessão ao vivo'],
+    ['MetaWriters', 'metawriters.html', 'metawriters writing team paper submission escrita artigo'],
+    ['Monthly classes', 'monthly.html', 'monthly class event aula mensal evento mensal'],
+  ];
+  function eventDocs(cal) {
+    var docs = PROGRAMS.map(function (p) {
+      return { id: 'prog:' + p[1], title: p[0], tags: p[2].split(' '), domain: 'Program', rank: '',
+        ref: { type: 'event', id: 'prog:' + p[1], title: p[0], where: 'Program', href: p[1] } };
+    });
+    // dated events from the calendar: the last 30 days and everything ahead, one entry per title and date
+    var from = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), seen = {};
+    var TYPE = { tutoring: 'Tutoring session', icu: 'ICU Abstracts session', monthly: 'Monthly class', conference: 'Conference deadline', other: 'Event' };
+    var today = new Date().toISOString().slice(0, 10);
+    (cal.events || []).slice().sort(function (x, y) { // equal matches list the next session first, past ones last
+      var fx = x.date < today, fy = y.date < today;
+      return fx !== fy ? (fx ? 1 : -1) : fx ? (x.date < y.date ? 1 : -1) : (x.date < y.date ? -1 : 1);
+    }).forEach(function (e) {
+      var k = e.title + e.date; if (e.date < from || seen[k]) return; seen[k] = 1;
+      var day = new Date(e.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+      docs.push({ id: 'ev:' + k, title: e.title, tags: [TYPE[e.type] || 'event', e.type, e.category || ''], domain: TYPE[e.type] || 'Event', rank: '',
+        ref: { type: 'event', id: 'ev:' + k, title: e.title, where: (TYPE[e.type] || 'Event') + ' · ' + day + (e.time ? ', ' + e.time : ''), href: 'calendar.html' } });
+    });
+    (cal.sprints || []).forEach(function (sp) {
+      if ((sp.end || sp.start) < from) return;
+      docs.push({ id: 'sp:' + sp.title, title: sp.title, tags: ['sprint', 'conference', 'congress', 'deadline', sp.location || ''], domain: 'Sprint', rank: '',
+        ref: { type: 'event', id: 'sp:' + sp.title, title: sp.title, where: 'Sprint · abstract deadline ' + new Date(sp.deadline + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), href: 'sprints.html#conferences' } });
+    });
+    return docs;
+  }
   function loadPicker() {
     if (pickIndex || !window.MetaSearch) return Promise.resolve();
-    return Promise.all(['assets/videos.json', 'assets/files.json'].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); })).then(function (d) {
+    return Promise.all(['assets/videos.json', 'assets/files.json', 'assets/calendar.json'].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); })).then(function (d) {
       var docs = d[0].map(function (v) {
         return { id: v.id, title: v.title, tags: v.tags, domain: v.sub, rank: v.module,
           ref: { type: 'lesson', id: v.id, title: v.title, where: (v.lang === 'pt' ? 'PT · ' : '') + v.sub, href: 'lesson.html?id=' + v.id } };
@@ -149,7 +190,7 @@
         var name = f.name + (f.ext && f.ext !== 'link' ? '.' + f.ext : '');
         return { id: f.id, title: f.name, tags: f.tags, domain: f.where, rank: f.source,
           ref: { type: 'file', id: f.id, title: name, where: f.source === 'Lesson' ? 'In lesson: ' + f.where : f.source + ' › ' + f.where, href: f.href } };
-      }));
+      })).concat(eventDocs(d[2]));
       pickIndex = MetaSearch.build(docs);
     });
   }
@@ -218,8 +259,8 @@
       '<a class="fo-back" href="#/">' + ICON.back + 'All questions</a>' + q +
       (p.removed && !ADMIN ? '' : '<h2 class="fo-count">' + live + (live === 1 ? ' answer' : ' answers') + '</h2>' + answers +
         (p.removed ? '' : '<form class="fo-form fo-reply" data-kind="reply"><h2>' + (ADMIN ? 'Answer as MetaHub' : 'Your answer') + '</h2>' +
-          '<textarea class="fo-input" rows="5" required placeholder="' + (ADMIN ? 'Answer the question; point to the classes and files that cover it below.' : 'Share what worked for you.') + '"></textarea>' +
-          attachForm(ADMIN) + '<div class="fo-submit"><button type="submit" class="fo-btn">Post answer</button></div></form>'));
+          '<textarea class="fo-input" rows="5" required placeholder="' + (ADMIN ? 'Answer the question; point to the classes, files or events that cover it below.' : 'Share what worked for you.') + '"></textarea>' +
+          attachForm(true) + '<div class="fo-submit"><button type="submit" class="fo-btn">Post answer</button></div></form>'));
     draft = { links: [], shots: [], refs: [] };
     var reply = root.querySelector('.fo-reply'); if (reply) drawDraft(reply);
   }
@@ -232,7 +273,7 @@
       '<label>Category<select class="fo-input" data-role="cat" required>' + cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></label>' +
       '<label>Question<input class="fo-input" data-role="title" required maxlength="140" placeholder="One line: what do you need to know?"></label>' +
       '<label>Details<textarea class="fo-input" rows="7" required placeholder="What did you try, what happened, what did you expect?"></textarea></label>' +
-      attachForm(false) +
+      attachForm(true) +
       (ADMIN ? '' : '<label class="fo-toggle fo-anon-pick"><input type="checkbox" data-role="anon"> Ask anonymously <small>Other students see “Anonymous student”. The MetaHub team still sees your name.</small></label>') +
       '<div class="fo-submit"><a class="fo-btn fo-ghost" href="#/">Cancel</a><button type="submit" class="fo-btn">Post question</button></div></form>';
     draft = { links: [], shots: [], refs: [] };
@@ -332,8 +373,8 @@
         if (!q || !pickIndex) { list.innerHTML = ''; return; }
         list.innerHTML = pickIndex.search(q, { limit: 6 }).filter(function (h) { return h.match >= 0.15; }).map(function (h) {
           var r = h.doc.ref;
-          return '<li><button type="button" data-act="pick" data-ref="' + esc(JSON.stringify(r)) + '">' + (r.type === 'lesson' ? ICON.play : ICON.file) +
-            '<span><b>' + esc(r.title) + '</b><small>' + (r.type === 'lesson' ? 'Class · ' : 'File · ') + esc(r.where) + '</small></span><i>' + Math.round(h.match * 100) + '%</i></button></li>';
+          return '<li><button type="button" data-act="pick" data-ref="' + esc(JSON.stringify(r)) + '">' + refIcon(r) +
+            '<span><b>' + esc(r.title) + '</b><small>' + refKind(r) + esc(r.where) + '</small></span><i>' + Math.round(h.match * 100) + '%</i></button></li>';
         }).join('') || '<li class="fo-pick-none">Nothing matches. Try another word.</li>';
       });
     }
@@ -343,7 +384,7 @@
     var f = e.target, kind = f.dataset.kind, hit;
     if (kind === 'ask') {
       var p = { id: uid('p'), cat: f.querySelector('[data-role=cat]').value, at: now(), author: ME, anon: !!(f.querySelector('[data-role=anon]') || {}).checked,
-        title: f.querySelector('[data-role=title]').value.trim(), body: f.querySelector('textarea').value.trim(), links: draft.links, shots: draft.shots, answers: [] };
+        title: f.querySelector('[data-role=title]').value.trim(), body: f.querySelector('textarea').value.trim(), refs: draft.refs, links: draft.links, shots: draft.shots, answers: [] };
       db.posts.push(p); if (save()) location.hash = '#/t/' + p.id; else db.posts.pop();
     }
     if (kind === 'reply') {
