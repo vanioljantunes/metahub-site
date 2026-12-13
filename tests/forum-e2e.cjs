@@ -61,8 +61,21 @@ const server = http.createServer((req, res) => {
   // 3. Pedro answers
   await as('Pedro Almeida');
   await page.fill('.fo-reply textarea', 'Digitise each curve and use the Guyot method to rebuild the patient data, then estimate the HR per trial.');
+  // tick two classes and one file from the Courses search, then untick nothing: three attachments
+  await page.fill('.fo-reply [data-role=pick]', 'funnel plot');
+  await page.waitForSelector('.fo-reply .fo-pick-list [data-act=pick]');
+  const vids = page.locator('.fo-reply .fo-pick-list [data-act=pick]');
+  await vids.nth(0).click(); await vids.nth(1).click();
+  assert.strictEqual(await page.locator('.fo-reply .fo-pick-list [aria-selected=true]').count(), 2, 'ticks stay in the list');
+  await page.click('.fo-reply [data-act=pick-kind][data-kind=files]');
+  await page.waitForSelector('.fo-reply .fo-pick-list [data-act=pick]');
+  await page.locator('.fo-reply .fo-pick-list [data-act=pick]').first().click();
+  assert.strictEqual(await page.locator('.fo-reply .fo-draft .fo-chip').count(), 3);
+  assert.strictEqual(await page.locator('[data-role=link]').count(), 0, 'no separate link field');
+  await shot('picker');
   await page.click('.fo-reply button[type=submit]');
   await page.waitForSelector('.fo-answer');
+  assert.strictEqual(await page.locator('.fo-answer').last().locator('.fo-ref').count(), 3);
   assert.strictEqual(await page.locator('.fo-post .fo-status').innerText(), 'Answered');
   assert.strictEqual(await page.locator('[data-act=accept]').count(), 0, 'only the asker or the team may accept');
   step('answered by a member, status Answered');

@@ -149,7 +149,7 @@
   }
   function likeBtn(item) {
     var n = (item.likes || []).length, own = item.author.name === ME.name, on = (item.likes || []).indexOf(ME.name) !== -1;
-    return '<button type="button" class="fo-like" data-act="like" aria-pressed="' + on + '"' + (own ? ' disabled title="You cannot like your own post"' : ' title="Like"') + '>♥ <span>' + n + '</span></button>';
+    return '<button type="button" class="fo-like" data-act="like" aria-pressed="' + on + '"' + (own ? ' disabled title="You cannot like your own post"' : ' title="Like"') + '>' + ICON.heart + '<span>' + n + '</span></button>';
   }
   function badges(item, p) { // MetaHub team, and the person who asked this question
     return (item.author.role === 'admin' ? '<span class="fo-badge">' + ICON.check + 'MetaHub team</span>' : '') +
@@ -164,6 +164,9 @@
     link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
     event: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
     question: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.5 8.5a2.5 2.5 0 0 1 4.8.9c0 1.6-2.3 2-2.3 3.1"/><path d="M12 15h.01"/></svg>',
+    heart: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>',
+    mark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
+    search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
     check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
   };
 
@@ -185,9 +188,18 @@
     if (ADMIN) hits.forEach(function (h) { if (isSaved(h.doc.id)) h.match = Math.min(1, h.match + 0.25); }); // saved ones come first
     return hits;
   }
+  // one result in the attach search: tick to add, tick again to drop; several can be picked
+  function kindOf(r) { return r.type === 'lesson' ? 'videos' : r.type === 'file' ? 'files' : r.type === 'event' ? 'events' : 'questions'; }
+  function pickThumb(r) {
+    if (r.thumb) return '<span class="fo-thumb"><img src="' + esc(r.thumb) + '" alt="" loading="lazy"></span>';
+    if (r.type === 'file') return '<span class="fo-thumb is-file">' + esc((r.title.match(/\.(\w{1,5})$/) || [, 'link'])[1].toUpperCase()) + '</span>';
+    return '<span class="fo-thumb is-icon">' + refIcon(r) + '</span>';
+  }
   function pickRow(r, match) {
-    return '<li><button type="button" data-act="pick" data-ref="' + esc(JSON.stringify(r)) + '">' + refIcon(r) +
-      '<span><b>' + (r.type === 'question' && ADMIN && isSaved(r.id) ? '★ ' : '') + esc(r.title) + '</b><small>' + refKind(r) + esc(r.where) + '</small></span>' +
+    var on = !!draft && draft.refs.some(function (x) { return x.id === r.id; });
+    return '<li><button type="button" role="option" data-act="pick" aria-selected="' + on + '" data-ref="' + esc(JSON.stringify(r)) + '">' +
+      '<span class="fo-check" aria-hidden="true">' + (on ? ICON.check : '') + '</span>' + pickThumb(r) +
+      '<span class="fo-pick-text"><b>' + esc(r.title) + '</b><small>' + refKind(r) + esc(r.where) + '</small></span>' +
       (match != null ? '<i>' + Math.round(match * 100) + '%</i>' : '') + '</button></li>';
   }
   function refTarget(r) { return /^https?:/.test(r.href) ? ' target="_blank" rel="noopener noreferrer"' : ''; }
@@ -269,12 +281,18 @@
   }
 
   // the form part for links and screenshots (and, for admins answering, classes and files)
+  // the attach part of a form: the Courses search (same box and switch) to tick classes, files, events or questions,
+  // and screenshots. Links need no field: a link pasted in the text becomes clickable.
+  var KINDS = [['videos', 'Videos'], ['files', 'Files'], ['events', 'Events'], ['questions', 'Questions']], pickKind = 'videos';
   function attachForm(withRefs) {
     return '<div class="fo-attach">' +
+      (withRefs ? '<div class="fo-picker"><span class="fo-picker-label">Attach from MetaHub</span><div class="fo-picker-bar"><label class="mc-search">' + ICON.search +
+        '<span class="sr-only">Search classes, files, events and questions</span><input type="search" placeholder="Search, e.g. funnel plot, ICU, experts" data-role="pick" autocomplete="off"></label>' +
+        '<div class="mc-lang mc-kind" role="group" aria-label="Search in">' + KINDS.map(function (k) {
+          return '<button type="button" data-act="pick-kind" data-kind="' + k[0] + '" aria-pressed="' + (pickKind === k[0]) + '">' + k[1] + '</button>';
+        }).join('') + '</div></div><ul class="fo-pick-list" role="listbox" aria-multiselectable="true"></ul></div>' : '') +
       '<div class="fo-attach-row"><label class="fo-btn fo-ghost fo-file">Add screenshot<input type="file" accept="image/*" multiple hidden data-act="shot"></label>' +
-      '<span class="fo-or">or paste an image into the text</span></div>' +
-      '<div class="fo-attach-row"><input type="url" class="fo-input" placeholder="Paste a link (https://…)" data-role="link"><button type="button" class="fo-btn fo-ghost" data-act="add-link">Add link</button></div>' +
-      (withRefs ? '<div class="fo-picker"><input type="search" class="fo-input" placeholder="Point to a class, file, event or question: type a topic, e.g. funnel plot, ICU, experts" data-role="pick" autocomplete="off"><ol class="fo-pick-list"></ol></div>' : '') +
+      '<span class="fo-or">or paste an image into the text. Links pasted in the text become clickable.</span></div>' +
       '<div class="fo-draft"></div></div>';
   }
   function drawDraft(form) {
@@ -334,18 +352,21 @@
     });
     return docs;
   }
-  function loadPicker() {
+  function loadPicker() { // one index per kind, built once from the same files the Courses search uses
     if (pickIndex || !window.MetaSearch) return Promise.resolve();
     return Promise.all(['assets/videos.json', 'assets/files.json', 'assets/calendar.json'].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); })).then(function (d) {
-      var docs = d[0].map(function (v) {
-        return { id: v.id, title: v.title, tags: v.tags, domain: v.sub, rank: v.module,
-          ref: { type: 'lesson', id: v.id, title: v.title, where: (v.lang === 'pt' ? 'PT · ' : '') + v.sub, href: 'lesson.html?id=' + v.id } };
-      }).concat(d[1].map(function (f) {
-        var name = f.name + (f.ext && f.ext !== 'link' ? '.' + f.ext : '');
-        return { id: f.id, title: f.name, tags: f.tags, domain: f.where, rank: f.source,
-          ref: { type: 'file', id: f.id, title: name, where: f.source === 'Lesson' ? 'In lesson: ' + f.where : f.source + ' › ' + f.where, href: f.href } };
-      })).concat(eventDocs(d[2]));
-      pickIndex = MetaSearch.build(docs);
+      pickIndex = {
+        videos: MetaSearch.build(d[0].map(function (v) {
+          return { id: v.id, title: v.title, tags: v.tags, domain: v.sub, rank: v.module,
+            ref: { type: 'lesson', id: v.id, title: v.title, where: (v.lang === 'pt' ? 'PT · ' : '') + v.sub, href: 'lesson.html?id=' + v.id, thumb: v.thumb || '' } };
+        })),
+        files: MetaSearch.build(d[1].map(function (f) {
+          var name = f.name + (f.ext && f.ext !== 'link' ? '.' + f.ext : '');
+          return { id: f.id, title: f.name, tags: f.tags, domain: f.where, rank: f.source,
+            ref: { type: 'file', id: f.id, title: name, where: f.source === 'Lesson' ? 'In lesson: ' + f.where : f.source + ' › ' + f.where, href: f.href } };
+        })),
+        events: MetaSearch.build(eventDocs(d[2])),
+      };
     });
   }
 
@@ -409,9 +430,9 @@
           '<p class="fo-meta">Removed by ' + esc(p.removed.by) + ' · ' + when(p.removed.at) + '</p></a></li>';
         return '<li class="fo-item' + (team ? ' is-answered' : '') + '"><a href="#/t/' + p.id + '">' + avatar(p) + '<div class="fo-item-main"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' +
           '<h3>' + esc(p.title) + '</h3><p class="fo-excerpt">' + esc(p.body.slice(0, 160)) + (p.body.length > 160 ? '…' : '') + '</p>' +
-          '<p class="fo-meta"><span>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span><span>' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' + ((p.likes || []).length ? '<span>♥ ' + p.likes.length + '</span>' : '') +
+          '<p class="fo-meta"><span>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span><span>' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' + ((p.likes || []).length ? '<span>' + ICON.heart + p.likes.length + '</span>' : '') +
           statusPill(p) + (team ? '<span class="fo-team">' + ICON.check + 'MetaHub answered</span>' : '') +
-          (ADMIN && isSaved(p.id) ? '<span class="fo-saved">★ Saved</span>' : '') +
+          (ADMIN && isSaved(p.id) ? '<span class="fo-saved">' + ICON.mark + 'Saved</span>' : '') +
           ((p.shots || []).length + (p.links || []).length ? '<span>' + ICON.link + ((p.shots || []).length + (p.links || []).length) + '</span>' : '') + '</p></div></a></li>';
       }).join('') || '<li class="fo-empty">No question here yet.</li>') + '</ul>';
   }
@@ -430,7 +451,7 @@
     var q = p.removed && !ADMIN ? removedBox(p, 'question') :
       '<article class="fo-post" data-kind="post" data-id="' + p.id + '">' +
       '<div class="fo-post-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' + (p.removed ? '' : statusPill(p)) +
-      (ADMIN ? '<button type="button" class="fo-save" data-act="save" aria-pressed="' + isSaved(p.id) + '">' + (isSaved(p.id) ? '★ Saved' : '☆ Save') + '</button>' : '') + actions(p) + '</div>' +
+      (ADMIN ? '<button type="button" class="fo-save" data-act="save" aria-pressed="' + isSaved(p.id) + '">' + ICON.mark + (isSaved(p.id) ? 'Saved' : 'Save') + '</button>' : '') + actions(p) + '</div>' +
       (p.removed ? removedBox(p, 'question') : '<h1>' + esc(p.title) + '</h1>' +
         '<p class="fo-meta fo-byline">' + avatar(p) + nameOf(p) + '<span class="fo-asker">Asker</span><span>' + when(p.at) + '</span></p>' +
         '<div class="fo-body">' + text(p.body) + '</div>' + attachments(p) + '<div class="fo-foot">' + likeBtn(p) +
@@ -517,16 +538,16 @@
       (team ? '' : '<p class="fo-badges">' + (st.accepted >= 10 ? '<span class="fo-badge">10 accepted answers</span>' : '') + (st.accepted >= 1 ? '<span class="fo-badge is-soft">First accepted answer</span>' : '') +
         (paused(name) && (ADMIN || name === ME.name) ? '<span class="fo-status is-closed">Posting paused</span>' : '') + '</p>') +
       '<div class="fo-stats"><div><b>' + st.rep + '</b><span>Reputation</span></div><div><b>' + st.questions.length + '</b><span>Questions asked</span></div><div><b>' + st.answers.length + '</b><span>Answers and replies</span></div>' +
-      '<div><b>' + st.accepted + '</b><span>Accepted answers</span></div><div><b>♥ ' + st.likes + '</b><span>Likes received</span></div></div>' +
+      '<div><b>' + st.accepted + '</b><span>Accepted answers</span></div><div><b>' + st.likes + '</b><span>Likes received</span></div></div>' +
       '<p class="fo-note">Reputation: 10 per accepted answer, 2 per like, 1 per question.' + (ADMIN ? '' : ' Anonymous posts never count here.') + '</p>' +
       (ADMIN && !team ? '<div class="fo-head-actions"><button type="button" class="fo-btn fo-ghost" data-act="warn-member" data-member="' + esc(name) + '">Warn</button>' +
         '<button type="button" class="fo-btn fo-ghost" data-act="' + (paused(name) ? 'resume' : 'pause') + '" data-member="' + esc(name) + '">' + (paused(name) ? 'Resume posting' : 'Pause posting') + '</button></div>' : '') +
       '</section>' + warningList(name) +
       '<h2 class="fo-count">Questions</h2><ul class="fo-plist">' + (st.questions.map(function (q) {
-        return '<li><a href="#/t/' + q.id + '"><span class="fo-pill">' + esc(cat(q.cat).name) + '</span><b>' + esc(q.title) + '</b><small>' + when(q.at) + ' · ♥ ' + (q.likes || []).length + '</small></a></li>';
+        return '<li><a href="#/t/' + q.id + '"><span class="fo-pill">' + esc(cat(q.cat).name) + '</span><b>' + esc(q.title) + '</b><small>' + when(q.at) + ' · ' + (q.likes || []).length + ' likes</small></a></li>';
       }).join('') || '<li class="fo-pick-none">No public questions yet.</li>') + '</ul>' +
       '<h2 class="fo-count">Answers and replies</h2><ul class="fo-plist">' + (st.answers.map(function (x) {
-        return '<li><a href="#/t/' + x.post.id + '"><b>' + esc(x.item.body.slice(0, 120)) + (x.item.body.length > 120 ? '…' : '') + '</b><small>On “' + esc(x.post.title) + '” · ' + when(x.item.at) + ' · ♥ ' + (x.item.likes || []).length + '</small></a></li>';
+        return '<li><a href="#/t/' + x.post.id + '"><b>' + esc(x.item.body.slice(0, 120)) + (x.item.body.length > 120 ? '…' : '') + '</b><small>On “' + esc(x.post.title) + '” · ' + when(x.item.at) + ' · ' + (x.item.likes || []).length + ' likes</small></a></li>';
       }).join('') || '<li class="fo-pick-none">No answers yet.</li>') + '</ul>';
   }
 
@@ -679,13 +700,17 @@
     }
     else if (act === 'resume') { setPaused(db, b.dataset.member, false, ME.name); save(); paint(); }
     else if (act === 'cats') location.hash = '#/cats';
-    else if (act === 'add-link') {
-      var inp = form.querySelector('[data-role=link]'), u = safeUrl(inp.value);
-      if (!u) { inp.setCustomValidity('Use a full link that starts with https://'); inp.reportValidity(); return; }
-      inp.setCustomValidity(''); draft.links.push(u); inp.value = ''; drawDraft(form);
+    else if (act === 'drop') { draft[b.dataset.kind].splice(+b.dataset.i, 1); drawDraft(form); var pk = form.querySelector('[data-role=pick]'); if (pk) showPicks(pk); }
+    else if (act === 'pick') {
+      var ref = JSON.parse(b.dataset.ref), at = draft.refs.findIndex(function (x) { return x.id === ref.id; });
+      if (at === -1) draft.refs.push(ref); else draft.refs.splice(at, 1);
+      drawDraft(form); showPicks(form.querySelector('[data-role=pick]'));
     }
-    else if (act === 'drop') { draft[b.dataset.kind].splice(+b.dataset.i, 1); drawDraft(form); }
-    else if (act === 'pick') { draft.refs.push(JSON.parse(b.dataset.ref)); form.querySelector('[data-role=pick]').value = ''; form.querySelector('.fo-pick-list').innerHTML = ''; drawDraft(form); }
+    else if (act === 'pick-kind') {
+      pickKind = b.dataset.kind;
+      [].forEach.call(b.parentNode.children, function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      showPicks(form.querySelector('[data-role=pick]'));
+    }
     else if (act === 'zoom') {
       var src = b.querySelector('img').src, d = document.createElement('dialog');
       d.className = 'fo-zoom'; d.innerHTML = '<img src="' + src + '" alt=""><button type="button" class="fo-btn">Close</button>';
@@ -727,7 +752,7 @@
     else if (act === 'save') {
       var sid = (location.hash.match(/^#\/t\/([\w-]+)/) || [])[1], list = db.saved = db.saved || [], at = list.indexOf(sid);
       if (at === -1) list.push(sid); else list.splice(at, 1);
-      save(); b.setAttribute('aria-pressed', String(at === -1)); b.textContent = at === -1 ? '★ Saved' : '☆ Save';
+      save(); b.setAttribute('aria-pressed', String(at === -1)); b.innerHTML = ICON.mark + (at === -1 ? 'Saved' : 'Save');
     }
     else if (act === 'cat-save' || act === 'cat-remove' || act === 'cat-restore') {
       var li = b.closest('li'), c = db.cats.find(function (x) { return x.id === li.dataset.id; });
@@ -767,17 +792,22 @@
     }
   });
   function showPicks(input) {
-    var list = input.nextElementSibling, q = input.value.trim(), here = (location.hash.match(/^#\/t\/([\w-]+)/) || [])[1];
-    if (!q) { // empty field: admins see their saved questions, ready to cite
-      var saved = ADMIN ? db.posts.filter(function (p) { return isSaved(p.id) && !p.removed && p.id !== here; }) : [];
-      list.innerHTML = saved.length ? '<li class="fo-pick-head">Saved questions</li>' + saved.map(function (p) { return pickRow(questionRef(p)); }).join('') : '';
+    var list = input.closest('.fo-picker').querySelector('.fo-pick-list'), q = input.value.trim(), here = (location.hash.match(/^#\/t\/([\w-]+)/) || [])[1];
+    function draw(hits) {
+      list.innerHTML = hits.slice(0, 8).map(function (h) { return pickRow(h.doc.ref, h.match); }).join('') || '<li class="fo-pick-none">Nothing matches. Try another word or switch Videos, Files, Events, Questions.</li>';
+    }
+    if (!q) { // empty box: what is already ticked in this kind, and (admins) saved questions
+      var rows = draft.refs.filter(function (r) { return kindOf(r) === pickKind; });
+      if (pickKind === 'questions' && ADMIN) db.posts.forEach(function (p) {
+        if (isSaved(p.id) && !p.removed && p.id !== here && !rows.some(function (r) { return r.id === p.id; })) rows.push(questionRef(p));
+      });
+      list.innerHTML = rows.map(function (r) { return pickRow(r); }).join('');
       return;
     }
+    if (pickKind === 'questions') { if (window.MetaSearch) draw(questionHits(q, here)); return; }
     loadPicker().then(function () {
       if (!pickIndex || input.value.trim() !== q) return;
-      var hits = pickIndex.search(q, { limit: 6 }).filter(function (h) { return h.match >= 0.15; }).concat(questionHits(q, here));
-      hits.sort(function (a, b) { return b.match - a.match; });
-      list.innerHTML = hits.slice(0, 8).map(function (h) { return pickRow(h.doc.ref, h.match); }).join('') || '<li class="fo-pick-none">Nothing matches. Try another word.</li>';
+      draw(pickIndex[pickKind].search(q, { limit: 8 }).filter(function (h) { return h.match >= 0.15; }));
     });
   }
   root.addEventListener('focusin', function (e) { if (e.target.dataset && e.target.dataset.role === 'pick' && !e.target.value) showPicks(e.target); });

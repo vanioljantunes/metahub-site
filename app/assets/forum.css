@@ -267,3 +267,57 @@ textarea.fo-input { resize: vertical; line-height: 1.5; }
 .fo-stats { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
 .fo-table tbody th .fo-status { margin-top: 4px; }
 .fo-table tbody th small { display: block; }
+
+/* quieter look (operator, 2026-12-13): no coloured side bars, filled badges, tinted boxes or coloured avatars.
+   One accent for links and the main button; green only for an accepted answer. */
+.fo-pill { background: none; padding: 0; color: var(--mh-text-2); font: 600 12px Inter, sans-serif; }
+.fo-badge, .fo-badge.is-soft, .fo-asker { background: none; color: var(--mh-text-2); border: 1px solid var(--mh-line); font: 600 11px Inter, sans-serif; padding: 2px 7px; }
+.fo-status, .fo-status.is-open, .fo-status.is-answered, .fo-status.is-closed { --c: var(--mh-text-2); background: none; border: 1px solid var(--mh-line); font: 600 11px Inter, sans-serif; padding: 2px 7px; }
+.fo-status.is-accepted { --c: #2f9e6b; border-color: color-mix(in srgb, #2f9e6b 45%, transparent); }
+.fo-states button[data-id="open"][aria-pressed="true"] { color: var(--mh-accent); border-color: var(--mh-accent); }
+.fo-answer.is-team, .fo-answer.is-asker, .fo-rep.is-asker, .fo-answer.is-accepted { box-shadow: none; background: none; }
+.fo-answer.is-team { border-color: var(--mh-line); }
+.fo-answer.is-accepted { border-color: color-mix(in srgb, #2f9e6b 55%, var(--mh-line)); }
+.fo-avatar, .fo-avatar.is-team { background: var(--mh-hover); color: var(--mh-text); border: 1px solid var(--mh-line); font-weight: 600; }
+.fo-avatar.is-anon-admin { outline: none; border-style: dashed; }
+.fo-team { color: var(--mh-text-2); font-weight: 500; }
+.fo-like { display: inline-flex; align-items: center; gap: 5px; }
+.fo-like[aria-pressed="true"] { color: var(--mh-text); border-color: var(--mh-text-2); background: none; }
+.fo-like[aria-pressed="true"] svg { fill: currentColor; }
+.fo-save { display: inline-flex; align-items: center; gap: 5px; }
+.fo-save[aria-pressed="true"], .fo-saved { color: var(--mh-text); border-color: var(--mh-text-2); }
+.fo-save[aria-pressed="true"] svg { fill: currentColor; }
+.fo-meta svg { vertical-align: -2px; }
+.fo-ref svg, .fo-chip svg { color: var(--mh-text-2); }
+.fo-demo { border-style: solid; background: var(--mh-card); }
+.fo-demo-tag { background: none; padding: 0; text-transform: none; letter-spacing: 0; font: 600 12.5px Inter, sans-serif; color: var(--mh-text); }
+.fo-tabs small { background: var(--mh-hover); color: var(--mh-text); }
+.fo-warn, .fo-warn.is-paused { border-left-width: 1px; background: var(--mh-card); }
+.fo-accept[aria-pressed="true"] { background: none; color: #2f9e6b; border-color: #2f9e6b; }
+.fo-accepted { font: 600 12.5px Inter, sans-serif; }
+.fo-stats b { font-weight: 600; }
+.fo-similar { background: none; border: 1px solid var(--mh-line); }
+
+/* attach search: the Courses search box and Videos / Files switch, results as rows you tick */
+.fo-picker { --mc-cyan: var(--mh-accent); --mc-text: var(--mh-text); --mc-dim: var(--mh-text-2); --mc-line-2: var(--mh-line); --mc-surface: var(--mh-bg);
+  display: grid; gap: 8px; }
+.fo-picker-label { font-size: 13px; font-weight: 600; }
+.fo-picker-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+.fo-picker .mc-search { flex: 1 1 260px; width: auto; }
+.fo-picker .mc-lang button { padding: 0 10px; min-height: 30px; }
+.fo-pick-list { max-height: 360px; overflow-y: auto; }
+.fo-pick-list button { padding: 6px 10px; gap: 12px; }
+.fo-pick-list button[aria-selected="true"] { border-color: var(--mh-accent); }
+.fo-pick-list i { color: var(--mh-text-2); font-weight: 500; }
+.fo-check { flex: none; display: inline-grid; place-items: center; width: 18px; height: 18px; border: 1.5px solid var(--mh-line); border-radius: 4px; color: var(--mh-bg); }
+[aria-selected="true"] > .fo-check { background: var(--mh-accent); border-color: var(--mh-accent); }
+.fo-check svg { color: var(--mh-bg) !important; width: 12px; height: 12px; }
+.fo-thumb { flex: none; width: 64px; height: 36px; border-radius: 4px; overflow: hidden; background: var(--mh-hover); display: inline-grid; place-items: center;
+  font: 700 10px Inter, sans-serif; color: var(--mh-text-2); }
+.fo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.fo-thumb.is-icon svg { color: var(--mh-text-2); }
+.fo-pick-text { min-width: 0; }
+.fo-pick-text b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fo-picker .mc-lang::before { content: none; }
+.fo-form .fo-picker .mc-search { display: flex; align-items: center; gap: 8px; height: 40px; font-weight: 500; }
+.fo-demo select.fo-input { max-width: 220px; }
