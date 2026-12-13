@@ -494,3 +494,15 @@ a.fo-save + button.fo-save { margin-left: 4px; }
 .fo-input[aria-invalid="true"] { border-color: #c2524a; }
 .fo-bd-line { grid-template-columns: minmax(0, 1fr) 76px 76px 110px; }
 .fo-who { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* list: one filter row; cards tinted by status */
+.fo-filters { display: grid; grid-template-columns: minmax(0, 1fr) 190px 190px auto; gap: 8px; margin-bottom: 10px; }
+.fo-filters .fo-btn { justify-content: center; }
+.fo-tools:empty { display: none; }
+.fo-tools { margin-bottom: 12px; }
+.fo-item.is-open a { background: color-mix(in srgb, #4a86d9 7%, var(--mh-card)); border-color: color-mix(in srgb, #4a86d9 30%, var(--mh-line)); }
+.fo-item.is-answered a { background: color-mix(in srgb, #2f9e6b 6%, var(--mh-card)); border-color: color-mix(in srgb, #2f9e6b 25%, var(--mh-line)); }
+.fo-item.is-accepted a { background: color-mix(in srgb, #2f9e6b 13%, var(--mh-card)); border-color: color-mix(in srgb, #2f9e6b 45%, var(--mh-line)); }
+.fo-item.is-closed a { background: var(--mh-bg); }
+.fo-item a:hover { border-color: var(--mh-accent); }
+@media (max-width: 767px) { .fo-filters { grid-template-columns: 1fr 1fr; } .fo-filters .fo-f-q { grid-column: 1 / -1; } .fo-filters .fo-btn { grid-column: 1 / -1; } }

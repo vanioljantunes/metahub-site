@@ -520,20 +520,21 @@
     root.innerHTML = header('Forum',
       ADMIN ? open.length + (open.length === 1 ? ' question has' : ' questions have') + ' no answer yet' + (open.length ? ', the oldest from ' + (oldest === 0 ? 'today' : oldest === 1 ? 'yesterday' : oldest + ' days ago') : '') +
         '. ' + waiting + ' still need a MetaHub answer.' : 'Ask the community and the MetaHub team. Point to your problem with links or screenshots. Paper and DOI requests are not allowed.',
-      '<div class="fo-head-actions">' + (paused() ? '' : '<a class="fo-btn" href="#/ask">Ask a question</a>') + '</div>') + adminTabs('list') +
-      '<div class="fo-bar"><div class="fo-cats fo-states" role="group" aria-label="Status">' +
-      ['all', 'open', 'answered', 'accepted', 'closed'].map(function (s) {
+      '') + adminTabs('list') +
+      // one row: search, status and topic drop-downs (each lists every option with its count), ask
+      '<div class="fo-filters"><input type="search" class="fo-input fo-f-q" placeholder="Search questions" aria-label="Search questions" value="' + esc(filter.q) + '" data-role="q">' +
+      '<select class="fo-input" data-role="f-status" aria-label="Status">' + ['all', 'open', 'answered', 'accepted', 'closed'].map(function (s) {
         var n = s === 'all' ? live.length : live.filter(function (p) { return status(p) === s; }).length;
-        return '<button type="button" data-act="status" data-id="' + s + '" aria-pressed="' + (filter.status === s) + '">' + (s === 'all' ? 'Any status' : STATUS[s]) + ' <small>' + n + '</small></button>';
-      }).join('') + '</div><div class="fo-cats" role="group" aria-label="Category">' +
-      ['all'].concat(cats.map(function (c) { return c.id; })).map(function (id) {
-        var n = db.posts.filter(function (p) { return !p.removed && (id === 'all' || p.cat === id); }).length;
-        return '<button type="button" data-act="cat" data-id="' + id + '" aria-pressed="' + (filter.cat === id) + '">' + (id === 'all' ? 'All' : esc(cat(id).name)) + ' <small>' + n + '</small></button>';
-      }).join('') + '</div>' +
-      '<div class="fo-tools"><input type="search" class="fo-input" placeholder="Search questions" value="' + esc(filter.q) + '" data-role="q">' +
-      (ADMIN ? '<label class="fo-toggle"><input type="checkbox" data-role="open"' + (filter.open ? ' checked' : '') + '> Needs a MetaHub answer</label>' +
+        return '<option value="' + s + '"' + (filter.status === s ? ' selected' : '') + '>' + (s === 'all' ? 'Any status' : STATUS[s]) + ' (' + n + ')</option>';
+      }).join('') + '</select>' +
+      '<select class="fo-input" data-role="f-cat" aria-label="Topic">' + ['all'].concat(cats.map(function (c) { return c.id; })).map(function (id) {
+        var n = live.filter(function (p) { return id === 'all' || p.cat === id; }).length;
+        return '<option value="' + id + '"' + (filter.cat === id ? ' selected' : '') + '>' + (id === 'all' ? 'All topics' : esc(cat(id).name)) + ' (' + n + ')</option>';
+      }).join('') + '</select>' +
+      (paused() ? '' : '<a class="fo-btn" href="#/ask">Ask a question</a>') + '</div>' +
+      (ADMIN ? '<div class="fo-tools"><label class="fo-toggle"><input type="checkbox" data-role="open"' + (filter.open ? ' checked' : '') + '> Needs a MetaHub answer</label>' +
         '<label class="fo-toggle"><input type="checkbox" data-role="saved"' + (filter.saved ? ' checked' : '') + '> Saved</label>' +
-        '<label class="fo-toggle"><input type="checkbox" data-role="removed"' + (filter.removed ? ' checked' : '') + '> Show removed</label>' : '') + '</div></div>' +
+        '<label class="fo-toggle"><input type="checkbox" data-role="removed"' + (filter.removed ? ' checked' : '') + '> Show removed</label></div>' : '') +
       listHtml(shown);
   }
   // closed threads go in their own section under the others (when no single status is picked)
@@ -542,7 +543,7 @@
       var answers = p.answers.filter(function (a) { return !a.removed; }).length, team = hasTeamAnswer(p);
       if (p.removed) return '<li class="fo-item is-removed"><a href="#/t/' + p.id + '"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span><h3>' + (ADMIN ? esc(p.title) : 'Removed question') + '</h3>' +
         '<p class="fo-meta">Removed by ' + esc(p.removed.by) + ' · ' + when(p.removed.at) + '</p></a></li>';
-      return '<li class="fo-item' + (team ? ' is-answered' : '') + '"><a href="#/t/' + p.id + '">' + avatar(p) + '<div class="fo-item-main">' +
+      return '<li class="fo-item is-' + status(p) + '"><a href="#/t/' + p.id + '">' + avatar(p) + '<div class="fo-item-main">' +
         '<div class="fo-item-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' + statusPill(p) +
         '<span class="fo-count-a">' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' + (p.rating ? '<span class="fo-rated" aria-label="Rated ' + p.rating.stars + ' of 5">' + ICON.star + p.rating.stars + '/5</span>' : '') + (team ? '<span class="fo-team">' + ICON.check + 'MetaHub answered</span>' : '') + '</div>' +
         '<h3>' + esc(p.title) + '</h3><p class="fo-excerpt">' + esc(p.body.slice(0, 160)) + (p.body.length > 160 ? '…' : '') + '</p>' +
@@ -1114,6 +1115,8 @@
   root.addEventListener('change', function (e) {
     var r = e.target.dataset.role;
     if (r === 'open') { filter.open = e.target.checked; paint(); }
+    if (r === 'f-status') { filter.status = e.target.value; paint(); }
+    if (r === 'f-cat') { filter.cat = e.target.value; paint(); }
     if (r === 'removed') { filter.removed = e.target.checked; paint(); }
     if (r === 'saved') { filter.saved = e.target.checked; paint(); }
     if (r === 'role') { // one app, two roles: the admin role needs the admin shell (rail), so it lives on its own page; threads and profiles carry over
