@@ -106,15 +106,19 @@ F.setClosed(s2.posts.find(x => x.id === 'p1'), true, 'Lucas Ferreira');
 assert.strictEqual(F.profileStats(s2, 'Vanio Antunes', false).accepted, 1);
 console.log('forum status, paper block, moderation, members: all checks pass');
 
-// Reddit import: only real Reddit links, no duplicates, author always anonymous, never a member row
+// Reddit import: only real Reddit links, no duplicates, nothing public before review, author always anonymous
 const r1 = JSON.parse(JSON.stringify(seed));
 assert.strictEqual(F.redditUrl('https://old.reddit.com/r/metaanalysis/comments/abc123/how_to_pool/?utm=x'), 'https://www.reddit.com/r/metaanalysis/comments/abc123/how_to_pool');
 assert.strictEqual(F.redditUrl('https://evil.com/r/x/comments/1'), '');
 assert.ok(F.importReddit(r1, { kind: 'question', url: 'https://example.com', body: 'x' }, 'Vanio Antunes').error);
-const imp = F.importReddit(r1, { kind: 'question', url: 'https://www.reddit.com/r/metaanalysis/comments/abc123/x', cat: 'statistics', title: 'How to pool HRs?', body: 'b' }, 'Vanio Antunes');
-assert.ok(imp.item && imp.item.author.name === 'Reddit member' && imp.item.source.by === 'Vanio Antunes');
+const n0 = r1.posts.length;
+const q1 = F.importReddit(r1, { kind: 'question', url: 'https://www.reddit.com/r/metaanalysis/comments/abc123/x', cat: 'statistics', title: 'How to pool HRs?', body: 'b u/someone' }, 'Vanio Antunes').queued;
+assert.ok(q1 && r1.posts.length === n0, 'queued, not published');
 assert.ok(F.importReddit(r1, { kind: 'question', url: 'https://old.reddit.com/r/metaanalysis/comments/abc123/x/', title: 't', body: 'b' }, 'Vanio Antunes').error, 'same thread twice');
-assert.ok(F.importReddit(r1, { kind: 'answer', url: 'https://www.reddit.com/r/metaanalysis/comments/abc123/x/def456', postId: imp.item.id, body: 'reply' }, 'Vanio Antunes').item);
-assert.strictEqual(r1.posts.find(p => p.id === imp.item.id).answers.length, 1);
+const pub = F.publishReddit(r1, q1.id, { title: 'How to pool HRs?', body: 'b' }, 'Pedro Almeida');
+assert.ok(pub && pub.author.name === 'Reddit member' && pub.body === 'b' && pub.source.reviewedBy === 'Pedro Almeida' && r1.posts.length === n0 + 1);
+assert.strictEqual(F.publishReddit(r1, q1.id, { title: 'x', body: 'y' }, 'Pedro Almeida'), null, 'publish once');
+const q2 = F.importReddit(r1, { kind: 'answer', url: 'https://www.reddit.com/r/metaanalysis/comments/abc123/x/def456', postId: pub.id, body: 'reply' }, 'Vanio Antunes').queued;
+assert.ok(F.rejectReddit(r1, q2.id, 'Vanio Antunes') && pub.answers.length === 0, 'rejected replies never post');
 assert.ok(!F.memberRows(r1).some(r => r.name === 'Reddit member'), 'Reddit authors are not members');
 console.log('forum reddit import: all checks pass');

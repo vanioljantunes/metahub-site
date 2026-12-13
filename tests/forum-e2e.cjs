@@ -178,17 +178,25 @@ const server = http.createServer((req, res) => {
   await shot('team-answer');
   step('team property granted to a member; he answers with the team badge and gets team tools');
 
-  // Reddit import by hand: anonymous, linked back, no duplicates
+  // Reddit import: added by hand, reviewed (usernames removed), then published as anonymous; duplicates refused
   await as('Vanio Antunes');
   await page.goto(base + 'admin-forum.html#/reddit');
   await page.waitForSelector('form[data-kind=reddit]');
   const rd = 'https://www.reddit.com/r/metaanalysis/comments/k1x9zz/pooling_hazard_ratios';
   await page.fill('[data-role=rd-url]', rd);
   await page.fill('form[data-kind=reddit] [data-role=title]', 'Can I pool hazard ratios with odds ratios?');
-  await page.fill('form[data-kind=reddit] textarea', 'Some trials give HR, others only OR. Is pooling them fine?');
+  await page.fill('form[data-kind=reddit] textarea', 'u/drsmith here. Some trials give HR, others only OR. Is pooling them fine?');
   await page.click('form[data-kind=reddit] button[type=submit]');
+  await page.waitForSelector('[data-qid]');
+  await page.goto(base + 'forum.html');
+  await page.waitForSelector('.fo-item');
+  assert.strictEqual(await page.locator('.fo-item', { hasText: 'odds ratios' }).count(), 0, 'nothing public before review');
+  await page.goto(base + 'admin-forum.html#/reddit');
+  await page.waitForSelector('[data-qid]');
+  await page.fill('[data-qid] [data-role=rq-body]', 'Some trials give HR, others only OR. Is pooling them fine?');
+  await shot('reddit-review');
+  await page.click('[data-act=rq-publish]');
   await page.waitForSelector('[role=status] a');
-  await shot('reddit-import');
   await page.fill('[data-role=rd-url]', rd + '/');
   await page.fill('form[data-kind=reddit] [data-role=title]', 'Same thread');
   await page.fill('form[data-kind=reddit] textarea', 'again');
@@ -199,7 +207,8 @@ const server = http.createServer((req, res) => {
   await page.locator('.fo-item', { hasText: 'pool hazard ratios with odds ratios' }).locator('a').first().click();
   await page.waitForSelector('.fo-src');
   assert.strictEqual(await page.locator('.fo-post .fo-src').getAttribute('href'), rd);
-  step('team imported a Reddit question: anonymous, linked to Reddit, duplicates refused');
+  assert.ok(!/drsmith/.test(await page.locator('.fo-post').innerText()), 'the reviewed text is what shows');
+  step('Reddit question added, reviewed, published as anonymous with a link back; duplicates refused');
 
   // 10. reset brings the seed back
   await page.goto(base + 'forum.html');

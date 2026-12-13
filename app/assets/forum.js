@@ -116,23 +116,33 @@
     var m = String(u || '').trim().match(/^https:\/\/(?:www\.|old\.)?reddit\.com\/r\/(\w+)\/comments\/(\w+)(\/[^?#\s]*)?/i);
     return m ? 'https://www.reddit.com/r/' + m[1] + '/comments/' + m[2] + (m[3] || '').replace(/\/$/, '') : '';
   }
+  // every import waits in a review queue; nothing reaches the forum until a team member publishes it
   function importReddit(data, e, by) {
     var url = redditUrl(e.url);
     if (!url) return { error: 'Use the link of a Reddit post or comment, like https://www.reddit.com/r/…/comments/…' };
     var all = [].concat.apply([], data.posts.map(function (p) { return [p].concat(p.answers); }));
-    if (all.some(function (x) { return x.source && x.source.url === url; })) return { error: 'This Reddit link is already in the forum.' };
-    var item = { id: 'rd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: now(), author: { name: 'Reddit member', role: 'reddit' },
-      anon: false, body: e.body, refs: [], links: [], shots: [], source: { site: 'reddit', url: url, by: by, at: now() } };
-    if (e.kind === 'question') { item.cat = e.cat; item.title = e.title; item.answers = []; data.posts.push(item); }
-    else {
-      var p = data.posts.find(function (x) { return x.id === e.postId; });
-      if (!p) return { error: 'Pick the forum question this reply belongs to.' };
-      p.answers.push(item);
-    }
-    (data.redditLog = data.redditLog || []).push({ at: now(), by: by, url: url, kind: e.kind, post: e.kind === 'question' ? item.id : e.postId });
-    return { item: item };
+    if (all.some(function (x) { return x.source && x.source.url === url; }) || (data.redditQueue || []).some(function (q) { return q.url === url && q.status !== 'rejected'; }))
+      return { error: 'This Reddit link is already in the forum or waiting for review.' };
+    if (e.kind === 'answer' && !data.posts.some(function (x) { return x.id === e.postId; })) return { error: 'Pick the forum question this reply belongs to.' };
+    var q = { id: 'rq' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: now(), by: by, url: url, kind: e.kind, cat: e.cat, title: e.title || '', body: e.body, postId: e.postId, status: 'pending' };
+    (data.redditQueue = data.redditQueue || []).push(q);
+    return { queued: q };
   }
-  var core = { redditUrl: redditUrl, importReddit: importReddit, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
+  function publishReddit(data, id, fields, by) { // fields: the reviewed title and text
+    var q = (data.redditQueue || []).find(function (x) { return x.id === id && x.status === 'pending'; }); if (!q) return null;
+    var item = { id: 'rd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: now(), author: { name: 'Reddit member', role: 'reddit' },
+      anon: false, body: fields.body, refs: [], links: [], shots: [], source: { site: 'reddit', url: q.url, by: q.by, at: q.at, reviewedBy: by } };
+    if (q.kind === 'question') { item.cat = q.cat; item.title = fields.title; item.answers = []; data.posts.push(item); }
+    else { var p = data.posts.find(function (x) { return x.id === q.postId; }); if (!p) return null; p.answers.push(item); }
+    q.status = 'published'; q.handled = { at: now(), by: by }; q.post = q.kind === 'question' ? item.id : q.postId;
+    return item;
+  }
+  function rejectReddit(data, id, by) {
+    var q = (data.redditQueue || []).find(function (x) { return x.id === id && x.status === 'pending'; });
+    if (q) { q.status = 'rejected'; q.handled = { at: now(), by: by }; }
+    return !!q;
+  }
+  var core = { redditUrl: redditUrl, importReddit: importReddit, publishReddit: publishReddit, rejectReddit: rejectReddit, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
     status: status, canDecide: canDecide, accept: accept, setClosed: setClosed, paperCheck: paperCheck, reputation: reputation, report: report, resolve: resolve, warn: warn, setPaused: setPaused, memberRows: memberRows };
   if (typeof module !== 'undefined') { module.exports = core; return; }
 
@@ -392,7 +402,7 @@
   function adminTabs(active) {
     if (!PANEL) return '';
     var open = (db.reports || []).filter(function (r) { return r.status === 'open'; }).length;
-    return '<nav class="fo-tabs" aria-label="Forum admin">' + [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], ['#/reddit', 'Reddit', 'reddit'], ['#/cats', 'Categories', 'cats']].map(function (t) {
+    return '<nav class="fo-tabs" aria-label="Forum admin">' + [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], ['#/reddit', 'Reddit' + ((db.redditQueue || []).some(function (q) { return q.status === 'pending'; }) ? ' <small>' + db.redditQueue.filter(function (q) { return q.status === 'pending'; }).length + '</small>' : ''), 'reddit'], ['#/cats', 'Categories', 'cats']].map(function (t) {
       return '<a href="' + t[0] + '"' + (t[2] === active ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
     }).join('') + '</nav>';
   }
@@ -627,28 +637,41 @@
   // admin: bring Reddit questions and replies back into the forum
   var redditMsg = '';
   function redditView() {
-    var sch = db.redditSchedule || { time: '09:00' }, log = (db.redditLog || []).slice().reverse();
+    var sch = db.redditSchedule || { time: '09:00', sub: '' }, queue = (db.redditQueue || []).slice().reverse();
+    var pend = queue.filter(function (q) { return q.status === 'pending'; }), done = queue.filter(function (q) { return q.status !== 'pending'; });
     var open = db.posts.filter(function (p) { return !p.removed; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
-    root.innerHTML = header('Reddit import', 'Questions and replies from the MetaHub subreddit come back here as anonymous posts, each linked to its Reddit thread. Reddit users have no MetaHub account, so their name never shows.') + adminTabs('reddit') +
+    root.innerHTML = header('Reddit import', 'New questions and replies from the MetaHub subreddit come back here. Each waits for review; once published it shows as an anonymous post linked to its Reddit thread.') + adminTabs('reddit') +
       '<section class="fo-form"><h2>Daily check</h2>' +
-      '<p class="fo-note">Waiting for an approved route: a Reddit-approved Devvit app in the MetaHub subreddit, or approved Data API access. Reddit does not allow scraping, so nothing runs until then. Import by hand below in the meantime.</p>' +
-      '<div class="fo-attach-row"><label>Check every day at <input type="time" class="fo-input" data-role="rd-time" value="' + esc(sch.time) + '"></label><span class="fo-or">Brazil time (BRT)</span>' +
+      '<p class="fo-note">Reads the subreddit once a day through the official Reddit API, read only, and puts what is new in the review list below. It needs approved API access, so it is not connected yet. Nothing is scraped and nothing is posted to Reddit from here.</p>' +
+      '<div class="fo-attach-row"><label>Subreddit <input class="fo-input" data-role="rd-sub" placeholder="r/…" value="' + esc(sch.sub || '') + '"></label>' +
+      '<label>Every day at <input type="time" class="fo-input" data-role="rd-time" value="' + esc(sch.time) + '"></label><span class="fo-or">Brazil time (BRT)</span>' +
       '<span class="fo-status is-closed">Not connected</span></div></section>' +
-      '<form class="fo-form" data-kind="reddit"><h2>Import by hand</h2>' +
+      '<form class="fo-form" data-kind="reddit"><h2>Add by hand</h2>' +
       (redditMsg ? '<p class="fo-closed-note" role="status">' + redditMsg + '</p>' : '') +
-      '<div class="fo-attach-row" role="radiogroup" aria-label="What to import"><label class="fo-toggle"><input type="radio" name="rd-kind" value="question" checked data-role="rd-kind"> A new question</label>' +
+      '<div class="fo-attach-row" role="radiogroup" aria-label="What to add"><label class="fo-toggle"><input type="radio" name="rd-kind" value="question" checked data-role="rd-kind"> A new question</label>' +
       '<label class="fo-toggle"><input type="radio" name="rd-kind" value="answer" data-role="rd-kind"> A reply to a forum question</label></div>' +
       '<label>Reddit link<input type="url" class="fo-input" data-role="rd-url" required placeholder="https://www.reddit.com/r/…/comments/…"></label>' +
       '<div data-rd="question"><label>Category<select class="fo-input" data-role="cat">' + db.cats.filter(function (c) { return !c.removed; }).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></label>' +
-      '<label>Question<input class="fo-input" data-role="title" maxlength="140" placeholder="The question in one line, without names or study details that identify anyone"></label></div>' +
+      '<label>Question<input class="fo-input" data-role="title" maxlength="140" placeholder="The question in one line"></label></div>' +
       '<div data-rd="answer" hidden><label>Forum question<select class="fo-input" data-role="rd-post">' + open.map(function (p) { return '<option value="' + p.id + '">' + esc(p.title) + '</option>'; }).join('') + '</select></label></div>' +
-      '<label>Text<textarea class="fo-input" rows="5" required placeholder="Paste the post or reply. Remove usernames and anything that identifies a person or a specific study."></textarea></label>' +
-      '<div class="fo-submit"><button type="submit" class="fo-btn">Import as anonymous</button></div></form>' +
-      '<h2 class="fo-count">Imported <small>' + log.length + '</small></h2><ul class="fo-rdlog">' + (log.map(function (l) {
-        var p = post(l.post);
-        return '<li><b>' + (l.kind === 'question' ? 'Question' : 'Reply') + (p ? (l.kind === 'question' ? ': ' : ' on ') + '<a href="#/t/' + p.id + '">' + esc(p.title) + '</a>' : '') + '</b>' +
-          '<small><a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.url.replace('https://www.', '')) + '</a> · imported by ' + esc(l.by) + ' · ' + when(l.at) + '</small></li>';
-      }).join('') || '<li class="fo-pick-none">Nothing imported yet.</li>') + '</ul>';
+      '<label>Text<textarea class="fo-input" rows="4" required placeholder="Paste the post or reply."></textarea></label>' +
+      '<div class="fo-submit"><button type="submit" class="fo-btn">Add to review</button></div></form>' +
+      '<h2 class="fo-count">To review <small>' + pend.length + '</small></h2>' +
+      '<p class="fo-note">Before publishing, remove usernames and anything that identifies a person or a specific study; generalise a specific PICO if needed.</p><ul class="fo-reports">' +
+      (pend.map(function (q) {
+        var p = q.kind === 'answer' && post(q.postId);
+        return '<li class="fo-report" data-qid="' + q.id + '"><div class="fo-report-top"><span class="fo-status is-open">' + (q.kind === 'question' ? 'New question' : 'Reply') + '</span>' +
+          '<a href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer">' + esc(q.url.replace('https://www.', '')) + '</a><span>Added by ' + esc(q.by) + ' · ' + when(q.at) + '</span></div>' +
+          (p ? '<p class="fo-note">Reply to “' + esc(p.title) + '”</p>' : '') +
+          (q.kind === 'question' ? '<input class="fo-input" data-role="rq-title" value="' + esc(q.title) + '" aria-label="Question">' : '') +
+          '<textarea class="fo-input" rows="3" data-role="rq-body" aria-label="Text">' + esc(q.body) + '</textarea>' +
+          '<div class="fo-head-actions"><button type="button" class="fo-btn fo-ghost" data-act="rq-reject">Reject</button><button type="button" class="fo-btn" data-act="rq-publish">Publish as anonymous</button></div></li>';
+      }).join('') || '<li class="fo-empty">Nothing waits for review.</li>') + '</ul>' +
+      (done.length ? '<h2 class="fo-count">Reviewed</h2><ul class="fo-rdlog">' + done.map(function (q) {
+        var p = post(q.post);
+        return '<li><b>' + (q.status === 'published' ? 'Published' : 'Rejected') + (p ? ': <a href="#/t/' + p.id + '">' + esc(p.title) + '</a>' : q.title ? ': ' + esc(q.title) : '') + '</b>' +
+          '<small><a href="' + esc(q.url) + '" target="_blank" rel="noopener noreferrer">' + esc(q.url.replace('https://www.', '')) + '</a> · ' + (q.status === 'published' ? 'published' : 'rejected') + ' by ' + esc(q.handled.by) + ' · ' + when(q.handled.at) + '</small></li>';
+      }).join('') + '</ul>' : '');
     redditMsg = '';
   }
   function warnDialog(member, prefill, done) {
@@ -740,6 +763,16 @@
         '<label>Reason, shown to the member<textarea class="fo-input" rows="4" required data-role="reason"></textarea></label>',
         function (f) { setPaused(db, who2, true, ME.name, f.querySelector('[data-role=reason]').value.trim()); save(); paint(); });
     }
+    else if (act === 'rq-publish' || act === 'rq-reject') {
+      var li = b.closest('[data-qid]'), qid = li.dataset.qid;
+      if (act === 'rq-reject') { if (!confirm('Reject this Reddit post? It will not appear in the forum.')) return; rejectReddit(db, qid, ME.name); save(); paint(); return; }
+      var tEl = li.querySelector('[data-role=rq-title]'), fields = { title: tEl ? tEl.value.trim() : '', body: li.querySelector('[data-role=rq-body]').value.trim() };
+      if ((tEl && !fields.title) || !fields.body) return;
+      if (paperCheck(fields.title + '\n' + fields.body)) { alert('This text asks for a paper, DOI or full text, which the forum does not accept. Edit it or reject it.'); return; }
+      var it = publishReddit(db, qid, fields, ME.name);
+      if (it) { redditMsg = 'Published. <a href="#/t/' + (it.title ? it.id : post(db.redditQueue.find(function (x) { return x.id === qid; }).postId).id) + '">Open it in the forum</a>.'; save(); }
+      paint();
+    }
     else if (act === 'team-on' || act === 'team-off') {
       var tm = b.dataset.member, on = act === 'team-on';
       if (!confirm(on ? 'Give ' + tm + ' the MetaHub team property? They will answer with the team badge and can accept, close, reopen, edit and remove posts.' : 'Remove the MetaHub team property from ' + tm + '?')) return;
@@ -822,7 +855,7 @@
       var sv = SERVICES.find(function (x) { return x[1] === e.target.value; }), fm = e.target.closest('form');
       draft.refs.push(serviceRef(sv)); drawDraft(fm); showPicks(fm.querySelector('[data-role=pick]'));
     }
-    if (r === 'rd-time') { db.redditSchedule = { time: e.target.value || '09:00' }; save(); }
+    if (r === 'rd-time' || r === 'rd-sub') { var sc = db.redditSchedule = db.redditSchedule || { time: '09:00' }; if (r === 'rd-time') sc.time = e.target.value || '09:00'; else sc.sub = e.target.value.trim().replace(/^\/?r\//i, ''); save(); }
     if (r === 'rd-kind') { var fk = e.target.closest('form'); [].forEach.call(fk.querySelectorAll('[data-rd]'), function (x) { x.hidden = x.dataset.rd !== e.target.value; }); }
     if (r === 'me') { setMe(e.target.value); paint(); }
     if (e.target.dataset.act === 'shot') { [].forEach.call(e.target.files, function (f) { addImage(f, e.target.closest('form')); }); e.target.value = ''; }
@@ -902,10 +935,9 @@
     if (kind === 'reddit') {
       var rk = f.querySelector('[data-role=rd-kind]:checked').value, rb = f.querySelector('textarea').value.trim(), rt = f.querySelector('[data-role=title]').value.trim();
       if (rk === 'question' && !rt) { f.querySelector('[data-role=title]').focus(); return; }
-      if (paperBlock(f, rt + '\n' + rb)) return;
       var res = importReddit(db, { kind: rk, url: f.querySelector('[data-role=rd-url]').value, cat: f.querySelector('[data-role=cat]').value, title: rt,
         body: rb, postId: f.querySelector('[data-role=rd-post]').value }, ME.name);
-      redditMsg = res.error ? esc(res.error) : 'Imported. <a href="#/t/' + (rk === 'question' ? res.item.id : f.querySelector('[data-role=rd-post]').value) + '">Open it in the forum</a>.';
+      redditMsg = res.error ? esc(res.error) : 'Added to the review list below.';
       if (!res.error) save();
       paint();
     }
