@@ -709,7 +709,11 @@
     var sub = (db.redditSchedule || {}).sub, submit = 'https://www.reddit.com/' + (sub ? 'r/' + encodeURIComponent(sub) + '/' : '') + 'submit';
     var ORDER = { question: 0, answer: 1, check: 2, verified: 3, off: 4 };
     function itemOf(p) { return (db.board || []).find(function (x) { return x.post === p.id; }); }
-    var rows = db.posts.filter(function (p) { return !p.removed && !p.source; }).sort(function (a, b) {
+    var rows = db.posts.filter(function (p) {
+      if (p.removed || p.source) return false;
+      if (adm) return true;
+      var it = itemOf(p); return it && it.on !== false && (it.q.who === ME.name || it.a.who === ME.name); // team members see only their own assignments
+    }).sort(function (a, b) {
       var ia = itemOf(a), ib = itemOf(b), oa = ia ? ORDER[boardStatus(ia)] : 5, ob = ib ? ORDER[boardStatus(ib)] : 5;
       return oa !== ob ? oa - ob : new Date(lastActivity(b)) - new Date(lastActivity(a));
     });
@@ -746,7 +750,7 @@
     var html = '<h2 class="fo-count">MetaHub questions on Reddit</h2><p class="fo-note">' + (adm ? 'Tick the questions to send, assign one team member to post the question and another to post the answer, and mark it verified once both links are in.' :
         'The admin chooses the questions and assigns them. When a part is yours, open Reddit, post it from your account in your own words, and paste the link here.') +
       ' No names; generalise a specific PICO.</p><div class="fo-table-wrap"><table class="fo-table fo-bd-table"><thead><tr><th scope="col">Question</th><th scope="col">Send to Reddit</th><th scope="col">Question post</th><th scope="col">Answer post</th><th scope="col">Check</th></tr></thead><tbody>' +
-      rows.map(row).join('') + '</tbody></table></div>' +
+      (rows.map(row).join('') || '<tr><td colspan="5" class="fo-note">Nothing is assigned to you yet.</td></tr>') + '</tbody></table></div>' +
       '<h2 class="fo-count">Team on Reddit</h2><p class="fo-note">Each team member posts from their own account, with MetaHub in the profile. Only people with a Reddit username can be assigned.</p><ul class="fo-rdlog">' +
       team.map(function (n) {
         var mineRow = n === ME.name || adm;

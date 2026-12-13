@@ -239,6 +239,7 @@ const server = http.createServer((req, res) => {
   await as('Larissa');
   await page.waitForSelector('.fo-bd-table');
   assert.strictEqual(await page.locator('[data-role=bd-on]').count(), 0, 'team members do not choose what goes to Reddit');
+  assert.strictEqual(await page.locator('.fo-bd-table tbody tr').count(), 1, 'team members see only their own assignments');
   assert.strictEqual(await page.locator('[data-role=bd-who]').count(), 0, 'team members do not assign');
   assert.strictEqual(await bdRow().locator('[data-role=bd-url]').count(), 1, 'only her part has a link box');
   await bdRow().locator('[data-role=bd-url][data-part=q]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
