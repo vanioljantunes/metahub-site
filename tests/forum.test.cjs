@@ -105,3 +105,16 @@ const s2 = JSON.parse(JSON.stringify(seed));
 F.setClosed(s2.posts.find(x => x.id === 'p1'), true, 'Lucas Ferreira');
 assert.strictEqual(F.profileStats(s2, 'Vanio Antunes', false).accepted, 1);
 console.log('forum status, paper block, moderation, members: all checks pass');
+
+// Reddit import: only real Reddit links, no duplicates, author always anonymous, never a member row
+const r1 = JSON.parse(JSON.stringify(seed));
+assert.strictEqual(F.redditUrl('https://old.reddit.com/r/metaanalysis/comments/abc123/how_to_pool/?utm=x'), 'https://www.reddit.com/r/metaanalysis/comments/abc123/how_to_pool');
+assert.strictEqual(F.redditUrl('https://evil.com/r/x/comments/1'), '');
+assert.ok(F.importReddit(r1, { kind: 'question', url: 'https://example.com', body: 'x' }, 'Vanio Antunes').error);
+const imp = F.importReddit(r1, { kind: 'question', url: 'https://www.reddit.com/r/metaanalysis/comments/abc123/x', cat: 'statistics', title: 'How to pool HRs?', body: 'b' }, 'Vanio Antunes');
+assert.ok(imp.item && imp.item.author.name === 'Reddit member' && imp.item.source.by === 'Vanio Antunes');
+assert.ok(F.importReddit(r1, { kind: 'question', url: 'https://old.reddit.com/r/metaanalysis/comments/abc123/x/', title: 't', body: 'b' }, 'Vanio Antunes').error, 'same thread twice');
+assert.ok(F.importReddit(r1, { kind: 'answer', url: 'https://www.reddit.com/r/metaanalysis/comments/abc123/x/def456', postId: imp.item.id, body: 'reply' }, 'Vanio Antunes').item);
+assert.strictEqual(r1.posts.find(p => p.id === imp.item.id).answers.length, 1);
+assert.ok(!F.memberRows(r1).some(r => r.name === 'Reddit member'), 'Reddit authors are not members');
+console.log('forum reddit import: all checks pass');

@@ -178,6 +178,29 @@ const server = http.createServer((req, res) => {
   await shot('team-answer');
   step('team property granted to a member; he answers with the team badge and gets team tools');
 
+  // Reddit import by hand: anonymous, linked back, no duplicates
+  await as('Vanio Antunes');
+  await page.goto(base + 'admin-forum.html#/reddit');
+  await page.waitForSelector('form[data-kind=reddit]');
+  const rd = 'https://www.reddit.com/r/metaanalysis/comments/k1x9zz/pooling_hazard_ratios';
+  await page.fill('[data-role=rd-url]', rd);
+  await page.fill('form[data-kind=reddit] [data-role=title]', 'Can I pool hazard ratios with odds ratios?');
+  await page.fill('form[data-kind=reddit] textarea', 'Some trials give HR, others only OR. Is pooling them fine?');
+  await page.click('form[data-kind=reddit] button[type=submit]');
+  await page.waitForSelector('[role=status] a');
+  await shot('reddit-import');
+  await page.fill('[data-role=rd-url]', rd + '/');
+  await page.fill('form[data-kind=reddit] [data-role=title]', 'Same thread');
+  await page.fill('form[data-kind=reddit] textarea', 'again');
+  await page.click('form[data-kind=reddit] button[type=submit]');
+  assert.ok(/already in the forum/.test(await page.locator('[role=status]').innerText()), 'duplicates refused');
+  await page.goto(base + 'forum.html');
+  await page.waitForSelector('.fo-item');
+  await page.locator('.fo-item', { hasText: 'pool hazard ratios with odds ratios' }).locator('a').first().click();
+  await page.waitForSelector('.fo-src');
+  assert.strictEqual(await page.locator('.fo-post .fo-src').getAttribute('href'), rd);
+  step('team imported a Reddit question: anonymous, linked to Reddit, duplicates refused');
+
   // 10. reset brings the seed back
   await page.goto(base + 'forum.html');
   await page.click('[data-act=reset]');
@@ -187,6 +210,6 @@ const server = http.createServer((req, res) => {
   step('reset restores the starting example');
 
   assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
-  console.log('forum e2e: all ' + 11 + ' stages pass · screenshots in ' + OUT);
+  console.log('forum e2e: all ' + 12 + ' stages pass · screenshots in ' + OUT);
   await browser.close(); server.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

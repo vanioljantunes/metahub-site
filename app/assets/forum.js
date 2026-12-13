@@ -93,7 +93,7 @@
     data.posts.forEach(function (p) {
       [p].concat(p.answers).concat([].concat.apply([], p.answers.map(function (a) { return a.replies || []; }))).forEach(function (x) { names[x.author.name] = x.author.role; });
     });
-    return Object.keys(names).map(function (n) {
+    return Object.keys(names).filter(function (n) { return names[n] !== 'reddit'; }).map(function (n) {
       var st = profileStats(data, n, true), last = '';
       st.questions.concat(st.answers.map(function (x) { return x.item; })).forEach(function (i) { if (i.at > last) last = i.at; });
       return { name: n, since: st.since, questions: st.questions.length, answers: st.answers.length, accepted: st.accepted, likes: st.likes, rep: st.rep,
@@ -110,7 +110,29 @@
     if (on) u.team = true; else delete u.team;
     (u.history = u.history || []).push({ at: now(), by: by, team: on }); return true;
   }
-  var core = { isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
+  // Reddit return leg (forum plan, Reddit block): questions and replies from the MetaHub subreddit come back as anonymous
+  // posts linked to their thread. Only through an approved route or by hand; never scraped.
+  function redditUrl(u) {
+    var m = String(u || '').trim().match(/^https:\/\/(?:www\.|old\.)?reddit\.com\/r\/(\w+)\/comments\/(\w+)(\/[^?#\s]*)?/i);
+    return m ? 'https://www.reddit.com/r/' + m[1] + '/comments/' + m[2] + (m[3] || '').replace(/\/$/, '') : '';
+  }
+  function importReddit(data, e, by) {
+    var url = redditUrl(e.url);
+    if (!url) return { error: 'Use the link of a Reddit post or comment, like https://www.reddit.com/r/…/comments/…' };
+    var all = [].concat.apply([], data.posts.map(function (p) { return [p].concat(p.answers); }));
+    if (all.some(function (x) { return x.source && x.source.url === url; })) return { error: 'This Reddit link is already in the forum.' };
+    var item = { id: 'rd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), at: now(), author: { name: 'Reddit member', role: 'reddit' },
+      anon: false, body: e.body, refs: [], links: [], shots: [], source: { site: 'reddit', url: url, by: by, at: now() } };
+    if (e.kind === 'question') { item.cat = e.cat; item.title = e.title; item.answers = []; data.posts.push(item); }
+    else {
+      var p = data.posts.find(function (x) { return x.id === e.postId; });
+      if (!p) return { error: 'Pick the forum question this reply belongs to.' };
+      p.answers.push(item);
+    }
+    (data.redditLog = data.redditLog || []).push({ at: now(), by: by, url: url, kind: e.kind, post: e.kind === 'question' ? item.id : e.postId });
+    return { item: item };
+  }
+  var core = { redditUrl: redditUrl, importReddit: importReddit, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
     status: status, canDecide: canDecide, accept: accept, setClosed: setClosed, paperCheck: paperCheck, reputation: reputation, report: report, resolve: resolve, warn: warn, setPaused: setPaused, memberRows: memberRows };
   if (typeof module !== 'undefined') { module.exports = core; return; }
 
@@ -149,6 +171,7 @@
   function canEdit(item) { return ADMIN || mine(item); }
   // profile circle: initials in a colour picked from the name; "?" for an anonymous asker (admins still see initials)
   function avatar(item) {
+    if (item.source) return '<span class="fo-avatar is-anon" aria-hidden="true">R</span>';
     var team = item.author.role === 'admin', hidden = item.anon && !ADMIN && !mine(item);
     if (hidden) return '<span class="fo-avatar is-anon" aria-hidden="true">?</span>';
     var n = item.author.name, h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360;
@@ -156,6 +179,7 @@
     return '<span class="fo-avatar' + (item.anon ? ' is-anon-admin' : '') + '" style="--h:' + h + '" aria-hidden="true">' + esc(ini) + '</span>';
   }
   function nameOf(item) { // the author's name as a profile link, or plain text when anonymous
+    if (item.source) return '<span class="fo-anon">Reddit member</span><a class="fo-src" href="' + esc(item.source.url) + '" target="_blank" rel="noopener noreferrer">on Reddit</a>';
     var hidden = item.anon && !ADMIN && !mine(item);
     return hidden ? '<span class="fo-anon">' + esc(who(item)) + '</span>' : '<a class="fo-name' + (item.anon ? ' fo-anon' : '') + '" href="#/u/' + encodeURIComponent(item.author.name) + '">' + esc(who(item)) + '</a>';
   }
@@ -368,7 +392,7 @@
   function adminTabs(active) {
     if (!PANEL) return '';
     var open = (db.reports || []).filter(function (r) { return r.status === 'open'; }).length;
-    return '<nav class="fo-tabs" aria-label="Forum admin">' + [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], ['#/cats', 'Categories', 'cats']].map(function (t) {
+    return '<nav class="fo-tabs" aria-label="Forum admin">' + [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], ['#/reddit', 'Reddit', 'reddit'], ['#/cats', 'Categories', 'cats']].map(function (t) {
       return '<a href="' + t[0] + '"' + (t[2] === active ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
     }).join('') + '</nav>';
   }
@@ -600,6 +624,33 @@
           '<button type="button" data-act="' + (r.paused ? 'resume' : 'pause') + '" data-member="' + esc(r.name) + '">' + (r.paused ? 'Resume' : 'Pause') + '</button></span></td></tr>';
       }).join('') + '</tbody></table></div>';
   }
+  // admin: bring Reddit questions and replies back into the forum
+  var redditMsg = '';
+  function redditView() {
+    var sch = db.redditSchedule || { time: '09:00' }, log = (db.redditLog || []).slice().reverse();
+    var open = db.posts.filter(function (p) { return !p.removed; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    root.innerHTML = header('Reddit import', 'Questions and replies from the MetaHub subreddit come back here as anonymous posts, each linked to its Reddit thread. Reddit users have no MetaHub account, so their name never shows.') + adminTabs('reddit') +
+      '<section class="fo-form"><h2>Daily check</h2>' +
+      '<p class="fo-note">Waiting for an approved route: a Reddit-approved Devvit app in the MetaHub subreddit, or approved Data API access. Reddit does not allow scraping, so nothing runs until then. Import by hand below in the meantime.</p>' +
+      '<div class="fo-attach-row"><label>Check every day at <input type="time" class="fo-input" data-role="rd-time" value="' + esc(sch.time) + '"></label><span class="fo-or">Brazil time (BRT)</span>' +
+      '<span class="fo-status is-closed">Not connected</span></div></section>' +
+      '<form class="fo-form" data-kind="reddit"><h2>Import by hand</h2>' +
+      (redditMsg ? '<p class="fo-closed-note" role="status">' + redditMsg + '</p>' : '') +
+      '<div class="fo-attach-row" role="radiogroup" aria-label="What to import"><label class="fo-toggle"><input type="radio" name="rd-kind" value="question" checked data-role="rd-kind"> A new question</label>' +
+      '<label class="fo-toggle"><input type="radio" name="rd-kind" value="answer" data-role="rd-kind"> A reply to a forum question</label></div>' +
+      '<label>Reddit link<input type="url" class="fo-input" data-role="rd-url" required placeholder="https://www.reddit.com/r/…/comments/…"></label>' +
+      '<div data-rd="question"><label>Category<select class="fo-input" data-role="cat">' + db.cats.filter(function (c) { return !c.removed; }).map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Question<input class="fo-input" data-role="title" maxlength="140" placeholder="The question in one line, without names or study details that identify anyone"></label></div>' +
+      '<div data-rd="answer" hidden><label>Forum question<select class="fo-input" data-role="rd-post">' + open.map(function (p) { return '<option value="' + p.id + '">' + esc(p.title) + '</option>'; }).join('') + '</select></label></div>' +
+      '<label>Text<textarea class="fo-input" rows="5" required placeholder="Paste the post or reply. Remove usernames and anything that identifies a person or a specific study."></textarea></label>' +
+      '<div class="fo-submit"><button type="submit" class="fo-btn">Import as anonymous</button></div></form>' +
+      '<h2 class="fo-count">Imported <small>' + log.length + '</small></h2><ul class="fo-rdlog">' + (log.map(function (l) {
+        var p = post(l.post);
+        return '<li><b>' + (l.kind === 'question' ? 'Question' : 'Reply') + (p ? (l.kind === 'question' ? ': ' : ' on ') + '<a href="#/t/' + p.id + '">' + esc(p.title) + '</a>' : '') + '</b>' +
+          '<small><a href="' + esc(l.url) + '" target="_blank" rel="noopener noreferrer">' + esc(l.url.replace('https://www.', '')) + '</a> · imported by ' + esc(l.by) + ' · ' + when(l.at) + '</small></li>';
+      }).join('') || '<li class="fo-pick-none">Nothing imported yet.</li>') + '</ul>';
+    redditMsg = '';
+  }
   function warnDialog(member, prefill, done) {
     reasonDialog('Warn ' + esc(member), 'The member sees this message the next time they open the forum, and must confirm they read it.',
       '<label>Message to the member<textarea class="fo-input" rows="5" required data-role="reason">' + esc(prefill || '') + '</textarea></label>',
@@ -620,6 +671,7 @@
     else if (h === '#/cats' && PANEL && ADMIN) catsView();
     else if (h === '#/reports' && PANEL && ADMIN) reportsView();
     else if (h === '#/members' && PANEL && ADMIN) membersView();
+    else if (h === '#/reddit' && PANEL && ADMIN) redditView();
     else listView();
     root.insertAdjacentHTML('afterbegin', demoBar() + notices());
     var pf = document.querySelector('.mh-profile'), sp = pf ? pf.querySelectorAll('span') : []; // side bar account chip shows the person viewing
@@ -770,6 +822,8 @@
       var sv = SERVICES.find(function (x) { return x[1] === e.target.value; }), fm = e.target.closest('form');
       draft.refs.push(serviceRef(sv)); drawDraft(fm); showPicks(fm.querySelector('[data-role=pick]'));
     }
+    if (r === 'rd-time') { db.redditSchedule = { time: e.target.value || '09:00' }; save(); }
+    if (r === 'rd-kind') { var fk = e.target.closest('form'); [].forEach.call(fk.querySelectorAll('[data-rd]'), function (x) { x.hidden = x.dataset.rd !== e.target.value; }); }
     if (r === 'me') { setMe(e.target.value); paint(); }
     if (e.target.dataset.act === 'shot') { [].forEach.call(e.target.files, function (f) { addImage(f, e.target.closest('form')); }); e.target.value = ''; }
   });
@@ -844,6 +898,16 @@
       var fields = { body: f.querySelector('textarea').value.trim() };
       if (hit.what === 'question') { fields.title = f.querySelector('[data-role=title]').value.trim(); fields.cat = f.querySelector('[data-role=cat]').value; }
       edit(hit.item, fields, ME.name); save(); paint();
+    }
+    if (kind === 'reddit') {
+      var rk = f.querySelector('[data-role=rd-kind]:checked').value, rb = f.querySelector('textarea').value.trim(), rt = f.querySelector('[data-role=title]').value.trim();
+      if (rk === 'question' && !rt) { f.querySelector('[data-role=title]').focus(); return; }
+      if (paperBlock(f, rt + '\n' + rb)) return;
+      var res = importReddit(db, { kind: rk, url: f.querySelector('[data-role=rd-url]').value, cat: f.querySelector('[data-role=cat]').value, title: rt,
+        body: rb, postId: f.querySelector('[data-role=rd-post]').value }, ME.name);
+      redditMsg = res.error ? esc(res.error) : 'Imported. <a href="#/t/' + (rk === 'question' ? res.item.id : f.querySelector('[data-role=rd-post]').value) + '">Open it in the forum</a>.';
+      if (!res.error) save();
+      paint();
     }
     if (kind === 'cat-add') {
       var name = f.querySelector('input').value.trim(), id = name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || uid('c');
