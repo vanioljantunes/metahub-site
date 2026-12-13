@@ -24,73 +24,49 @@ button[title][data-state="done"] svg { color: hsl(var(--primary)); opacity: .7; 
 .mh-as-claimed small { display: block; font-size: 11px; color: hsl(var(--muted-foreground)); }
 .mh-as-claimed b { font: 800 18px "Exo 2", sans-serif; }
 
-/* MetaRank hub (discover-rank.html): banner on top, assessment left, videos right */
-.mr-hub { max-width: 1120px; margin: 0 auto; padding: 32px 28px 48px; display: grid; gap: 22px; }
-.mr-hub .mh-eyebrow { margin-bottom: 10px; }
-.mr-hub-banner { padding: 8px 0 4px; }
-.mr-hub-banner h1 { font: 800 28px/1.15 "Exo 2", sans-serif; margin: 0 0 6px; }
-.mr-hub-copy > p:not(.mh-eyebrow) { margin: 0 0 22px; font-size: 15px; color: hsl(var(--muted-foreground)); }
-/* the four ranks, left to right, an arrow between each */
-.mr-path { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr 1fr 1.55fr; gap: 30px; }
-.mr-step { position: relative; padding: 16px 16px 18px; border-radius: 14px; border: 1px solid hsl(var(--border)); }
-.mr-step:not(:last-child)::after { content: "→"; position: absolute; right: -24px; top: 50%; transform: translateY(-50%);
-  font: 700 18px/1 sans-serif; color: hsl(var(--primary)); }
-.mr-step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-.mr-step-head small { display: block; font-size: 11px; color: hsl(var(--muted-foreground)); }
-.mr-step-head b { font: 800 17px "Exo 2", sans-serif; }
-.mr-step ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.mr-step ul { gap: 7px; }
-.mr-step ul li { padding-left: 12px; position: relative; font-size: 13px; line-height: 1.35; color: hsl(var(--muted-foreground)); }
-.mr-step ul li::before { content: ""; position: absolute; left: 0; top: .55em; width: 4px; height: 4px; border-radius: 2px; background: hsl(var(--primary)); }
-/* MetaRank 4: three designs as parallel lanes, each a flow of steps */
-.mr-step-4 { border-color: hsl(var(--primary) / .45); }
-.mr-step-4 > p { margin: -4px 0 10px; font-size: 12px; color: hsl(var(--muted-foreground)); }
-.mr-lane { margin-top: 8px; }
-.mr-lane b { display: block; font-size: 12px; margin-bottom: 4px; color: hsl(var(--primary)); }
-.mr-lane ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 2px 0; font-size: 12.5px; color: hsl(var(--muted-foreground)); }
-.mr-lane li:not(:last-child)::after { content: "→"; margin: 0 6px; color: hsl(var(--primary)); }
-.mr-hub-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
-.mr-hub-card { display: flex; flex-direction: column; align-items: flex-start; padding: 26px 28px; border-radius: 18px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
-.mr-hub-card h2 { font: 800 22px "Exo 2", sans-serif; margin: 0 0 8px; }
-.mr-hub-card > p:not(.mh-eyebrow) { margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: hsl(var(--muted-foreground)); }
-.mr-hub-card .mh-primary-action { margin-top: auto; padding: 13px 22px; font-size: 14px; border-radius: 12px; }
-/* Your MetaRank: medal + text + button; locked medal with "?" until the assessment is taken */
-.mr-me { display: flex; align-items: center; gap: 24px; width: 100%; }
-.mr-me-medal { position: relative; flex: 0 0 auto; display: grid; place-items: center; width: 112px; height: 136px; }
-.mr-me-medal.is-empty img { display: none; }
-.mr-me-medal.is-empty { width: 96px; height: 96px; border-radius: 50%; border: 2px dashed hsl(var(--muted-foreground) / .5); }
-.mr-me-medal span { font: 800 40px/1 "Exo 2", sans-serif; color: hsl(var(--primary)); }
-.mr-me-medal:not(.is-empty) span { display: none; }
-.mr-me h2 { margin-bottom: 6px; }
-.mr-me-text { margin: 0 0 16px; font-size: 14px; line-height: 1.5; color: hsl(var(--muted-foreground)); }
+/* MetaRank hub (discover-rank.html): title, assessment bar, the four ranks as equal cards */
+.mr-hub { max-width: 1120px; margin: 0 auto; padding: 36px 28px 56px; display: grid; gap: 22px; }
+.mr-hub-title h1 { font: 800 30px/1.15 "Exo 2", sans-serif; margin: 0 0 6px; }
+.mr-hub-title p { margin: 0; font-size: 15px; color: hsl(var(--muted-foreground)); }
+/* assessment bar; assessment.js fills it with the saved rank */
+.mr-assess { display: flex; align-items: center; gap: 16px; padding: 16px 18px; border-radius: 14px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); }
+.mr-assess-copy { flex: 1; min-width: 0; }
+.mr-assess h2 { font: 700 17px "Exo 2", sans-serif; margin: 0 0 2px; }
+.mr-me-text { margin: 0; font-size: 13px; color: hsl(var(--muted-foreground)); }
 .mr-me-text a { color: hsl(var(--primary)); font-weight: 600; }
-/* MetaRank videos: one button per rank, each opens that rank's section */
-.mr-rank-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
-.mr-rank-btn { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid hsl(var(--border));
-  background: hsl(var(--primary) / .05); color: inherit; text-decoration: none; transition: border-color .15s, background .15s; }
-.mr-rank-btn:hover, .mr-rank-btn:focus-visible { border-color: hsl(var(--primary) / .6); background: hsl(var(--primary) / .12); }
-.mr-rank-btn > span:not(.mr-rank-go) { font-size: 14px; }
-.mr-rank-btn b { font-weight: 700; }
-.mr-rank-go { margin-left: auto; color: hsl(var(--primary)); font-weight: 700; }
-@media (min-width: 861px) and (max-width: 1360px) {
-  .mr-path { grid-template-columns: repeat(3, 1fr); }
-  .mr-step-4 { grid-column: 1 / -1; }
-  .mr-step-4 { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 26px; }
-  .mr-step-4 > .mr-step-head, .mr-step-4 > p { grid-column: 1 / -1; }
-  .mr-step:nth-child(3)::after { content: "↓"; right: 50%; top: auto; bottom: -27px; transform: translateX(50%); }
-}
-@media (max-width: 860px) {
-  .mr-hub { padding: 20px 16px 36px; gap: 16px; }
-  .mr-hub-banner { padding: 22px 16px; }
-  .mr-hub-banner h1 { font-size: 24px; }
-  .mr-path { grid-template-columns: 1fr; gap: 28px; }
-  .mr-step:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -24px; transform: translateX(-50%); }
-  .mr-hub-grid { grid-template-columns: 1fr; gap: 16px; }
-  .mr-me { gap: 16px; }
-  .mr-me-medal { width: 84px; height: 104px; }
-  .mr-me-medal.is-empty { width: 76px; height: 76px; }
-  .mr-me-medal img { width: 72px; height: 90px; }
-  .mr-step-head { flex-direction: column; text-align: center; gap: 4px; }
-  .mr-step ul { grid-template-columns: 1fr 1fr; column-gap: 14px; }
-  .mr-rank-btns { grid-template-columns: 1fr; }
+.mr-me-medal { flex: none; display: grid; place-items: center; width: 44px; height: 54px; }
+.mr-me-medal img { width: 40px; height: 50px; }
+.mr-me-medal.is-empty { width: 40px; height: 40px; border-radius: 50%; border: 1.5px dashed hsl(var(--muted-foreground) / .6); }
+.mr-me-medal.is-empty img { display: none; }
+.mr-me-medal span { font: 700 18px/1 "Exo 2", sans-serif; color: hsl(var(--primary)); }
+.mr-me-medal:not(.is-empty) span { display: none; }
+.mr-assess .mh-primary-action { flex: none; padding: 11px 18px; font-size: 14px; border-radius: 10px; }
+.mr-assess .mh-primary-action::after { content: " →"; }
+/* the four ranks */
+.mr-ranks-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-top: 8px; }
+.mr-ranks-head h2 { font: 700 18px "Exo 2", sans-serif; margin: 0; }
+.mr-ranks-head span { font-size: 12.5px; color: hsl(var(--muted-foreground)); }
+.mr-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.mr-card { display: flex; flex-direction: column; border-radius: 14px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); overflow: hidden; }
+.mr-card-head { display: flex; align-items: center; gap: 12px; padding: 16px 16px 14px; margin: 0 12px; border-bottom: 1px solid hsl(var(--border)); }
+.mr-card-head small { display: block; font-size: 11.5px; color: hsl(var(--muted-foreground)); }
+.mr-card-head b { font: 800 19px "Exo 2", sans-serif; }
+.mr-card ul { list-style: none; margin: 0; padding: 14px 16px; display: grid; gap: 9px; align-content: start; flex: 1; }
+.mr-card ul li { position: relative; padding-left: 12px; font-size: 13px; line-height: 1.35; }
+.mr-card ul li::before { content: ""; position: absolute; left: 0; top: .5em; width: 4px; height: 4px; border-radius: 2px; background: hsl(var(--primary)); }
+.mr-flow { margin: -4px 16px 14px; padding-top: 12px; border-top: 1px solid hsl(var(--border)); font-size: 12.5px; color: hsl(var(--muted-foreground)); }
+.mr-flow b { display: block; margin-bottom: 4px; font-size: 12px; color: hsl(var(--foreground)); }
+.mr-card-go { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; border-top: 1px solid hsl(var(--border));
+  font-size: 13px; font-weight: 700; color: hsl(var(--primary)); text-decoration: none; transition: background .15s; }
+.mr-card-go:hover, .mr-card-go:focus-visible { background: hsl(var(--primary) / .08); }
+@media (max-width: 1100px) { .mr-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .mr-hub { padding: 22px 16px 40px; gap: 16px; }
+  .mr-hub-title h1 { font-size: 24px; }
+  .mr-assess { flex-wrap: wrap; }
+  .mr-assess .mh-primary-action { width: 100%; }
+  .mr-ranks-head span { display: none; }
+  .mr-cards { grid-template-columns: 1fr; }
+  .mr-card-head { justify-content: center; text-align: center; flex-direction: column; gap: 4px; }
+  .mr-card ul { grid-template-columns: 1fr 1fr; column-gap: 14px; }
 }

@@ -141,7 +141,7 @@
     me.querySelector('.mr-me-medal').classList.remove('is-empty');
     me.querySelector('.mr-me-medal img').src = 'assets/medals/metarank-' + name.toLowerCase() + '.webp';
     me.querySelector('.mr-me-medal img').alt = 'MetaRank ' + saved.rank + ' medal';
-    me.querySelector('h2').textContent = 'MetaRank ' + saved.rank + ' · ' + name;
+    me.querySelector('h2').textContent = 'Your MetaRank: MetaRank ' + saved.rank + ' · ' + name;
     me.querySelector('.mr-me-text').innerHTML = 'Assessed on ' + new Date(saved.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) +
       '. <a href="metarank.html#metarank-' + saved.rank + '">Go to your rank\'s videos →</a>';
     start.textContent = 'Retake assessment';

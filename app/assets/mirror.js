@@ -9,13 +9,13 @@
     var on = page === 'discover-rank.html' || page === 'metarank.html';
     a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page');
   });
-  // Forum: side bar entry after Calendar, admin rail entry under Communication
+  // Forum: side bar entry under MetaRank (cloned from Calendar for its markup), admin rail entry under Communication
   document.querySelectorAll('a.mh-nav-item[href="calendar.html"]').forEach(function (cal) {
     var f = cal.cloneNode(true);
     f.href = 'forum.html'; f.setAttribute('aria-label', 'Forum'); f.querySelector('span').textContent = 'Forum';
     f.querySelector('svg').innerHTML = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path>';
     f.classList.toggle('active', page === 'forum.html'); if (page === 'forum.html') f.setAttribute('aria-current', 'page'); else f.removeAttribute('aria-current');
-    cal.after(f);
+    (cal.parentNode.querySelector('a.mh-nav-item[href="discover-rank.html"]') || cal).after(f); // right under MetaRank
   });
   var survey = document.querySelector('a.ad-rail-item[href="admin-survey.html"]');
   if (survey) {
