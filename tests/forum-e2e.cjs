@@ -23,7 +23,7 @@ const server = http.createServer((req, res) => {
   page.on('dialog', d => d.accept()); // confirm() before remove, close and reset
   const errors = []; page.on('pageerror', e => { if (!/ViewTransition|Transition was aborted/.test(e.message)) errors.push(e.message); }); // courses.css page-change animation, cancelled when the test navigates fast
   let n = 0;
-  const shot = async name => page.screenshot({ path: path.join(OUT, String(++n).padStart(2, '0') + '-' + name + '.png'), fullPage: true });
+  const shot = async name => (await page.waitForTimeout(700), page).screenshot({ path: path.join(OUT, String(++n).padStart(2, '0') + '-' + name + '.png'), fullPage: true });
   const step = (msg) => console.log('ok  ' + msg);
   const as = async name => { await page.selectOption('[data-role=me]', name); await page.waitForTimeout(50); };
   const send = async (fields) => { // fill the reason dialog and send it
@@ -43,7 +43,7 @@ const server = http.createServer((req, res) => {
   step('seed loads: 5 questions'); await shot('list');
 
   // 2. Rafael asks; the paper request is stopped, the fixed question goes through
-  await as('Rafael Mendes');
+  await as('Bruno Lima');
   await page.click('a[href="#/ask"]');
   await page.fill('[data-role=title]', 'How do I pool hazard ratios read from Kaplan-Meier curves?');
   await page.fill('.fo-ask textarea', 'Three trials only give KM curves. Can someone send me the PDF of 10.1186/1745-6215-8-16?');
@@ -93,7 +93,7 @@ const server = http.createServer((req, res) => {
   step('answered by a member, status Answered');
 
   // 4. Rafael accepts the answer and closes the thread
-  await as('Rafael Mendes');
+  await as('Bruno Lima');
   await page.click('[data-act=accept]');
   assert.match(await page.locator('.fo-post .fo-status').innerText(), /Accepted/);
   await page.waitForSelector('.fo-answer.is-accepted');
@@ -210,6 +210,37 @@ const server = http.createServer((req, res) => {
   assert.ok(!/drsmith/.test(await page.locator('.fo-post').innerText()), 'the reviewed text is what shows');
   step('Reddit question added, reviewed, published as anonymous with a link back; duplicates refused');
 
+  // Reddit board: question to one team member, answer to another, links pasted back
+  await as('Vanio Antunes');
+  await page.goto(base + 'admin-forum.html#/board');
+  await page.waitForSelector('.fo-board');
+  for (const [n, u] of [['Larissa', 'larissa_metahub'], ['Rafael', 'rafael_metahub'], ['Vanio Antunes', 'vanio_metahub']]) {
+    const inp = page.locator('[data-role=bd-reddit][data-member="' + n + '"]');
+    await inp.fill(u); await inp.dispatchEvent('change'); await page.waitForTimeout(30);
+  }
+  await page.selectOption('[data-role=bd-add]', 'p1');
+  await page.waitForSelector('.fo-bd-card');
+  await page.goto(base + 'forum.html#/t/p2');
+  await page.click('[data-act=bd-share]');
+  await page.waitForURL(/admin-forum\.html#\/board$/);
+  await page.waitForSelector('.fo-bd-card');
+  assert.strictEqual(await page.locator('.fo-bd-card').count(), 2, 'shared from the thread page too');
+  const card = page.locator('.fo-bd-card', { hasText: 'Random or fixed effects' });
+  await card.locator('[data-role=bd-who][data-part=q]').selectOption('Larissa');
+  await page.locator('.fo-bd-card', { hasText: 'Random or fixed effects' }).locator('[data-role=bd-who][data-part=a]').selectOption('Larissa');
+  assert.ok(/two different people/.test(await page.locator('.fo-bd-card', { hasText: 'Random or fixed effects' }).locator('.fo-block').innerText()));
+  await page.locator('.fo-bd-card', { hasText: 'Random or fixed effects' }).locator('[data-role=bd-who][data-part=a]').selectOption('Rafael');
+  await shot('reddit-board');
+  const c2 = () => page.locator('.fo-bd-card', { hasText: 'Random or fixed effects' });
+  await c2().locator('[data-role=bd-url][data-part=q]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
+  await c2().locator('[data-act=bd-link][data-part=q]').click();
+  assert.strictEqual(await c2().locator('a', { hasText: 'Open the Reddit thread to reply' }).getAttribute('href'), 'https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
+  await c2().locator('[data-role=bd-url][data-part=a]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies/c0mm3nt');
+  await c2().locator('[data-act=bd-link][data-part=a]').click();
+  assert.strictEqual(await page.locator('.fo-board section').nth(2).locator('.fo-bd-card').count(), 1, 'card reaches Done');
+  await shot('reddit-board-done');
+  step('Reddit board: question and answer assigned to two people, links pasted back, card done');
+
   // 10. reset brings the seed back
   await page.goto(base + 'forum.html');
   await page.click('[data-act=reset]');
@@ -219,6 +250,6 @@ const server = http.createServer((req, res) => {
   step('reset restores the starting example');
 
   assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
-  console.log('forum e2e: all ' + 12 + ' stages pass · screenshots in ' + OUT);
+  console.log('forum e2e: all ' + 13 + ' stages pass · screenshots in ' + OUT);
   await browser.close(); server.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });

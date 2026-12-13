@@ -69,7 +69,7 @@
           "likes": [
             "Lucas Ferreira",
             "Mariana Costa",
-            "Rafael Mendes",
+            "Bruno Lima",
             "Ana Souza"
           ],
           "replies": [
@@ -181,7 +181,7 @@
           "links": [],
           "shots": [],
           "likes": [
-            "Rafael Mendes"
+            "Bruno Lima"
           ]
         },
         {
@@ -217,7 +217,7 @@
       "cat": "publishing",
       "at": "2026-12-12T20:10:00-03:00",
       "author": {
-        "name": "Rafael Mendes",
+        "name": "Bruno Lima",
         "role": "student"
       },
       "anon": false,
@@ -260,7 +260,7 @@
             }
           ],
           "likes": [
-            "Rafael Mendes",
+            "Bruno Lima",
             "Lucas Ferreira",
             "Júlia Ribeiro"
           ]
@@ -286,7 +286,8 @@
   "users": {
     "Vanio Antunes": {
       "since": "2024-08-01",
-      "team": true
+      "team": true,
+      "reddit": ""
     },
     "Lucas Ferreira": {
       "since": "2025-03-14"
@@ -300,7 +301,7 @@
     "Júlia Ribeiro": {
       "since": "2026-06-10"
     },
-    "Rafael Mendes": {
+    "Bruno Lima": {
       "since": "2025-01-27"
     },
     "Camila Duarte": {
@@ -308,6 +309,21 @@
     },
     "Ana Souza": {
       "since": "2026-02-01"
+    },
+    "Larissa": {
+      "since": "2024-09-02",
+      "team": true,
+      "reddit": ""
+    },
+    "Rafael": {
+      "since": "2024-10-14",
+      "team": true,
+      "reddit": ""
+    },
+    "Gabriel": {
+      "since": "2025-02-03",
+      "team": true,
+      "reddit": ""
     }
   },
   "reports": [

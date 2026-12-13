@@ -122,3 +122,21 @@ const q2 = F.importReddit(r1, { kind: 'answer', url: 'https://www.reddit.com/r/m
 assert.ok(F.rejectReddit(r1, q2.id, 'Vanio Antunes') && pub.answers.length === 0, 'rejected replies never post');
 assert.ok(!F.memberRows(r1).some(r => r.name === 'Reddit member'), 'Reddit authors are not members');
 console.log('forum reddit import: all checks pass');
+
+// Reddit board: two different team members with Reddit usernames; question link before answer link
+const b1 = JSON.parse(JSON.stringify(seed));
+const it = F.boardAdd(b1, 'p1', 'Vanio Antunes');
+assert.ok(it && it.answer === 'a1' && F.boardAdd(b1, 'p1', 'Larissa') === null, 'accepted answer preselected; one card per thread');
+assert.ok(/no Reddit username/.test(F.boardAssign(b1, it, 'q', 'Larissa')));
+b1.users['Larissa'].reddit = 'larissa_mh'; b1.users['Rafael'].reddit = 'rafael_mh';
+assert.ok(/team/.test(F.boardAssign(b1, it, 'q', 'Lucas Ferreira')), 'members outside the team cannot be assigned');
+assert.strictEqual(F.boardAssign(b1, it, 'q', 'Larissa'), '');
+assert.ok(/two different people/.test(F.boardAssign(b1, it, 'a', 'Larissa')));
+assert.strictEqual(F.boardAssign(b1, it, 'a', 'Rafael'), '');
+assert.ok(/question first/.test(F.boardLink(it, 'a', 'https://www.reddit.com/r/x/comments/1/y/2', 'Rafael')));
+assert.ok(F.boardLink(it, 'q', 'https://example.com', 'Larissa'));
+assert.strictEqual(F.boardLink(it, 'q', 'https://www.reddit.com/r/x/comments/abc/q', 'Larissa'), '');
+assert.strictEqual(F.boardStatus(it), 'answer');
+F.boardLink(it, 'a', 'https://www.reddit.com/r/x/comments/abc/q/c1', 'Rafael');
+assert.strictEqual(F.boardStatus(it), 'done');
+console.log('forum reddit board: all checks pass');
