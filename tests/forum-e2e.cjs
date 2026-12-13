@@ -87,6 +87,9 @@ const server = http.createServer((req, res) => {
   step('member reported a post');
 
   // 6. the team decides the report: remove the post and warn the author
+  await page.selectOption('[data-role=role]', 'admin'); // the in-app role switch opens the admin side on the same thread
+  await page.waitForURL(/admin-forum\.html#\/t\/p2$/);
+  assert.strictEqual(await page.locator('[data-role=role]').inputValue(), 'admin');
   await page.goto(base + 'admin-forum.html#/reports');
   await page.waitForSelector('.fo-report');
   assert.strictEqual(await page.locator('.fo-reports').first().locator('.fo-report').count(), 2);

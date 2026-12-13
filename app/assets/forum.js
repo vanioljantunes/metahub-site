@@ -357,7 +357,8 @@
   // the replica's controls: play any member (student page), start over from the seed (both pages)
   function demoBar() {
     return '<div class="fo-demo"><span class="fo-demo-tag">Prototype</span>' +
-      (ADMIN ? '<span>You are the MetaHub team.</span><a href="forum.html">Open the student view</a>' :
+      '<label>Role <select class="fo-input" data-role="role"><option value="student"' + (ADMIN ? '' : ' selected') + '>Student</option><option value="admin"' + (ADMIN ? ' selected' : '') + '>Admin (MetaHub team)</option></select></label>' +
+      (ADMIN ? '' :
         '<label>Viewing as <select class="fo-input" data-role="me">' + members().map(function (n) { return '<option' + (n === ME.name ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>') +
       '<button type="button" class="fo-btn fo-ghost" data-act="reset">Reset demo data</button></div>';
   }
@@ -741,6 +742,10 @@
     if (r === 'open') { filter.open = e.target.checked; paint(); }
     if (r === 'removed') { filter.removed = e.target.checked; paint(); }
     if (r === 'saved') { filter.saved = e.target.checked; paint(); }
+    if (r === 'role') { // one app, two roles: the admin role needs the admin shell (rail), so it lives on its own page; threads and profiles carry over
+      var keep = /^#\/(t|u)\//.test(location.hash) ? location.hash : '#/';
+      location.href = (e.target.value === 'admin' ? 'admin-forum.html' : 'forum.html') + keep;
+    }
     if (r === 'me') { ME = { name: e.target.value, role: 'student' }; localStorage.setItem(ME_KEY, ME.name); paint(); } // new object: posts already made keep their author
     if (e.target.dataset.act === 'shot') { [].forEach.call(e.target.files, function (f) { addImage(f, e.target.closest('form')); }); e.target.value = ''; }
   });
