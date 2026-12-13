@@ -549,7 +549,8 @@ html:not(.dark) .mc-domain::before { background: #e6ebf5; }
 
 /* Courses search: Videos | Files switch and file cards (all-search.js) */
 .mc-all-bar { max-width: 780px; }
-.mc-kind::before { content: none; }
+.mc-all .mc-lang::before { content: none; } /* Courses search: the EN/PT switch speaks for itself */
+.mc-all .mc-lang button { padding: 0 14px; }
 .mc-file-thumb { display: grid; place-items: center; background: color-mix(in srgb, var(--mh-accent) 10%, var(--mh-side)); }
 .mc-file-thumb b { font: 800 22px/1 "Exo 2", sans-serif; letter-spacing: .06em; color: var(--mc-cyan); }
 @media (min-width: 641px) { .mc-file-thumb { aspect-ratio: 3 / 1; } }
