@@ -507,3 +507,5 @@ a.fo-save + button.fo-save { margin-left: 4px; }
 .fo-item a:hover { border-color: var(--mh-accent); }
 @media (max-width: 767px) { .fo-filters { grid-template-columns: 1fr 1fr; } .fo-filters .fo-f-q { grid-column: 1 / -1; } .fo-filters .fo-btn { grid-column: 1 / -1; } }
 .fo-search-note { margin: -4px 0 10px; }
+.fo-no-rail .ad-rail { display: none; }
+.fo-no-rail .ad-shell { grid-template-columns: minmax(0, 1fr); }

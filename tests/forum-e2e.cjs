@@ -271,6 +271,11 @@ const server = http.createServer((req, res) => {
   assert.ok(/Saved/.test(await bdRow().locator('[data-act=pub-save]').innerText()));
   assert.ok(/1 ready · 0 waiting · 0 posted/.test(await page.locator('.fo-load li', { hasText: 'Larissa' }).innerText()), 'load chart counts her part');
   assert.ok(/0 ready · 1 waiting/.test(await page.locator('.fo-load li', { hasText: 'Gabriel Mendes' }).innerText()), 'his reply waits for the question');
+  assert.ok(await page.locator('.ad-rail').isHidden(), 'admin menu hidden on Reddit admin');
+  await page.click('.fo-tabs a[href="#/"]');
+  await page.waitForSelector('.fo-filters');
+  assert.ok(await page.locator('.ad-rail').isVisible(), 'kept on the forum list');
+  await page.goBack(); await page.waitForSelector('.fo-load');
   await shot('reddit-admin');
   // Larissa (team, not admin): the Reddit team page shows only her part, ready to copy
   await as('Larissa');

@@ -935,6 +935,8 @@
     else if (h === '#/board' && PANEL && ADMIN) { location.replace('#/reddit'); return; }
     else listView();
     root.insertAdjacentHTML('afterbegin', demoBar() + notices());
+    // the copied site's admin menu is hidden on the forum's own team tools (operator, 2026-12-13); the forum list keeps it
+    document.body.classList.toggle('fo-no-rail', PANEL && /^#\/(reports|members|cats|reddit|reddit-team|from-reddit)$/.test(location.hash));
     var pf = document.querySelector('.mh-profile'), sp = pf ? pf.querySelectorAll('span') : []; // side bar account chip shows the person viewing
     if (sp.length > 2) { sp[1].textContent = ME.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); sp[2].textContent = ME.name; }
   }
