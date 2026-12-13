@@ -365,3 +365,25 @@ a.fo-save { text-decoration: none; }
 .fo-status.is-open { --c: #4a86d9; border-color: color-mix(in srgb, #4a86d9 45%, transparent); }
 .fo-status.is-answered { --c: #2f9e6b; border-color: color-mix(in srgb, #2f9e6b 45%, transparent); }
 .fo-closed-head { margin-top: 28px; }
+
+/* Reddit table: one row per MetaHub question */
+.fo-bd-table th, .fo-bd-table td { white-space: normal; vertical-align: top; text-align: left; }
+.fo-bd-table thead th { text-align: left; font: 600 12.5px Inter, sans-serif; color: var(--mh-text-2); }
+.fo-bd-table tbody th { min-width: 220px; }
+.fo-bd-table tbody th a { font-weight: 600; }
+.fo-bd-table td { min-width: 150px; display: table-cell; }
+.fo-bd-table td > * + * { margin-top: 6px; }
+.fo-bd-table td.fo-bd-send { min-width: 0; text-align: center; }
+.fo-bd-table td.fo-bd-verify { min-width: 120px; }
+.fo-bd-table tr.is-off th a { color: var(--mh-text-2); }
+.fo-bd-table select.fo-input, .fo-bd-table input.fo-input { font-size: 12.5px; padding: 6px 8px; }
+.fo-bd-table .fo-bd-ans { margin-bottom: 6px; }
+.fo-bd-who { display: block; font-size: 13px; }
+.fo-bd-who small { color: var(--mh-text-2); }
+.fo-bd-open { display: block; font-size: 12.5px; color: var(--mh-accent); }
+.fo-bd-check { display: inline-flex; gap: 5px; align-items: center; font-size: 12.5px; color: #2f9e6b; }
+.fo-bd-link { display: flex; gap: 6px; }
+.fo-bd-link .fo-btn { padding: 6px 10px; }
+.fo-bd-verify .fo-btn { padding: 6px 10px; }
+.fo-linkbtn { background: none; border: 0; padding: 0; color: var(--mh-text-2); font: 500 12px Inter, sans-serif; text-decoration: underline; cursor: pointer; display: block; }
+.fo-bd-team b small { font-weight: 500; color: var(--mh-text-2); }

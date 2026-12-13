@@ -287,7 +287,8 @@
     "Vanio Antunes": {
       "since": "2024-08-01",
       "team": true,
-      "reddit": ""
+      "reddit": "",
+      "admin": true
     },
     "Lucas Ferreira": {
       "since": "2025-03-14"
@@ -320,7 +321,7 @@
       "team": true,
       "reddit": ""
     },
-    "Gabriel": {
+    "Gabriel Mendes": {
       "since": "2025-02-03",
       "team": true,
       "reddit": ""

@@ -215,36 +215,49 @@ const server = http.createServer((req, res) => {
   assert.ok(!/drsmith/.test(await page.locator('.fo-post').innerText()), 'the reviewed text is what shows');
   step('Reddit question added, reviewed, published as anonymous with a link back; duplicates refused');
 
-  // Reddit board: question to one team member, answer to another, links pasted back
+  // Reddit board: the admin ticks a question, assigns question and answer to two team members, each pastes their link, the admin verifies
   await as('Vanio Antunes');
-  await page.goto(base + 'admin-forum.html#/board');
-  await page.waitForSelector('.fo-board');
-  for (const [n, u] of [['Larissa', 'larissa_metahub'], ['Rafael', 'rafael_metahub'], ['Vanio Antunes', 'vanio_metahub']]) {
+  await page.goto(base + 'admin-forum.html#/reddit');
+  await page.waitForSelector('.fo-bd-table');
+  for (const [n, u] of [['Larissa', 'larissa_metahub'], ['Gabriel Mendes', 'gabriel_metahub']]) {
     const inp = page.locator('[data-role=bd-reddit][data-member="' + n + '"]');
     await inp.fill(u); await inp.dispatchEvent('change'); await page.waitForTimeout(30);
   }
-  await page.selectOption('[data-role=bd-add]', 'p1');
-  await page.waitForSelector('.fo-bd-card');
+  const bdRow = () => page.locator('.fo-bd-table tbody tr', { hasText: 'Random or fixed effects' });
+  await bdRow().locator('[data-role=bd-on]').check();
+  await bdRow().locator('[data-role=bd-who][data-part=q]').selectOption('Larissa');
+  await bdRow().locator('[data-role=bd-who][data-part=a]').selectOption('Larissa');
+  assert.ok(/two different people/.test(await bdRow().locator('.fo-block').innerText()));
+  await bdRow().locator('[data-role=bd-who][data-part=a]').selectOption('Gabriel Mendes');
   await page.goto(base + 'forum.html#/t/p2');
   await page.click('[data-act=bd-share]');
-  await page.waitForURL(/admin-forum\.html#\/board$/);
-  await page.waitForSelector('.fo-bd-card');
-  assert.strictEqual(await page.locator('.fo-bd-card').count(), 2, 'shared from the thread page too');
-  const card = page.locator('.fo-bd-card', { hasText: 'Random or fixed effects' });
-  await card.locator('[data-role=bd-who][data-part=q]').selectOption('Larissa');
-  await page.locator('.fo-bd-card', { hasText: 'Random or fixed effects' }).locator('[data-role=bd-who][data-part=a]').selectOption('Larissa');
-  assert.ok(/two different people/.test(await page.locator('.fo-bd-card', { hasText: 'Random or fixed effects' }).locator('.fo-block').innerText()));
-  await page.locator('.fo-bd-card', { hasText: 'Random or fixed effects' }).locator('[data-role=bd-who][data-part=a]').selectOption('Rafael');
-  await shot('reddit-board');
-  const c2 = () => page.locator('.fo-bd-card', { hasText: 'Random or fixed effects' });
-  await c2().locator('[data-role=bd-url][data-part=q]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
-  await c2().locator('[data-act=bd-link][data-part=q]').click();
-  assert.strictEqual(await c2().locator('a', { hasText: 'Open the Reddit thread to reply' }).getAttribute('href'), 'https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
-  await c2().locator('[data-role=bd-url][data-part=a]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies/c0mm3nt');
-  await c2().locator('[data-act=bd-link][data-part=a]').click();
-  assert.strictEqual(await page.locator('.fo-board section').nth(2).locator('.fo-bd-card').count(), 1, 'card reaches Done');
-  await shot('reddit-board-done');
-  step('Reddit board: question and answer assigned to two people, links pasted back, card done');
+  await page.waitForURL(/admin-forum\.html#\/reddit$/);
+  await page.waitForSelector('.fo-bd-table');
+  assert.ok(await page.locator('.fo-bd-table tbody tr', { hasText: 'Two studies report' }).locator('[data-role=bd-on]').isChecked(), 'sent from the thread page');
+  await shot('reddit-admin');
+  // Larissa (team, not admin): no ticks or assigning; pastes only her question link
+  await as('Larissa');
+  await page.waitForSelector('.fo-bd-table');
+  assert.strictEqual(await page.locator('[data-role=bd-on]').count(), 0, 'team members do not choose what goes to Reddit');
+  assert.strictEqual(await page.locator('[data-role=bd-who]').count(), 0, 'team members do not assign');
+  assert.strictEqual(await bdRow().locator('[data-role=bd-url]').count(), 1, 'only her part has a link box');
+  await bdRow().locator('[data-role=bd-url][data-part=q]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
+  await bdRow().locator('[data-act=bd-link][data-part=q]').click();
+  await shot('reddit-team');
+  // Gabriel pastes the answer link
+  await as('Gabriel Mendes');
+  await page.waitForSelector('.fo-bd-table');
+  assert.strictEqual(await bdRow().locator('.fo-bd-open').getAttribute('href'), 'https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
+  await bdRow().locator('[data-role=bd-url][data-part=a]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies/c0mm3nt');
+  await bdRow().locator('[data-act=bd-link][data-part=a]').click();
+  assert.ok(/Waiting for check/.test(await bdRow().innerText()));
+  // the admin checks both links and marks it verified
+  await as('Vanio Antunes');
+  await page.waitForSelector('.fo-bd-table');
+  await bdRow().locator('[data-act=bd-verify]').click();
+  assert.ok(/Verified/.test(await bdRow().locator('.fo-bd-verify').innerText()));
+  await shot('reddit-verified');
+  step('Reddit board: admin sends and assigns, each team member pastes their own link, admin verifies');
 
   // 10. reset brings the seed back
   await page.goto(base + 'forum.html');

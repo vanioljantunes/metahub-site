@@ -123,22 +123,32 @@ assert.ok(F.rejectReddit(r1, q2.id, 'Vanio Antunes') && pub.answers.length === 0
 assert.ok(!F.memberRows(r1).some(r => r.name === 'Reddit member'), 'Reddit authors are not members');
 console.log('forum reddit import: all checks pass');
 
-// Reddit board: two different team members with Reddit usernames; question link before answer link
+// Reddit board: the admin sends, assigns two different people with Reddit usernames, and verifies; each assignee pastes their own link
 const b1 = JSON.parse(JSON.stringify(seed));
-const it = F.boardAdd(b1, 'p1', 'Vanio Antunes');
-assert.ok(it && it.answer === 'a1' && F.boardAdd(b1, 'p1', 'Larissa') === null, 'accepted answer preselected; one card per thread');
-assert.ok(/no Reddit username/.test(F.boardAssign(b1, it, 'q', 'Larissa')));
-b1.users['Larissa'].reddit = 'larissa_mh'; b1.users['Rafael'].reddit = 'rafael_mh';
-assert.ok(/team/.test(F.boardAssign(b1, it, 'q', 'Lucas Ferreira')), 'members outside the team cannot be assigned');
-assert.strictEqual(F.boardAssign(b1, it, 'q', 'Larissa'), '');
-assert.ok(/two different people/.test(F.boardAssign(b1, it, 'a', 'Larissa')));
-assert.strictEqual(F.boardAssign(b1, it, 'a', 'Rafael'), '');
-assert.ok(/question first/.test(F.boardLink(it, 'a', 'https://www.reddit.com/r/x/comments/1/y/2', 'Rafael')));
-assert.ok(F.boardLink(it, 'q', 'https://example.com', 'Larissa'));
-assert.strictEqual(F.boardLink(it, 'q', 'https://www.reddit.com/r/x/comments/abc/q', 'Larissa'), '');
-assert.strictEqual(F.boardStatus(it), 'answer');
-F.boardLink(it, 'a', 'https://www.reddit.com/r/x/comments/abc/q/c1', 'Rafael');
-assert.strictEqual(F.boardStatus(it), 'done');
+assert.ok(F.isAdmin(b1, 'Vanio Antunes') && !F.isAdmin(b1, 'Larissa') && F.isTeam(b1, 'Gabriel Mendes'));
+assert.ok(/admin/.test(F.boardToggle(b1, 'p1', true, 'Larissa')), 'only the admin sends to Reddit');
+assert.strictEqual(F.boardToggle(b1, 'p1', true, 'Vanio Antunes'), '');
+const it = b1.board[0];
+assert.ok(it.answer === 'a1' && F.boardStatus(it) === 'question', 'accepted answer preselected');
+assert.ok(/admin/.test(F.boardAssign(b1, it, 'q', 'Larissa', 'Larissa')), 'only the admin assigns');
+assert.ok(/no Reddit username/.test(F.boardAssign(b1, it, 'q', 'Larissa', 'Vanio Antunes')));
+b1.users['Larissa'].reddit = 'larissa_mh'; b1.users['Gabriel Mendes'].reddit = 'gabriel_mh';
+assert.ok(/team/.test(F.boardAssign(b1, it, 'q', 'Lucas Ferreira', 'Vanio Antunes')), 'members outside the team cannot be assigned');
+assert.strictEqual(F.boardAssign(b1, it, 'q', 'Larissa', 'Vanio Antunes'), '');
+assert.ok(/two different people/.test(F.boardAssign(b1, it, 'a', 'Larissa', 'Vanio Antunes')));
+assert.strictEqual(F.boardAssign(b1, it, 'a', 'Gabriel Mendes', 'Vanio Antunes'), '');
+assert.ok(/assigned/.test(F.boardLink(b1, it, 'q', 'https://www.reddit.com/r/x/comments/abc/q', 'Gabriel Mendes')), 'only the assignee pastes');
+assert.ok(/question first/.test(F.boardLink(b1, it, 'a', 'https://www.reddit.com/r/x/comments/1/y/2', 'Gabriel Mendes')));
+assert.ok(F.boardLink(b1, it, 'q', 'https://example.com', 'Larissa'));
+assert.strictEqual(F.boardLink(b1, it, 'q', 'https://www.reddit.com/r/x/comments/abc/q', 'Larissa'), '');
+assert.ok(/Both links/.test(F.boardVerify(b1, it, true, 'Vanio Antunes')));
+F.boardLink(b1, it, 'a', 'https://www.reddit.com/r/x/comments/abc/q/c1', 'Gabriel Mendes');
+assert.strictEqual(F.boardStatus(it), 'check');
+assert.ok(/admin/.test(F.boardVerify(b1, it, true, 'Larissa')));
+assert.strictEqual(F.boardVerify(b1, it, true, 'Vanio Antunes'), '');
+assert.strictEqual(F.boardStatus(it), 'verified');
+F.boardToggle(b1, 'p1', false, 'Vanio Antunes');
+assert.strictEqual(F.boardStatus(it), 'off');
 console.log('forum reddit board: all checks pass');
 
 // last activity: newest of question, answers, replies and status changes
