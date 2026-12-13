@@ -5,7 +5,7 @@
 # Run: python tools/build_forum.py
 import re, pathlib
 app = pathlib.Path(__file__).resolve().parent.parent / 'app'
-V = '202612141300'
+V = '202612141310'
 
 def scripts(s):
     tags = f'<script src="assets/search-engine.js?v={V}"></script><script src="assets/forum.js?v={V}"></script>'

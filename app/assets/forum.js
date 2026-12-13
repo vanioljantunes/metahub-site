@@ -857,7 +857,7 @@
     var h = location.hash, m;
     if (PANEL && !ADMIN) { // team tools need the MetaHub team property
       root.innerHTML = header('Team tools', 'Only accounts with the MetaHub team property open this page. ' + esc(ME.name) + ' does not have it.') +
-        '<p><a class="fo-btn fo-ghost" href="forum.html">Back to the forum</a></p>';
+        '<p class="fo-head-actions"><a class="fo-btn" href="?as=Vanio%20Antunes' + location.hash + '">View as Vanio Antunes (admin)</a><a class="fo-btn fo-ghost" href="forum.html">Back to the forum</a></p>';
       root.insertAdjacentHTML('afterbegin', demoBar()); return;
     }
     if ((m = h.match(/^#\/t\/([\w-]+)/))) threadView(m[1]);
@@ -1159,7 +1159,12 @@
   fetch('assets/forum-seed.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (seed) {
     db = saved || seed;
     db.users = db.users || {}; // member-since dates come from the platform; the seed carries them for the prototype
-    Object.keys(seed.users || {}).forEach(function (n) { if (!db.users[n]) db.users[n] = seed.users[n]; });
+    Object.keys(seed.users || {}).forEach(function (n) { // new seed people join; saved copies from before roles existed get the admin role and team property back
+      var su = seed.users[n], u = db.users[n];
+      if (!u) { db.users[n] = su; return; }
+      if (su.admin && u.admin === undefined) u.admin = true;
+      if (su.team && u.team === undefined && !(u.history || []).some(function (h) { return 'team' in h; })) u.team = true;
+    });
     (db.board || []).forEach(function (it) { // board items saved before the Reddit text existed
       var bp = db.posts.find(function (x) { return x.id === it.post; }), ba = bp && bp.answers.find(function (x) { return x.id === it.answer; });
       if (!it.pub && bp) it.pub = { title: bp.title, q: publicText(bp.body), a: ba ? publicText(ba.body) : '' };

@@ -278,8 +278,15 @@ const server = http.createServer((req, res) => {
   assert.strictEqual(await page.locator('.fo-item').count(), 5);
   await page.goto(thread); await page.waitForSelector('.fo-item');
   step('reset restores the starting example');
+  // a copy saved before roles existed: Vanio without the admin role and Gabriel missing get them back on load
+  await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('mh-forum-v2')); delete d.users['Vanio Antunes'].admin; delete d.users['Gabriel Mendes']; localStorage.setItem('mh-forum-v2', JSON.stringify(d)); });
+  await page.goto(base + 'admin-forum.html?as=Vanio%20Antunes#/reddit');
+  await page.waitForSelector('.fo-bd-table');
+  assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reddit admin' }).count(), 1, 'old saved data still gets the admin');
+  assert.ok(/Gabriel Mendes/.test(await page.locator('.fo-rdlog').innerText()), 'Gabriel joins the team list');
+  step('older saved data is upgraded: Vanio is admin, Gabriel is on the team');
 
   assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
-  console.log('forum e2e: all ' + 13 + ' stages pass · screenshots in ' + OUT);
+  console.log('forum e2e: all ' + 14 + ' stages pass · screenshots in ' + OUT);
   await browser.close(); server.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
