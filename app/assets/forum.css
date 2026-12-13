@@ -509,3 +509,62 @@ a.fo-save + button.fo-save { margin-left: 4px; }
 .fo-search-note { margin: -4px 0 10px; }
 .fo-no-rail .ad-rail { display: none; }
 .fo-no-rail .ad-shell { grid-template-columns: minmax(0, 1fr); }
+
+/* ---------- phone layout (from the GPT phone test): own structure, 44 px targets ---------- */
+.fo-tab-pick, .fo-jump { display: none; }
+@media (max-width: 767px) {
+  .fo-page { padding-bottom: 96px; }
+  /* every control a thumb can hit */
+  .fo-btn, .fo-input, select.fo-input, .fo-actions button, .fo-like, .fo-reply-btn, .fo-accept, .fo-save, .fo-row-actions button,
+  .fo-bd-filters button, .fo-copy-head .fo-btn, .fo-linkbtn, .fo-cats button { min-height: 44px; }
+  .fo-back { min-height: 44px; display: flex; align-items: center; }
+  .fo-actions button, .fo-like, .fo-reply-btn, .fo-accept { padding: 8px 14px; }
+  /* prototype bar: compact, one control per line */
+  .fo-demo { display: grid; grid-template-columns: 1fr; gap: 8px; padding: 10px; }
+  .fo-demo label { display: grid; gap: 4px; }
+  .fo-demo select.fo-input { max-width: none; width: 100%; }
+  .fo-demo .fo-btn { justify-self: start; }
+  /* team tools: a page picker instead of a strip that runs off the screen */
+  .fo-tabs { display: none; }
+  .fo-tab-pick { display: grid; gap: 4px; margin: 0 0 16px; font-size: 12px; font-weight: 600; color: var(--mh-text-2); }
+  /* forum list: Ask pinned to the bottom */
+  .fo-filters .fo-btn { position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 30; box-shadow: 0 6px 20px rgb(0 0 0 / .35); }
+  .fo-item a { grid-template-columns: 1fr; gap: 8px; padding: 14px; }
+  .fo-item .fo-avatar { display: none; }
+  /* thread: Answer pinned to the bottom, jumps to the composer */
+  .fo-jump { display: flex; justify-content: center; position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 30; box-shadow: 0 6px 20px rgb(0 0 0 / .35); }
+  .fo-post-top { flex-wrap: wrap; }
+  .fo-foot { flex-wrap: wrap; }
+  .fo-accept { margin-left: 0; }
+  /* ask form */
+  .fo-ask .fo-submit { position: sticky; bottom: 0; background: var(--mh-card); padding: 10px 0; margin: 0 -2px; }
+  .fo-picker-bar { display: grid; }
+  .fo-picker .mc-lang { overflow-x: auto; }
+  /* Members: one card per person; stats under the name, actions full width */
+  .fo-table-wrap { border: 0; overflow: visible; }
+  .fo-table thead { display: none; }
+  .fo-table, .fo-table tbody, .fo-table tr, .fo-table th, .fo-table td { display: block; width: 100%; }
+  .fo-table tr { border: 1px solid var(--mh-line); border-radius: 10px; margin-bottom: 10px; padding: 10px 12px; background: var(--mh-card) !important; }
+  .fo-table tbody th { padding: 0 0 8px; border: 0; }
+  .fo-table tbody th a { font-size: 15px; min-height: 32px; display: flex; align-items: center; }
+  .fo-table td { display: inline-flex; width: auto; gap: 4px; padding: 3px 10px 3px 0; border: 0; font-size: 13px; }
+  .fo-table td[data-label]::before { content: attr(data-label) ":"; color: var(--mh-text-2); }
+  .fo-table td:last-child { display: block; width: 100%; padding-top: 8px; }
+  .fo-row-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+  /* Reports: decisions stacked full width */
+  .fo-report .fo-head-actions { display: grid; grid-template-columns: 1fr; }
+  /* Reddit admin: team load first and short, editor full width */
+  .fo-rd-grid { display: flex; flex-direction: column-reverse; }
+  .fo-rd-grid .fo-load { position: static; }
+  .fo-load-users label { display: grid; gap: 4px; }
+  .fo-load-users .fo-input { width: 100%; }
+  .fo-bd-line { grid-template-columns: minmax(0, 1fr) auto; row-gap: 6px; min-height: 56px; }
+  .fo-bd-line .fo-who { display: none; }
+  .fo-bd-detail { padding: 6px 12px 14px; }
+  .fo-bd-filters { flex-wrap: nowrap; overflow-x: auto; }
+  /* Reddit team: copy boxes and the link box full width, Done under the link */
+  .fo-bd-link { flex-direction: column; }
+  .fo-bd-link .fo-btn { width: 100%; justify-content: center; }
+  .fo-tm-user { display: grid; }
+  .fo-tm-user .fo-input { width: 100%; }
+}

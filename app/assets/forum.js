@@ -495,10 +495,14 @@
   function adminTabs(active) {
     if (!PANEL) return '';
     var open = (db.reports || []).filter(function (r) { return r.status === 'open'; }).length;
-    return '<nav class="fo-tabs" aria-label="Forum admin">' + [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], ].concat(isAdmin(db, ME.name) ? [['#/reddit', 'Reddit admin' + ((db.board || []).filter(function (it) { return boardStatus(it) === 'check'; }).length ? ' <small>' + db.board.filter(function (it) { return boardStatus(it) === 'check'; }).length + '</small>' : ''), 'reddit'],
+    var tabs = [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], ].concat(isAdmin(db, ME.name) ? [['#/reddit', 'Reddit admin' + ((db.board || []).filter(function (it) { return boardStatus(it) === 'check'; }).length ? ' <small>' + db.board.filter(function (it) { return boardStatus(it) === 'check'; }).length + '</small>' : ''), 'reddit'],
       ['#/from-reddit', 'From Reddit' + ((db.redditQueue || []).some(function (q) { return q.status === 'pending'; }) ? ' <small>' + db.redditQueue.filter(function (q) { return q.status === 'pending'; }).length + '</small>' : ''), 'from-reddit']] : []).concat([['#/reddit-team', 'Reddit team' + (redditTodo('team') ? ' <small>' + redditTodo('team') + '</small>' : ''), 'reddit-team'], ['#/cats', 'Categories', 'cats']]).map(function (t) {
-      return '<a href="' + t[0] + '"' + (t[2] === active ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
-    }).join('') + '</nav>';
+      return t;
+    });
+    return '<nav class="fo-tabs" aria-label="Forum admin">' + tabs.map(function (t) { return '<a href="' + t[0] + '"' + (t[2] === active ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</nav>' +
+      // phones: one picker instead of a strip that runs off the screen
+      '<label class="fo-tab-pick">Team tools<select class="fo-input" data-role="tab-pick">' + tabs.map(function (t) {
+        return '<option value="' + t[0] + '"' + (t[2] === active ? ' selected' : '') + '>' + t[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() + '</option>'; }).join('') + '</select></label>';
   }
 
   function listView() {
@@ -618,7 +622,7 @@
       '<a class="fo-back" href="#/">' + ICON.back + 'All questions</a>' + q +
       (p.removed && !ADMIN ? '' : '<h2 class="fo-count">' + live + (live === 1 ? ' answer' : ' answers') + '</h2>' + answers +
         (p.removed ? '' : paused() ? pausedNote() : p.closed && !ADMIN ? '<p class="fo-closed-note">This thread is closed by ' + esc(p.closed.by) + '. Only the MetaHub team can still write here. Ask a new question if you still need help.</p>' :
-          '<form class="fo-form fo-reply" data-kind="reply"><h2>Your answer</h2>' + (ADMIN ? '<p class="fo-note">Posts as ' + esc(ME.name) + ' with the MetaHub team badge.</p>' : '') +
+          '<button type="button" class="fo-btn fo-jump" data-act="jump">Answer</button><form class="fo-form fo-reply" data-kind="reply"><h2>Your answer</h2>' + (ADMIN ? '<p class="fo-note">Posts as ' + esc(ME.name) + ' with the MetaHub team badge.</p>' : '') +
           '<textarea class="fo-input" rows="5" required placeholder="' + (ADMIN ? 'Answer the question; point to the classes, files or services that cover it below.' : 'Share what worked for you.') + '"></textarea>' +
           attachForm(true) + '<div class="fo-submit"><button type="submit" class="fo-btn">Post answer</button></div></form>'));
     draft = { links: [], shots: [], refs: [] };
@@ -744,9 +748,9 @@
         var flag = r.reports + r.warnings > 0;
         return '<tr' + (r.paused ? ' class="is-paused"' : '') + '><th scope="row"><a href="#/u/' + encodeURIComponent(r.name) + '">' + esc(r.name) + '</a><small>' + (r.since ? 'since ' + new Date(r.since + 'T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '') + '</small>' +
           (r.team ? '<span class="fo-badge">' + ICON.check + 'MetaHub team</span>' : '') + (r.paused ? '<span class="fo-status is-closed">Paused</span>' : flag ? '<span class="fo-status is-open">Watch</span>' : '') + '</th>' +
-          '<td><b>' + r.rep + '</b></td><td>' + r.questions + '</td><td>' + r.answers + '</td><td>' + r.accepted + '</td><td>' + r.likes + '</td>' +
-          '<td' + (r.reports ? ' class="is-flag"' : '') + '>' + r.reports + '</td><td' + (r.warnings ? ' class="is-flag"' : '') + '>' + r.warnings + '</td>' +
-          '<td>' + (r.last ? when(r.last) : 'Never posted') + '</td>' +
+          '<td data-label="Reputation"><b>' + r.rep + '</b></td><td data-label="Questions">' + r.questions + '</td><td data-label="Answers">' + r.answers + '</td><td data-label="Accepted">' + r.accepted + '</td><td data-label="Likes">' + r.likes + '</td>' +
+          '<td data-label="Reports"' + (r.reports ? ' class="is-flag"' : '') + '>' + r.reports + '</td><td data-label="Warnings"' + (r.warnings ? ' class="is-flag"' : '') + '>' + r.warnings + '</td>' +
+          '<td data-label="Last active">' + (r.last ? when(r.last) : 'Never posted') + '</td>' +
           '<td><span class="fo-row-actions">' + (r.name === ME.name || !isAdmin(db, ME.name) ? '' : '<button type="button" data-act="' + (r.team ? 'team-off' : 'team-on') + '" data-member="' + esc(r.name) + '">' + (r.team ? 'Remove from team' : 'Add to team') + '</button>') +
           '<button type="button" data-act="warn-member" data-member="' + esc(r.name) + '">Warn</button>' +
           '<button type="button" data-act="' + (r.paused ? 'resume' : 'pause') + '" data-member="' + esc(r.name) + '">' + (r.paused ? 'Resume' : 'Pause') + '</button></span></td></tr>';
@@ -1025,6 +1029,7 @@
       var rp2 = hit.post, rr = rateThread(rp2, b.dataset.n, ME.name);
       if (rr) alert(rr); else { save(); paint(); }
     }
+    else if (act === 'jump') { var fr = root.querySelector('.fo-reply'); fr.scrollIntoView({ behavior: 'smooth', block: 'start' }); fr.querySelector('textarea').focus({ preventScroll: true }); }
     else if (act === 'copy') {
       var ta = document.getElementById(b.dataset.for);
       var done2 = function () { var old = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = old; }, 1400); };
@@ -1119,6 +1124,7 @@
   root.addEventListener('change', function (e) {
     var r = e.target.dataset.role;
     if (r === 'open') { filter.open = e.target.checked; paint(); }
+    if (r === 'tab-pick') location.hash = e.target.value;
     if (r === 'f-status') { filter.status = e.target.value; paint(); }
     if (r === 'f-cat') { filter.cat = e.target.value; paint(); }
     if (r === 'removed') { filter.removed = e.target.checked; paint(); }
