@@ -233,11 +233,14 @@ const server = http.createServer((req, res) => {
     const inp = page.locator('[data-role=bd-reddit][data-member="' + n + '"]');
     await inp.fill(u); await inp.dispatchEvent('change'); await page.waitForTimeout(30);
   }
-  assert.ok(/Gabriel Mendes/.test(await page.locator('.fo-load li.is-next').innerText()), 'next up: lightest load, alphabetical');
-  await page.click('.fo-bd-filters [data-id=all]');
+  assert.ok(/Lowest load/.test(await page.locator('.fo-load li', { hasText: 'Gabriel Mendes' }).innerText()), 'everyone tied at the lowest load is marked');
+  assert.ok(!/Lowest load/.test(await page.locator('.fo-load li', { hasText: 'Rafael' }).innerText()), 'people without a Reddit username are not');
+  await page.click('.fo-bd-filters [data-id=off]');
   const bdRow = () => page.locator('.fo-bd-row', { hasText: 'only 4 studies' }).or(page.locator('.fo-bd-row', { hasText: 'only a few trials' }));
   await bdRow().locator('[data-act=bd-open]').click();
-  await bdRow().locator('[data-role=bd-on]').check();
+  await bdRow().locator('[data-act=bd-send]').click();
+  assert.strictEqual(await page.locator('.fo-bd-filters [aria-pressed=true]').getAttribute('data-id'), 'active', 'sending switches to In progress');
+  assert.strictEqual(await bdRow().locator('.fo-bd-detail').count(), 1, 'and keeps the item open');
   await bdRow().locator('[data-role=bd-who][data-part=q]').selectOption('Larissa');
   await bdRow().locator('[data-role=bd-who][data-part=a]').selectOption('Larissa');
   assert.ok(/two different people/.test(await bdRow().locator('.fo-block').innerText()));
@@ -253,7 +256,8 @@ const server = http.createServer((req, res) => {
   await bdRow().locator('[data-role=pub-q]').fill('A pooled analysis of 4 RCTs shows I2 = 0%. A reviewer asks why random effects were used. Switch to fixed?');
   await bdRow().locator('[data-act=pub-save]').click();
   assert.ok(/Saved/.test(await bdRow().locator('[data-act=pub-save]').innerText()));
-  assert.ok(/1 · 0/.test(await page.locator('.fo-load li', { hasText: 'Larissa' }).innerText()), 'load chart counts her part');
+  assert.ok(/1 ready · 0 waiting · 0 posted/.test(await page.locator('.fo-load li', { hasText: 'Larissa' }).innerText()), 'load chart counts her part');
+  assert.ok(/0 ready · 1 waiting/.test(await page.locator('.fo-load li', { hasText: 'Gabriel Mendes' }).innerText()), 'his reply waits for the question');
   await shot('reddit-admin');
   // Larissa (team, not admin): the Reddit team page shows only her part, ready to copy
   await as('Larissa');
@@ -266,7 +270,7 @@ const server = http.createServer((req, res) => {
   await shot('reddit-team');
   await page.locator('.fo-tm-card [data-role=bd-url]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
   await page.locator('.fo-tm-card [data-act=bd-link]').click();
-  assert.ok(/Done/.test(await page.locator('.fo-tm-card .fo-status').innerText()));
+  assert.ok(/Done 1/.test(await page.locator('.fo-tm-done summary').innerText()), 'done cards fold away');
   // Gabriel: his reply opens the question's Reddit thread
   await as('Gabriel Mendes');
   await page.waitForSelector('.fo-tm-card');

@@ -181,9 +181,10 @@ assert.strictEqual(F.nextUp(tl), 'Larissa');
 assert.strictEqual(F.nextUp(tl, 'Larissa'), 'Rafael', 'skips the person doing the other part');
 F.boardAssign(tl, t1, 'a', 'Larissa', 'Vanio Antunes');
 assert.strictEqual(F.boardStage(t1), 'posting');
+assert.deepStrictEqual(F.teamLoad(tl)['Larissa'], { done: 0, ready: 0, waiting: 1, todo: 1 }, 'a reply waits for its question');
 F.boardLink(tl, t1, 'q', 'https://www.reddit.com/r/x/comments/abc/q', 'Gabriel Mendes');
-assert.deepStrictEqual(F.teamLoad(tl)['Gabriel Mendes'], { done: 1, todo: 0 });
-assert.deepStrictEqual(F.teamLoad(tl)['Larissa'], { done: 0, todo: 1 });
+assert.deepStrictEqual(F.teamLoad(tl)['Gabriel Mendes'], { done: 1, ready: 0, waiting: 0, todo: 0 });
+assert.deepStrictEqual(F.teamLoad(tl)['Larissa'], { done: 0, ready: 1, waiting: 0, todo: 1 }, 'her reply is ready once the question is posted');
 console.log('forum team load: all checks pass');
 
 // rating: only the asker, only once closed, 1 to 5

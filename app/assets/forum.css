@@ -462,3 +462,31 @@ button.fo-star:hover, button.fo-star:focus-visible { color: #d4a72c; }
 .fo-rated { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--mh-text-2); }
 .fo-rated svg { width: 13px; height: 13px; color: #d4a72c; fill: currentColor; }
 a.fo-save + button.fo-save { margin-left: 4px; }
+
+/* Reddit admin, side by side: questions left, team right */
+.fo-rd-grid { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 18px; align-items: start; }
+.fo-rd-grid .fo-load { position: sticky; top: 16px; margin: 0; }
+.fo-rd-grid .fo-load li { display: grid; grid-template-columns: 1fr; gap: 5px; }
+.fo-rd-grid .fo-load li.is-muted { opacity: .6; }
+.fo-load-top { display: flex; align-items: center; gap: 9px; }
+.fo-load-top .fo-next { margin-left: auto; }
+.fo-rd-grid .fo-load-n { text-align: left; font-size: 11.5px; }
+.fo-rd-grid .fo-load ul { gap: 14px; margin-top: 10px; }
+.fo-rd-grid .fo-load p.fo-note { margin: 0; }
+.fo-bar .is-ready, .fo-key.is-ready { background: #4a86d9; }
+.fo-bar .is-waiting, .fo-key.is-waiting { background: color-mix(in srgb, #4a86d9 40%, var(--mh-hover)); }
+.fo-key { margin: 0 3px 0 8px; }
+.fo-load-users label { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin: 8px 0 0; }
+.fo-load-users label span { display: inline-flex; align-items: center; gap: 4px; }
+.fo-load-users .fo-input { width: 120px; }
+.fo-rd-grid .fo-bd-steps { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
+.fo-bd-verify { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+.fo-bd-verify .fo-btn, .fo-bd-verify .fo-status { grid-column: 1 / -1; justify-self: start; }
+.fo-bd-text summary { cursor: pointer; font-size: 12.5px; color: var(--mh-text-2); }
+.fo-bd-text { display: grid; gap: 8px; }
+.fo-bd-text[open] > label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--mh-text-2); margin-top: 6px; }
+.fo-pick-none .fo-linkbtn { display: inline; color: var(--mh-accent); font-size: 13px; }
+.fo-tm-title { font-size: 13.5px; color: var(--mh-text); }
+.fo-tm-done { margin-top: 14px; }
+.fo-tm-done summary { cursor: pointer; font: 600 14px Inter, sans-serif; color: var(--mh-text-2); margin-bottom: 10px; }
+@media (max-width: 1100px) { .fo-rd-grid { grid-template-columns: 1fr; } .fo-rd-grid .fo-load { position: static; } .fo-rd-grid .fo-bd-steps { grid-template-columns: 1fr; } }
