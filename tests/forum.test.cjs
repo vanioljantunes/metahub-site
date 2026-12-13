@@ -156,3 +156,15 @@ const la = JSON.parse(JSON.stringify(seed)).posts.find(x => x.id === 'p1');
 const newest = [la.at].concat(la.answers.map(a => a.at), la.answers.flatMap(a => (a.replies || []).map(r => r.at)), (la.log || []).map(e => e.at)).sort().pop();
 assert.strictEqual(F.lastActivity(la), newest);
 console.log('forum last activity: all checks pass');
+
+// Reddit text: starts from the thread, never carries MetaHub links, only the admin edits it
+const pb = JSON.parse(JSON.stringify(seed));
+pb.posts[0].answers[0].body += ' See https://metahub.metaanalysisacademy.com/lesson/123 for the class.';
+F.boardToggle(pb, pb.posts[0].id, true, 'Vanio Antunes');
+const pit = pb.board[0];
+assert.ok(pit.pub.title === pb.posts[0].title && !/metaanalysisacademy/.test(pit.pub.a), 'MetaHub links left out');
+assert.ok(/admin/.test(F.boardPub(pb, pit, { title: 't', q: 'q', a: 'a' }, 'Larissa')));
+assert.ok(/DOI/.test(F.boardPub(pb, pit, { title: 't', q: 'see 10.1000/xyz123', a: 'a' }, 'Vanio Antunes')));
+assert.strictEqual(F.boardPub(pb, pit, { title: 'Random or fixed effects with few trials?', q: 'A review with 4 trials, I2 = 0.', a: 'Keep random effects.' }, 'Vanio Antunes'), '');
+assert.strictEqual(pit.pub.q, 'A review with 4 trials, I2 = 0.');
+console.log('forum reddit text: all checks pass');

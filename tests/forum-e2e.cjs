@@ -234,24 +234,35 @@ const server = http.createServer((req, res) => {
   await page.waitForURL(/admin-forum\.html#\/reddit$/);
   await page.waitForSelector('.fo-bd-table');
   assert.ok(await page.locator('.fo-bd-table tbody tr', { hasText: 'Two studies report' }).locator('[data-role=bd-on]').isChecked(), 'sent from the thread page');
+  // the admin rewrites how it reads on Reddit (generalised PICO)
+  await bdRow().locator('.fo-bd-pub summary').click();
+  await bdRow().locator('[data-role=pub-title]').fill('Random or fixed effects with only a few trials?');
+  await bdRow().locator('[data-role=pub-q]').fill('A pooled analysis of 4 RCTs shows I2 = 0%. A reviewer asks why random effects were used. Switch to fixed?');
+  await bdRow().locator('[data-act=pub-save]').click();
+  assert.ok(/edited/.test(await bdRow().locator('.fo-bd-pub summary').innerText()));
   await shot('reddit-admin');
-  // Larissa (team, not admin): no ticks or assigning; pastes only her question link
+  // Larissa (team, not admin): the Reddit team page shows only her part, ready to copy
   await as('Larissa');
-  await page.waitForSelector('.fo-bd-table');
-  assert.strictEqual(await page.locator('[data-role=bd-on]').count(), 0, 'team members do not choose what goes to Reddit');
-  assert.strictEqual(await page.locator('.fo-bd-table tbody tr').count(), 1, 'team members see only their own assignments');
-  assert.strictEqual(await page.locator('[data-role=bd-who]').count(), 0, 'team members do not assign');
-  assert.strictEqual(await bdRow().locator('[data-role=bd-url]').count(), 1, 'only her part has a link box');
-  await bdRow().locator('[data-role=bd-url][data-part=q]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
-  await bdRow().locator('[data-act=bd-link][data-part=q]').click();
+  await page.waitForSelector('.fo-tm-card');
+  assert.strictEqual(await page.locator('.fo-bd-table').count(), 0, 'team members do not get the admin table');
+  assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reddit admin' }).count(), 0, 'no Reddit admin tab for the team');
+  assert.strictEqual(await page.locator('.fo-tm-card').count(), 1, 'only her own assignment');
+  assert.strictEqual(await page.locator('.fo-tm-card textarea').first().inputValue(), 'Random or fixed effects with only a few trials?', 'the edited title is what she copies');
+  assert.ok(!/MetaHub Team|lesson\.html/.test(await page.locator('.fo-tm-card').innerText()), 'no class links in the Reddit text');
   await shot('reddit-team');
-  // Gabriel pastes the answer link
+  await page.locator('.fo-tm-card [data-role=bd-url]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
+  await page.locator('.fo-tm-card [data-act=bd-link]').click();
+  assert.ok(/Done/.test(await page.locator('.fo-tm-card .fo-status').innerText()));
+  // Gabriel: his reply opens the question's Reddit thread
   await as('Gabriel Mendes');
+  await page.waitForSelector('.fo-tm-card');
+  assert.strictEqual(await page.locator('.fo-tm-card a.fo-btn').getAttribute('href'), 'https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
+  await page.locator('.fo-tm-card [data-role=bd-url]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies/c0mm3nt');
+  await page.locator('.fo-tm-card [data-act=bd-link]').click();
+  await as('Vanio Antunes');
+  await page.goto(base + 'admin-forum.html#/reddit');
   await page.waitForSelector('.fo-bd-table');
-  assert.strictEqual(await bdRow().locator('.fo-bd-open').getAttribute('href'), 'https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
-  await bdRow().locator('[data-role=bd-url][data-part=a]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies/c0mm3nt');
-  await bdRow().locator('[data-act=bd-link][data-part=a]').click();
-  assert.ok(/Waiting for check/.test(await bdRow().innerText()));
+  assert.ok(/Waiting for check|Mark verified/.test(await bdRow().innerText()));
   // the admin checks both links and marks it verified
   await as('Vanio Antunes');
   await page.waitForSelector('.fo-bd-table');

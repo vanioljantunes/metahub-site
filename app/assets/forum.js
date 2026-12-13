@@ -158,8 +158,17 @@
     var p = data.posts.find(function (x) { return x.id === postId; }); if (!p) return null;
     var best = p.answers.find(function (a) { return a.id === p.accepted && !a.removed; }) || p.answers.find(function (a) { return !a.removed && a.author.role === 'admin'; }) || p.answers.find(function (a) { return !a.removed; });
     var it = { id: 'bd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), post: postId, answer: best ? best.id : '', at: now(), by: by,
-      on: true, q: { who: '', url: '' }, a: { who: '', url: '' } };
+      on: true, q: { who: '', url: '' }, a: { who: '', url: '' }, pub: { title: p.title, q: publicText(p.body), a: best ? publicText(best.body) : '' } };
     b.push(it); return it;
+  }
+  // the text that goes to Reddit: never MetaHub or class links (attachments are left out by design); the admin edits the rest
+  function publicText(s) { return String(s || '').replace(/https?:\/\/\S*(metaanalysisacademy|metahub|lesson\.html)\S*/gi, '').replace(/[ \t]+(\n|$)/g, '$1').replace(/\n{3,}/g, '\n\n').trim(); }
+  function boardPub(data, it, fields, by) {
+    if (!isAdmin(data, by)) return 'Only the admin edits the Reddit text.';
+    if (!fields.title.trim() || !fields.q.trim() || !fields.a.trim()) return 'The title, the question and the answer all need text.';
+    if (paperCheck(fields.title + '\n' + fields.q + '\n' + fields.a)) return 'The text asks for a paper, DOI or full text; Reddit posts must not.';
+    it.pub = { title: fields.title.trim(), q: publicText(fields.q), a: publicText(fields.a), by: by, at: now() };
+    return '';
   }
   // the admin (users[name].admin) decides what goes to Reddit, assigns, and verifies; assigned team members paste their link
   function isAdmin(data, name) { return !!(data.users[name] && data.users[name].admin); }
@@ -193,7 +202,7 @@
     if (part === 'a' && !it.q.url) return 'Post the question first.';
     it[part].url = u; it[part].at = now(); it[part].by = by; return '';
   }
-  var core = { isAdmin: isAdmin, boardToggle: boardToggle, boardVerify: boardVerify, boardAdd: boardAdd, boardStatus: boardStatus, boardAssign: boardAssign, boardLink: boardLink, redditUrl: redditUrl, importReddit: importReddit, publishReddit: publishReddit, rejectReddit: rejectReddit, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
+  var core = { publicText: publicText, boardPub: boardPub, isAdmin: isAdmin, boardToggle: boardToggle, boardVerify: boardVerify, boardAdd: boardAdd, boardStatus: boardStatus, boardAssign: boardAssign, boardLink: boardLink, redditUrl: redditUrl, importReddit: importReddit, publishReddit: publishReddit, rejectReddit: rejectReddit, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
     lastActivity: lastActivity, status: status, canDecide: canDecide, accept: accept, setClosed: setClosed, paperCheck: paperCheck, reputation: reputation, report: report, resolve: resolve, warn: warn, setPaused: setPaused, memberRows: memberRows };
   if (typeof module !== 'undefined') { module.exports = core; return; }
 
@@ -450,18 +459,14 @@
       (ADMIN ? '<label>Page <select class="fo-input" data-role="role"><option value="student"' + (PANEL ? '' : ' selected') + '>Forum</option><option value="admin"' + (PANEL ? ' selected' : '') + '>Team tools</option></select></label>' : '') +
       '<button type="button" class="fo-btn fo-ghost" data-act="reset">Reset demo data</button></div>';
   }
-  function redditTodo() { // imports to review, plus board work for the person viewing (the admin sees everything to check)
-    var n = (db.redditQueue || []).filter(function (q) { return q.status === 'pending'; }).length;
-    (db.board || []).forEach(function (it) {
-      var st = boardStatus(it);
-      if (isAdmin(db, ME.name) ? st === 'check' : (st === 'question' && it.q.who === ME.name) || (st === 'answer' && it.a.who === ME.name)) n++;
-    });
-    return n;
+  function redditTodo(kind) { // admin: imports to review and posts to check; team: own parts still to post
+    if (kind === 'admin') return (db.redditQueue || []).filter(function (q) { return q.status === 'pending'; }).length + (db.board || []).filter(function (it) { return boardStatus(it) === 'check'; }).length;
+    return (db.board || []).filter(function (it) { var st = boardStatus(it); return (st === 'question' && it.q.who === ME.name) || (st === 'answer' && it.a.who === ME.name); }).length;
   }
   function adminTabs(active) {
     if (!PANEL) return '';
     var open = (db.reports || []).filter(function (r) { return r.status === 'open'; }).length;
-    return '<nav class="fo-tabs" aria-label="Forum admin">' + [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], ['#/reddit', 'Reddit' + (redditTodo() ? ' <small>' + redditTodo() + '</small>' : ''), 'reddit'], ['#/cats', 'Categories', 'cats']].map(function (t) {
+    return '<nav class="fo-tabs" aria-label="Forum admin">' + [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], ].concat(isAdmin(db, ME.name) ? [['#/reddit', 'Reddit admin' + (redditTodo('admin') ? ' <small>' + redditTodo('admin') + '</small>' : ''), 'reddit']] : []).concat([['#/reddit-team', 'Reddit team' + (redditTodo('team') ? ' <small>' + redditTodo('team') + '</small>' : ''), 'reddit-team'], ['#/cats', 'Categories', 'cats']]).map(function (t) {
       return '<a href="' + t[0] + '"' + (t[2] === active ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
     }).join('') + '</nav>';
   }
@@ -704,6 +709,7 @@
   }
   // admin: the Reddit board
   var boardMsg = {};
+  var openPub = '';
   function boardTable() {
     var adm = isAdmin(db, ME.name), team = Object.keys(db.users).filter(function (n) { return isTeam(db, n); }).sort();
     var sub = (db.redditSchedule || {}).sub, submit = 'https://www.reddit.com/' + (sub ? 'r/' + encodeURIComponent(sub) + '/' : '') + 'submit';
@@ -739,7 +745,13 @@
       var check = !on ? '' : st === 'verified' ? '<span class="fo-status is-accepted">' + ICON.check + 'Verified</span><small class="fo-note">' + esc(it.verified.by) + '</small>' + (adm ? '<button type="button" class="fo-linkbtn" data-act="bd-unverify">Undo</button>' : '') :
         st === 'check' ? (adm ? '<button type="button" class="fo-btn" data-act="bd-verify">Mark verified</button>' : '<span class="fo-status is-open">Waiting for check</span>') : '<span class="fo-note">Not done</span>';
       return '<tr' + (it ? ' data-bid="' + it.id + '"' : '') + (on ? '' : ' class="is-off"') + '><th scope="row"><a href="#/t/' + p.id + '">' + esc(p.title) + '</a><small>' + esc(cat(p.cat).name) + ' · ' + STATUS[status(p)] + ' · ' + ans.length + (ans.length === 1 ? ' answer' : ' answers') + '</small>' +
-        (on && boardMsg[it.id] ? '<p class="fo-block" role="alert">' + esc(boardMsg[it.id]) + '</p>' : '') + '</th>' +
+        (on && boardMsg[it.id] ? '<p class="fo-block" role="alert">' + esc(boardMsg[it.id]) + '</p>' : '') +
+        (on && adm ? '<details class="fo-bd-pub"' + (openPub === it.id ? ' open' : '') + '><summary>' + (it.pub && it.pub.by ? 'Reddit text (edited)' : 'Edit the Reddit text') + '</summary>' +
+          '<label>Title<input class="fo-input" data-role="pub-title" value="' + esc(it.pub.title) + '"></label>' +
+          '<label>Question<textarea class="fo-input" rows="4" data-role="pub-q">' + esc(it.pub.q) + '</textarea></label>' +
+          '<label>Answer<textarea class="fo-input" rows="5" data-role="pub-a">' + esc(it.pub.a) + '</textarea></label>' +
+          '<p class="fo-note">This is what the team copies to Reddit. Take out names and a too-specific PICO. Class and MetaHub links are left out.</p>' +
+          '<button type="button" class="fo-btn" data-act="pub-save">Save text</button></details>' : '') + '</th>' +
         '<td class="fo-bd-send">' + send + '</td>' +
         '<td>' + (on ? whoCell(it, 'q') + linkCell(it, 'q') : '') + '</td>' +
         '<td>' + (on ? (adm && !it.a.url ? '<select class="fo-input fo-bd-ans" data-role="bd-ans" aria-label="Answer to share">' + ans.map(function (a) {
@@ -761,13 +773,45 @@
     return html;
   }
 
+  // the Reddit team page: what is assigned to me, ready to copy, then the link back
+  function redditTeamView() {
+    var sub = (db.redditSchedule || {}).sub, submit = 'https://www.reddit.com/' + (sub ? 'r/' + encodeURIComponent(sub) + '/' : '') + 'submit';
+    var mine = []; (db.board || []).forEach(function (it) {
+      if (it.on === false || !post(it.post)) return;
+      if (it.q.who === ME.name) mine.push({ it: it, part: 'q' });
+      if (it.a.who === ME.name) mine.push({ it: it, part: 'a' });
+    });
+    mine.sort(function (x, y) { return (x.it[x.part].url ? 1 : 0) - (y.it[y.part].url ? 1 : 0); }); // to do first
+    var me = db.users[ME.name] || {};
+    function copyBox(label, val, id) {
+      return '<div class="fo-copy"><div class="fo-copy-head"><b>' + label + '</b><button type="button" class="fo-btn fo-ghost" data-act="copy" data-for="' + id + '">Copy</button></div>' +
+        '<textarea class="fo-input" id="' + id + '" readonly rows="' + Math.min(10, Math.max(2, Math.ceil(val.length / 90) + (val.match(/\n/g) || []).length)) + '">' + esc(val) + '</textarea></div>';
+    }
+    function card(m) {
+      var it = m.it, x = it[m.part], q = m.part === 'q', done = !!x.url, waits = !q && !it.q.url, k = it.id + m.part;
+      return '<li class="fo-tm-card' + (done ? ' is-done' : '') + '" data-bid="' + it.id + '"><div class="fo-report-top"><span class="fo-status ' + (done ? 'is-accepted">' + ICON.check + 'Done' : waits ? 'is-closed">Waiting' : 'is-open">To post') + '</span>' +
+        '<b>' + (q ? 'Post the question' : 'Reply with the answer') + '</b>' + (q ? (it.a.who ? '<span class="fo-note">' + esc(it.a.who) + ' answers it</span>' : '') : '<span class="fo-note">' + esc(it.q.who || 'Someone') + ' posts the question</span>') + '</div>' +
+        (boardMsg[it.id] ? '<p class="fo-block" role="alert">' + esc(boardMsg[it.id]) + '</p>' : '') +
+        (done ? '<p><a class="fo-bd-check" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + ICON.check + 'Posted ' + when(x.at) + ' · check it on Reddit</a></p>' :
+          waits ? '<p class="fo-note">Your answer opens once ' + esc(it.q.who || 'the question poster') + ' posts the question and pastes its link.</p>' :
+          (q ? copyBox('Title', it.pub.title, 'cp-t-' + k) + copyBox('Text', it.pub.q, 'cp-q-' + k) : copyBox('Reply', it.pub.a, 'cp-a-' + k)) +
+          '<p><a class="fo-btn fo-ghost" href="' + esc(q ? submit : it.q.url) + '" target="_blank" rel="noopener noreferrer">' + (q ? 'Open Reddit to post' : 'Open the question on Reddit') + '</a></p>' +
+          '<div class="fo-bd-link"><input type="url" class="fo-input" data-role="bd-url" data-part="' + m.part + '" placeholder="After posting, paste the link of your ' + (q ? 'post' : 'reply') + '"><button type="button" class="fo-btn" data-act="bd-link" data-part="' + m.part + '">Mark as done</button></div>') + '</li>';
+    }
+    root.innerHTML = header('Reddit team', 'What you are assigned to post. Copy the text, post it from your own Reddit account, then paste the link here so it counts as done.') + adminTabs('reddit-team') +
+      '<p class="fo-note">' + (me.reddit ? 'You post as u/' + esc(me.reddit) + '. ' : 'Add your Reddit username below so the admin can assign you. ') + 'Post as you; say you are part of the MetaHub team in your Reddit profile.</p>' +
+      '<label class="fo-tm-user">Your Reddit username u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(ME.name) + '" value="' + esc(me.reddit || '') + '" placeholder="username"></label>' +
+      '<ul class="fo-reports">' + (mine.map(card).join('') || '<li class="fo-empty">Nothing is assigned to you yet.</li>') + '</ul>';
+    boardMsg = {};
+  }
+
   // admin: bring Reddit questions and replies back into the forum
   var redditMsg = '';
   function redditView() {
     var sch = db.redditSchedule || { time: '09:00', sub: '' }, queue = (db.redditQueue || []).slice().reverse();
     var pend = queue.filter(function (q) { return q.status === 'pending'; }), done = queue.filter(function (q) { return q.status !== 'pending'; });
     var open = db.posts.filter(function (p) { return !p.removed; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
-    root.innerHTML = header('Reddit', 'MetaHub questions go to Reddit by hand, posted by named team members; new questions and replies from the MetaHub subreddit come back after review.') + adminTabs('reddit') +
+    root.innerHTML = header('Reddit admin', 'Choose the MetaHub questions that go to Reddit, edit how they read there, and assign who posts the question and who posts the answer. The team sees its part under Reddit team.') + adminTabs('reddit') +
       boardTable() + '<h2 class="fo-count">From Reddit to the forum</h2>' +
       '<section class="fo-form"><h2>Daily check</h2>' +
       '<p class="fo-note">Reads the subreddit once a day through the official Reddit API, read only, and puts what is new in the review list below. It needs approved API access, so it is not connected yet. Nothing is scraped and nothing is posted to Reddit from here.</p>' +
@@ -822,7 +866,8 @@
     else if (h === '#/cats' && PANEL && ADMIN) catsView();
     else if (h === '#/reports' && PANEL && ADMIN) reportsView();
     else if (h === '#/members' && PANEL && ADMIN) membersView();
-    else if (h === '#/reddit' && PANEL && ADMIN) redditView();
+    else if (h === '#/reddit' && PANEL && ADMIN && isAdmin(db, ME.name)) redditView();
+    else if ((h === '#/reddit' || h === '#/reddit-team') && PANEL && ADMIN) redditTeamView();
     else if (h === '#/board' && PANEL && ADMIN) { location.replace('#/reddit'); return; }
     else listView();
     root.insertAdjacentHTML('afterbegin', demoBar() + notices());
@@ -903,6 +948,18 @@
       paint();
     }
     else if (act === 'bd-share') { e.preventDefault(); var sp = post((location.hash.match(/^#\/t\/([\w-]+)/) || [])[1]); boardToggle(db, sp.id, true, ME.name); save(); location.href = 'admin-forum.html#/reddit'; }
+    else if (act === 'copy') {
+      var ta = document.getElementById(b.dataset.for);
+      var done2 = function () { var old = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = old; }, 1400); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(ta.value).then(done2, function () { ta.select(); document.execCommand('copy'); done2(); });
+      else { ta.select(); document.execCommand('copy'); done2(); }
+    }
+    else if (act === 'pub-save') {
+      var pr = b.closest('[data-bid]'), pi = db.board.find(function (x) { return x.id === pr.dataset.bid; });
+      var pe = boardPub(db, pi, { title: pr.querySelector('[data-role=pub-title]').value, q: pr.querySelector('[data-role=pub-q]').value, a: pr.querySelector('[data-role=pub-a]').value }, ME.name);
+      if (pe) { boardMsg[pi.id] = pe; openPub = pi.id; } else { save(); openPub = ''; }
+      paint();
+    }
     else if (act === 'bd-verify' || act === 'bd-unverify') {
       var bv = db.board.find(function (x) { return x.id === b.closest('[data-bid]').dataset.bid; }), ev = boardVerify(db, bv, act === 'bd-verify', ME.name);
       if (ev) boardMsg[bv.id] = ev; else save(); paint();
@@ -999,7 +1056,7 @@
     if (r === 'bd-reddit' && (e.target.dataset.member === ME.name || isAdmin(db, ME.name))) { var ru = e.target.value.trim().replace(/^\/?u\//i, ''); db.users[e.target.dataset.member].reddit = /^[\w-]{3,20}$/.test(ru) ? ru : ''; save(); paint(); }
     if (r === 'bd-who' || r === 'bd-ans') {
       var bc2 = e.target.closest('[data-bid]'), bi2 = db.board.find(function (x) { return x.id === bc2.dataset.bid; });
-      if (r === 'bd-ans') bi2.answer = e.target.value;
+      if (r === 'bd-ans') { bi2.answer = e.target.value; var na = post(bi2.post).answers.find(function (a) { return a.id === bi2.answer; }); if (na) bi2.pub.a = publicText(na.body); }
       else { var er2 = boardAssign(db, bi2, e.target.dataset.part, e.target.value, ME.name); if (er2) boardMsg[bi2.id] = er2; }
       save(); paint();
     }
@@ -1103,6 +1160,10 @@
     db = saved || seed;
     db.users = db.users || {}; // member-since dates come from the platform; the seed carries them for the prototype
     Object.keys(seed.users || {}).forEach(function (n) { if (!db.users[n]) db.users[n] = seed.users[n]; });
+    (db.board || []).forEach(function (it) { // board items saved before the Reddit text existed
+      var bp = db.posts.find(function (x) { return x.id === it.post; }), ba = bp && bp.answers.find(function (x) { return x.id === it.answer; });
+      if (!it.pub && bp) it.pub = { title: bp.title, q: publicText(bp.body), a: ba ? publicText(ba.body) : '' };
+    });
     setMe(new URLSearchParams(location.search).get('as') || ME.name); save(); route(); // ?as=Name opens the page as that person (prototype only)
   });
 })();
