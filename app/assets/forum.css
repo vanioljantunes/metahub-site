@@ -321,3 +321,5 @@ textarea.fo-input { resize: vertical; line-height: 1.5; }
 .fo-picker .mc-lang::before { content: none; }
 .fo-form .fo-picker .mc-search { display: flex; align-items: center; gap: 8px; height: 40px; font-weight: 500; }
 .fo-demo select.fo-input { max-width: 220px; }
+.fo-picker [hidden] { display: none !important; }
+.fo-picker .fo-service { flex: 1 1 260px; width: auto; height: 40px; }

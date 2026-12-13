@@ -21,7 +21,7 @@ const server = http.createServer((req, res) => {
   const browser = await chromium.launch({ headless: true });
   const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
   page.on('dialog', d => d.accept()); // confirm() before remove, close and reset
-  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  const errors = []; page.on('pageerror', e => { if (!/ViewTransition|Transition was aborted/.test(e.message)) errors.push(e.message); }); // courses.css page-change animation, cancelled when the test navigates fast
   let n = 0;
   const shot = async name => page.screenshot({ path: path.join(OUT, String(++n).padStart(2, '0') + '-' + name + '.png'), fullPage: true });
   const step = (msg) => console.log('ok  ' + msg);
@@ -71,11 +71,23 @@ const server = http.createServer((req, res) => {
   await page.waitForSelector('.fo-reply .fo-pick-list [data-act=pick]');
   await page.locator('.fo-reply .fo-pick-list [data-act=pick]').first().click();
   assert.strictEqual(await page.locator('.fo-reply .fo-draft .fo-chip').count(), 3);
-  assert.strictEqual(await page.locator('[data-role=link]').count(), 0, 'no separate link field');
+  // services: a plain drop-down, no search box
+  await page.click('.fo-reply [data-act=pick-kind][data-kind=services]');
+  assert.ok(await page.locator('.fo-reply .mc-search').isHidden(), 'services have no search box');
+  await page.selectOption('.fo-reply [data-role=service]', 'icu-abstracts.html');
+  assert.strictEqual(await page.locator('.fo-reply [data-role=service] option[value="icu-abstracts.html"]').count(), 0, 'a picked service leaves the list');
+  // saved questions: only the team's saved ones (seed saves three)
+  await page.click('.fo-reply [data-act=pick-kind][data-kind=questions]');
+  assert.strictEqual(await page.locator('.fo-reply .fo-pick-list [data-act=pick]').count(), 1, 'the typed words filter saved titles');
+  await page.fill('.fo-reply [data-role=pick]', '');
+  assert.strictEqual(await page.locator('.fo-reply .fo-pick-list [data-act=pick]').count(), 3);
+  await page.locator('.fo-reply .fo-pick-list [data-act=pick]').first().click();
+  assert.strictEqual(await page.locator('.fo-reply .fo-draft .fo-chip').count(), 5);
   await shot('picker');
+  assert.strictEqual(await page.locator('[data-role=link]').count(), 0, 'no separate link field');
   await page.click('.fo-reply button[type=submit]');
   await page.waitForSelector('.fo-answer');
-  assert.strictEqual(await page.locator('.fo-answer').last().locator('.fo-ref').count(), 3);
+  assert.strictEqual(await page.locator('.fo-answer').last().locator('.fo-ref').count(), 5);
   assert.strictEqual(await page.locator('.fo-post .fo-status').innerText(), 'Answered');
   assert.strictEqual(await page.locator('[data-act=accept]').count(), 0, 'only the asker or the team may accept');
   step('answered by a member, status Answered');

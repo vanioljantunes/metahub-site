@@ -162,7 +162,7 @@
     play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>',
     file: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
     link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
-    event: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    event: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>',
     question: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.5 8.5a2.5 2.5 0 0 1 4.8.9c0 1.6-2.3 2-2.3 3.1"/><path d="M12 15h.01"/></svg>',
     heart: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>',
     mark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
@@ -189,7 +189,7 @@
     return hits;
   }
   // one result in the attach search: tick to add, tick again to drop; several can be picked
-  function kindOf(r) { return r.type === 'lesson' ? 'videos' : r.type === 'file' ? 'files' : r.type === 'event' ? 'events' : 'questions'; }
+  function kindOf(r) { return r.type === 'lesson' ? 'videos' : r.type === 'file' ? 'files' : r.type === 'event' ? 'services' : 'questions'; }
   function pickThumb(r) {
     if (r.thumb) return '<span class="fo-thumb"><img src="' + esc(r.thumb) + '" alt="" loading="lazy"></span>';
     if (r.type === 'file') return '<span class="fo-thumb is-file">' + esc((r.title.match(/\.(\w{1,5})$/) || [, 'link'])[1].toUpperCase()) + '</span>';
@@ -283,14 +283,15 @@
   // the form part for links and screenshots (and, for admins answering, classes and files)
   // the attach part of a form: the Courses search (same box and switch) to tick classes, files, events or questions,
   // and screenshots. Links need no field: a link pasted in the text becomes clickable.
-  var KINDS = [['videos', 'Videos'], ['files', 'Files'], ['events', 'Events'], ['questions', 'Questions']], pickKind = 'videos';
+  var KINDS = [['videos', 'Videos'], ['files', 'Files'], ['services', 'Services'], ['questions', 'Saved questions']], pickKind = 'videos';
   function attachForm(withRefs) {
     return '<div class="fo-attach">' +
       (withRefs ? '<div class="fo-picker"><span class="fo-picker-label">Attach from MetaHub</span><div class="fo-picker-bar"><label class="mc-search">' + ICON.search +
-        '<span class="sr-only">Search classes, files, events and questions</span><input type="search" placeholder="Search, e.g. funnel plot, ICU, experts" data-role="pick" autocomplete="off"></label>' +
+        '<span class="sr-only">Search classes, files, events and questions</span><input type="search" placeholder="Search, e.g. funnel plot, heterogeneity" data-role="pick" autocomplete="off"></label>' +
         '<div class="mc-lang mc-kind" role="group" aria-label="Search in">' + KINDS.map(function (k) {
           return '<button type="button" data-act="pick-kind" data-kind="' + k[0] + '" aria-pressed="' + (pickKind === k[0]) + '">' + k[1] + '</button>';
-        }).join('') + '</div></div><ul class="fo-pick-list" role="listbox" aria-multiselectable="true"></ul></div>' : '') +
+        }).join('') + '</div><select class="fo-input fo-service" data-role="service" hidden aria-label="Service"></select></div>' +
+        '<ul class="fo-pick-list" role="listbox" aria-multiselectable="true"></ul></div>' : '') +
       '<div class="fo-attach-row"><label class="fo-btn fo-ghost fo-file">Add screenshot<input type="file" accept="image/*" multiple hidden data-act="shot"></label>' +
       '<span class="fo-or">or paste an image into the text. Links pasted in the text become clickable.</span></div>' +
       '<div class="fo-draft"></div></div>';
@@ -317,44 +318,13 @@
 
   // class and file picker (admin answers): the same index as the Courses search
   var pickIndex = null;
-  // programs: one entry each, pointing at its page; tags carry the words students use (EN + PT)
-  var PROGRAMS = [
-    ['Experts Program', 'expert-apply.html', 'experts expert program mentor mentoria application candidatura especialistas'],
-    ['MetaPeers', 'https://metapeers.metaanalysisacademy.com', 'metapeers peers community comunidade networking colleagues colegas'],
-    ['ICU Abstracts', 'icu-abstracts.html', 'icu abstracts uti dos abstracts abstract review revisão de resumo'],
-    ['Sprints and conferences', 'sprints.html#conferences', 'sprint supersprint conferences congress deadlines congresso prazos submission'],
-    ['Tutoring Sessions', 'tutoring.html', 'tutoring monitoria bilingual bilíngue live session sessão ao vivo'],
-    ['MetaWriters', 'metawriters.html', 'metawriters writing team paper submission escrita artigo'],
-    ['Monthly classes', 'monthly.html', 'monthly class event aula mensal evento mensal'],
-  ];
-  function eventDocs(cal) {
-    var docs = PROGRAMS.map(function (p) {
-      return { id: 'prog:' + p[1], title: p[0], tags: p[2].split(' '), domain: 'Program', rank: '',
-        ref: { type: 'event', id: 'prog:' + p[1], title: p[0], where: 'Program', href: p[1] } };
-    });
-    // dated events from the calendar: the last 30 days and everything ahead, one entry per title and date
-    var from = new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10), seen = {};
-    var TYPE = { tutoring: 'Tutoring session', icu: 'ICU Abstracts session', monthly: 'Monthly class', conference: 'Conference deadline', other: 'Event' };
-    var today = new Date().toISOString().slice(0, 10);
-    (cal.events || []).slice().sort(function (x, y) { // equal matches list the next session first, past ones last
-      var fx = x.date < today, fy = y.date < today;
-      return fx !== fy ? (fx ? 1 : -1) : fx ? (x.date < y.date ? 1 : -1) : (x.date < y.date ? -1 : 1);
-    }).forEach(function (e) {
-      var k = e.title + e.date; if (e.date < from || seen[k]) return; seen[k] = 1;
-      var day = new Date(e.date + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-      docs.push({ id: 'ev:' + k, title: e.title, tags: [TYPE[e.type] || 'event', e.type, e.category || ''], domain: TYPE[e.type] || 'Event', rank: '',
-        ref: { type: 'event', id: 'ev:' + k, title: e.title, where: (TYPE[e.type] || 'Event') + ' · ' + day + (e.time ? ', ' + e.time : ''), href: 'calendar.html' } });
-    });
-    (cal.sprints || []).forEach(function (sp) {
-      if ((sp.end || sp.start) < from) return;
-      docs.push({ id: 'sp:' + sp.title, title: sp.title, tags: ['sprint', 'conference', 'congress', 'deadline', sp.location || ''], domain: 'Sprint', rank: '',
-        ref: { type: 'event', id: 'sp:' + sp.title, title: sp.title, where: 'Sprint · abstract deadline ' + new Date(sp.deadline + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }), href: 'sprints.html#conferences' } });
-    });
-    return docs;
-  }
+  // services: a fixed list picked from a drop-down (no search); each points at its page
+  var SERVICES = [['ICU Abstracts', 'icu-abstracts.html'], ['Tutoring Sessions', 'tutoring.html'], ['Monthly classes', 'monthly.html'], ['MetaWriters', 'metawriters.html'],
+    ['Experts Program', 'expert-apply.html'], ['MetaPeers', 'https://metapeers.metaanalysisacademy.com'], ['Sprints and conferences', 'sprints.html#conferences']];
+  function serviceRef(sv) { return { type: 'event', id: 'svc:' + sv[1], title: sv[0], where: 'Service', href: sv[1] }; }
   function loadPicker() { // one index per kind, built once from the same files the Courses search uses
     if (pickIndex || !window.MetaSearch) return Promise.resolve();
-    return Promise.all(['assets/videos.json', 'assets/files.json', 'assets/calendar.json'].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); })).then(function (d) {
+    return Promise.all(['assets/videos.json', 'assets/files.json'].map(function (u) { return fetch(u).then(function (r) { return r.json(); }); })).then(function (d) {
       pickIndex = {
         videos: MetaSearch.build(d[0].map(function (v) {
           return { id: v.id, title: v.title, tags: v.tags, domain: v.sub, rank: v.module,
@@ -365,7 +335,6 @@
           return { id: f.id, title: f.name, tags: f.tags, domain: f.where, rank: f.source,
             ref: { type: 'file', id: f.id, title: name, where: f.source === 'Lesson' ? 'In lesson: ' + f.where : f.source + ' › ' + f.where, href: f.href } };
         })),
-        events: MetaSearch.build(eventDocs(d[2])),
       };
     });
   }
@@ -771,6 +740,10 @@
       var keep = /^#\/(t|u)\//.test(location.hash) ? location.hash : '#/';
       location.href = (e.target.value === 'admin' ? 'admin-forum.html' : 'forum.html') + keep;
     }
+    if (r === 'service' && e.target.value) {
+      var sv = SERVICES.find(function (x) { return x[1] === e.target.value; }), fm = e.target.closest('form');
+      draft.refs.push(serviceRef(sv)); drawDraft(fm); showPicks(fm.querySelector('[data-role=pick]'));
+    }
     if (r === 'me') { ME = { name: e.target.value, role: 'student' }; localStorage.setItem(ME_KEY, ME.name); paint(); } // new object: posts already made keep their author
     if (e.target.dataset.act === 'shot') { [].forEach.call(e.target.files, function (f) { addImage(f, e.target.closest('form')); }); e.target.value = ''; }
   });
@@ -792,19 +765,24 @@
     }
   });
   function showPicks(input) {
-    var list = input.closest('.fo-picker').querySelector('.fo-pick-list'), q = input.value.trim(), here = (location.hash.match(/^#\/t\/([\w-]+)/) || [])[1];
+    var box = input.closest('.fo-picker'), list = box.querySelector('.fo-pick-list'), q = input.value.trim(), here = (location.hash.match(/^#\/t\/([\w-]+)/) || [])[1];
+    var sel = box.querySelector('[data-role=service]'), svc = pickKind === 'services';
+    input.closest('.mc-search').hidden = svc; sel.hidden = !svc;
     function draw(hits) {
-      list.innerHTML = hits.slice(0, 8).map(function (h) { return pickRow(h.doc.ref, h.match); }).join('') || '<li class="fo-pick-none">Nothing matches. Try another word or switch Videos, Files, Events, Questions.</li>';
+      list.innerHTML = hits.slice(0, 8).map(function (h) { return pickRow(h.doc.ref, h.match); }).join('') || '<li class="fo-pick-none">Nothing matches. Try another word.</li>';
     }
-    if (!q) { // empty box: what is already ticked in this kind, and (admins) saved questions
-      var rows = draft.refs.filter(function (r) { return kindOf(r) === pickKind; });
-      if (pickKind === 'questions' && ADMIN) db.posts.forEach(function (p) {
-        if (isSaved(p.id) && !p.removed && p.id !== here && !rows.some(function (r) { return r.id === p.id; })) rows.push(questionRef(p));
-      });
-      list.innerHTML = rows.map(function (r) { return pickRow(r); }).join('');
+    if (svc) { // a plain drop-down; what is picked shows as chips below
+      sel.innerHTML = '<option value="">Choose a service to point to</option>' + SERVICES.filter(function (sv) { return !draft.refs.some(function (r) { return r.id === 'svc:' + sv[1]; }); })
+        .map(function (sv) { return '<option value="' + esc(sv[1]) + '">' + esc(sv[0]) + '</option>'; }).join('');
+      list.innerHTML = ''; return;
+    }
+    if (pickKind === 'questions') { // only the questions the team saved, as ready answers to point to; typing filters by title
+      var f = q.toLowerCase(), rows = db.posts.filter(function (p) { return isSaved(p.id) && !p.removed && p.id !== here && (!f || p.title.toLowerCase().indexOf(f) !== -1); });
+      list.innerHTML = rows.map(function (p) { return pickRow(questionRef(p)); }).join('') ||
+        '<li class="fo-pick-none">' + (f ? 'No saved question matches.' : 'No saved questions yet. The team saves a question from its page.') + '</li>';
       return;
     }
-    if (pickKind === 'questions') { if (window.MetaSearch) draw(questionHits(q, here)); return; }
+    if (!q) { list.innerHTML = draft.refs.filter(function (r) { return kindOf(r) === pickKind; }).map(function (r) { return pickRow(r); }).join(''); return; }
     loadPicker().then(function () {
       if (!pickIndex || input.value.trim() !== q) return;
       draw(pickIndex[pickKind].search(q, { limit: 8 }).filter(function (h) { return h.match >= 0.15; }));
