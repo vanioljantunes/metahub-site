@@ -28,7 +28,7 @@ textarea.fo-input { resize: vertical; line-height: 1.5; }
 .fo-toggle { display: inline-flex; gap: 7px; align-items: center; font-size: 13px; color: var(--mh-text-2); cursor: pointer; }
 .fo-toggle input { accent-color: var(--mh-accent); }
 .fo-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.fo-item a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 16px; border: 1px solid var(--mh-line); border-radius: 10px; background: var(--mh-card); color: inherit; text-decoration: none; }
+.fo-item a { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: center; padding: 14px 16px; border: 1px solid var(--mh-line); border-radius: 10px; background: var(--mh-card); color: inherit; text-decoration: none; }
 .fo-item a:hover { border-color: var(--mh-accent); }
 .fo-item h3 { margin: 6px 0 4px; font: 600 16px/1.35 Inter, sans-serif; }
 .fo-excerpt { margin: 0 0 8px; font-size: 13.5px; line-height: 1.5; color: var(--mh-text-2); }
@@ -154,3 +154,38 @@ textarea.fo-input { resize: vertical; line-height: 1.5; }
 .fo-save + .fo-actions { margin-left: 4px; }
 .fo-saved { color: #e0a33a; font-weight: 600; }
 .fo-pick-head { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--mh-text-2); padding: 4px 2px 0; }
+
+/* likes, replies, asker, profiles */
+.fo-foot { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.fo-like, .fo-reply-btn { font: 600 12.5px Inter, sans-serif; color: var(--mh-text-2); background: none; border: 1px solid var(--mh-line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+.fo-like:hover:not(:disabled), .fo-reply-btn:hover { color: var(--mh-text); background: var(--mh-hover); }
+.fo-like[aria-pressed="true"] { color: #e5527a; border-color: #e5527a; background: rgba(229, 82, 122, .1); }
+.fo-like:disabled { cursor: default; opacity: .7; }
+.fo-name { color: inherit; font-weight: 600; text-decoration: none; }
+.fo-name:hover { text-decoration: underline; }
+.fo-answer-top .fo-name { font-size: 14px; }
+.fo-asker { display: inline-flex; align-items: center; font: 700 11px Outfit, sans-serif; padding: 3px 8px; border-radius: 6px; background: rgba(224, 163, 58, .16); color: #e0a33a; }
+.fo-answer.is-asker, .fo-rep.is-asker { box-shadow: inset 4px 0 0 #e0a33a; }
+.fo-replies { margin: 10px 0 0 22px; display: grid; gap: 8px; }
+.fo-replies:empty { display: none; }
+.fo-rep { padding: 10px 14px; border: 1px solid var(--mh-line); border-radius: 10px; background: var(--mh-bg); }
+.fo-rep .fo-body { margin-top: 6px; font-size: 14px; }
+.fo-rep .fo-foot { margin-top: 8px; }
+.fo-rep .fo-avatar { width: 26px !important; height: 26px !important; font-size: 10.5px !important; }
+.fo-subreply { margin-top: 0; padding: 12px; gap: 8px; }
+.fo-profile { padding: 22px 24px; border: 1px solid var(--mh-line); border-radius: 12px; background: var(--mh-card); }
+.fo-profile-head { display: flex; align-items: center; gap: 18px; }
+.fo-profile-head h1 { font: 700 26px Inter, sans-serif; margin: 0 0 4px; }
+.fo-profile-head h1 small { font-size: 14px; font-weight: 500; color: var(--mh-text-2); }
+.fo-profile-head p { margin: 6px 0 0; color: var(--mh-text-2); font-size: 14px; }
+.fo-avatar-lg { width: 72px; height: 72px; font-size: 24px; }
+.fo-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+.fo-stats div { padding: 14px; border-radius: 10px; background: var(--mh-bg); border: 1px solid var(--mh-line); text-align: center; }
+.fo-stats b { display: block; font: 700 26px Inter, sans-serif; }
+.fo-stats span { font-size: 12.5px; color: var(--mh-text-2); }
+.fo-plist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fo-plist a { display: grid; gap: 4px; justify-items: start; padding: 10px 14px; border: 1px solid var(--mh-line); border-radius: 10px; color: inherit; text-decoration: none; }
+.fo-plist a:hover { border-color: var(--mh-accent); }
+.fo-plist b { font-size: 14px; font-weight: 600; }
+.fo-plist small { font-size: 12px; color: var(--mh-text-2); }
+@media (max-width: 767px) { .fo-replies { margin-left: 10px; } .fo-stats b { font-size: 20px; } }

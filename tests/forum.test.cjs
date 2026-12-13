@@ -37,3 +37,19 @@ const vids = new Set(require('../app/assets/videos.json').map(v => v.id));
 const files = new Set(require('../app/assets/files.json').map(f => f.id));
 seed.posts.flatMap(x => x.answers).flatMap(x => x.refs || []).forEach(r => assert.ok(r.type === 'lesson' ? vids.has(r.id) : files.has(r.id), 'missing ' + r.title));
 console.log('forum store: all checks pass');
+
+// likes: one per person, none on your own post; profiles never count anonymous posts in public
+const x = { author: { name: 'Lucas' } };
+assert.strictEqual(F.toggleLike(x, 'Lucas'), false);
+assert.strictEqual(F.toggleLike(x, 'Ana'), true);
+assert.strictEqual(F.toggleLike(x, 'Ana'), false);
+assert.deepStrictEqual(x.likes, []);
+const data = JSON.parse(JSON.stringify(seed));
+const lucas = F.profileStats(data, 'Lucas Ferreira', false);
+assert.deepStrictEqual([lucas.questions.length, lucas.answers.length, lucas.likes, lucas.since], [1, 1, 2, '2025-03-14']);
+const mariana = F.profileStats(data, 'Mariana Costa', false); // her only question is anonymous
+assert.strictEqual(mariana.questions.length, 0);
+assert.strictEqual(F.profileStats(data, 'Mariana Costa', true).questions.length, 1);
+const team = F.profileStats(data, 'MetaHub Team', false);
+assert.ok(team.answers.length === 4 && team.likes >= 10, 'team stats ' + JSON.stringify([team.answers.length, team.likes]));
+console.log('forum likes and profiles: all checks pass');

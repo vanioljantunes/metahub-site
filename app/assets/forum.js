@@ -25,7 +25,31 @@
   }
   function hasTeamAnswer(post) { return post.answers.some(function (a) { return !a.removed && a.author.role === 'admin'; }); }
   function safeUrl(u) { u = String(u || '').trim(); return /^https?:\/\/[^\s"<>]+$/i.test(u) ? u : ''; } // no javascript: links
-  var core = { edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl };
+  // likes: one per person, never on your own post
+  function toggleLike(item, name) {
+    if (item.author.name === name) return false;
+    var l = item.likes = item.likes || [], i = l.indexOf(name);
+    if (i === -1) l.push(name); else l.splice(i, 1);
+    return i === -1;
+  }
+  // what a profile shows. Anonymous posts never count in public, or the profile would reveal who asked.
+  function profileStats(data, name, asAdmin) {
+    var out = { questions: [], answers: [], likes: 0, since: (data.users && data.users[name] && data.users[name].since) || null };
+    function seen(item) { return !item.removed && item.author.name === name && (!item.anon || asAdmin); }
+    function stamp(item) { if (!out.since || item.at.slice(0, 10) < out.since) out.since = item.at.slice(0, 10); }
+    data.posts.forEach(function (p) {
+      if (seen(p)) { out.questions.push(p); out.likes += (p.likes || []).length; }
+      if (p.author.name === name) stamp(p);
+      p.answers.forEach(function (a) {
+        [a].concat(a.replies || []).forEach(function (x) {
+          if (x.author.name === name) stamp(x);
+          if (seen(x)) { out.answers.push({ item: x, post: p }); out.likes += (x.likes || []).length; }
+        });
+      });
+    });
+    return out;
+  }
+  var core = { edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats };
   if (typeof module !== 'undefined') { module.exports = core; return; }
 
   // ---------- page ----------
@@ -58,6 +82,18 @@
     var n = item.author.name, h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360;
     var ini = n.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
     return '<span class="fo-avatar' + (item.anon ? ' is-anon-admin' : '') + '" style="--h:' + h + '" aria-hidden="true">' + esc(ini) + '</span>';
+  }
+  function nameOf(item) { // the author's name as a profile link, or plain text when anonymous
+    var hidden = item.anon && !ADMIN && !mine(item);
+    return hidden ? '<span class="fo-anon">' + esc(who(item)) + '</span>' : '<a class="fo-name' + (item.anon ? ' fo-anon' : '') + '" href="#/u/' + encodeURIComponent(item.author.name) + '">' + esc(who(item)) + '</a>';
+  }
+  function likeBtn(item) {
+    var n = (item.likes || []).length, own = item.author.name === ME.name, on = (item.likes || []).indexOf(ME.name) !== -1;
+    return '<button type="button" class="fo-like" data-act="like" aria-pressed="' + on + '"' + (own ? ' disabled title="You cannot like your own post"' : ' title="Like"') + '>♥ <span>' + n + '</span></button>';
+  }
+  function badges(item, p) { // MetaHub team, and the person who asked this question
+    return (item.author.role === 'admin' ? '<span class="fo-badge">' + ICON.check + 'MetaHub team</span>' : '') +
+      (item !== p && item.author.name === p.author.name && item.author.role === p.author.role ? '<span class="fo-asker">Asker</span>' : '');
   }
   function who(item) { return item.anon && mine(item) ? 'You (anonymous)' : authorLabel(item, ADMIN); }
 
@@ -253,7 +289,7 @@
           '<p class="fo-meta">Removed by ' + esc(p.removed.by) + ' · ' + when(p.removed.at) + '</p></a></li>';
         return '<li class="fo-item' + (team ? ' is-answered' : '') + '"><a href="#/t/' + p.id + '">' + avatar(p) + '<div class="fo-item-main"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' +
           '<h3>' + esc(p.title) + '</h3><p class="fo-excerpt">' + esc(p.body.slice(0, 160)) + (p.body.length > 160 ? '…' : '') + '</p>' +
-          '<p class="fo-meta"><span>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span><span>' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' +
+          '<p class="fo-meta"><span>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span><span>' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' + ((p.likes || []).length ? '<span>♥ ' + p.likes.length + '</span>' : '') +
           (team ? '<span class="fo-team">' + ICON.check + 'Answered by MetaHub</span>' : '<span class="fo-wait">No team answer yet</span>') +
           (ADMIN && isSaved(p.id) ? '<span class="fo-saved">★ Saved</span>' : '') +
           ((p.shots || []).length + (p.links || []).length ? '<span>' + ICON.link + ((p.shots || []).length + (p.links || []).length) + '</span>' : '') + '</p></div></a></li>';
@@ -268,16 +304,26 @@
       '<div class="fo-post-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' +
       (ADMIN ? '<button type="button" class="fo-save" data-act="save" aria-pressed="' + isSaved(p.id) + '">' + (isSaved(p.id) ? '★ Saved' : '☆ Save') + '</button>' : '') + actions(p) + '</div>' +
       (p.removed ? removedBox(p, 'question') : '<h1>' + esc(p.title) + '</h1>' +
-        '<p class="fo-meta fo-byline">' + avatar(p) + '<span' + (p.anon ? ' class="fo-anon"' : '') + '>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span></p>' +
-        '<div class="fo-body">' + text(p.body) + '</div>' + attachments(p) + changeNote(p)) + '</article>';
+        '<p class="fo-meta fo-byline">' + avatar(p) + nameOf(p) + '<span class="fo-asker">Asker</span><span>' + when(p.at) + '</span></p>' +
+        '<div class="fo-body">' + text(p.body) + '</div>' + attachments(p) + '<div class="fo-foot">' + likeBtn(p) + '</div>' + changeNote(p)) + '</article>';
+    function replyHtml(r, a) { // one level only: a reply to a reply lands in the same list
+      var box = '<div class="fo-rep' + (r.author.name === p.author.name && r.author.role === p.author.role ? ' is-asker' : '') + '" data-kind="reply" data-id="' + r.id + '" data-aid="' + a.id + '">';
+      if (r.removed) return box + removedBox(r, 'reply') + '</div>';
+      return box + '<div class="fo-answer-top">' + avatar(r) + nameOf(r) + badges(r, p) + '<span class="fo-when">' + when(r.at) + '</span>' + actions(r) + '</div>' +
+        '<div class="fo-body">' + text(r.body) + '</div>' + attachments(r) +
+        '<div class="fo-foot">' + likeBtn(r) + (p.removed ? '' : '<button type="button" class="fo-reply-btn" data-act="reply-open" data-to="' + esc(r.anon && !ADMIN ? '' : r.author.name) + '">Reply</button>') + '</div>' + changeNote(r) + '</div>';
+    }
     var answers = p.answers.map(function (a) {
-      if (a.removed && !ADMIN) return '<div class="fo-answer" data-kind="answer" data-id="' + a.id + '">' + removedBox(a, 'answer') + '</div>';
-      var team = a.author.role === 'admin';
-      return '<div class="fo-answer' + (team ? ' is-team' : '') + '" data-kind="answer" data-id="' + a.id + '">' +
+      var thread = '<div class="fo-replies">' + (a.replies || []).map(function (r) { return replyHtml(r, a); }).join('') + '</div>';
+      if (a.removed && !ADMIN) return '<div class="fo-answer" data-kind="answer" data-id="' + a.id + '">' + removedBox(a, 'answer') + thread + '</div>';
+      var team = a.author.role === 'admin', asker = a.author.name === p.author.name && a.author.role === p.author.role;
+      return '<div class="fo-answer' + (team ? ' is-team' : '') + (asker ? ' is-asker' : '') + '" data-kind="answer" data-id="' + a.id + '">' +
         (a.removed ? removedBox(a, 'answer') :
-          '<div class="fo-answer-top">' + avatar(a) + '<b>' + esc(a.author.name) + '</b>' + (team ? '<span class="fo-badge">' + ICON.check + 'MetaHub team</span>' : '') +
+          '<div class="fo-answer-top">' + avatar(a) + nameOf(a) + badges(a, p) +
           '<span class="fo-when">' + when(a.at) + '</span>' + actions(a) + '</div>' +
-          '<div class="fo-body">' + text(a.body) + '</div>' + attachments(a) + changeNote(a)) + '</div>';
+          '<div class="fo-body">' + text(a.body) + '</div>' + attachments(a) +
+          '<div class="fo-foot">' + likeBtn(a) + (p.removed ? '' : '<button type="button" class="fo-reply-btn" data-act="reply-open">Reply</button>') + '</div>' + changeNote(a)) +
+        thread + '</div>';
     }).join('');
     var live = p.answers.filter(function (a) { return !a.removed; }).length;
     root.innerHTML = (ADMIN ? '<nav class="fo-crumb"><span>Admin</span><span>/</span><a href="#/">Forum</a></nav>' : '') +
@@ -320,9 +366,31 @@
       '<form class="fo-cat-add" data-kind="cat-add"><input class="fo-input" required placeholder="New category, e.g. Network meta-analysis"><button type="submit" class="fo-btn">Add category</button></form>';
   }
 
+  function profileView(name) {
+    var st = profileStats(db, name, ADMIN), team = name === 'MetaHub Team';
+    var since = st.since ? new Date(st.since + 'T12:00:00') : null;
+    var days = since ? Math.max(0, Math.round((Date.now() - since) / 864e5)) : 0;
+    var span = days >= 365 ? Math.floor(days / 365) + (days >= 730 ? ' years' : ' year') : days >= 60 ? Math.floor(days / 30) + ' months' : days + ' days';
+    var probe = { author: { name: name, role: team ? 'admin' : 'student' } };
+    root.innerHTML = (ADMIN ? '<nav class="fo-crumb"><span>Admin</span><span>/</span><a href="#/">Forum</a></nav>' : '') +
+      '<a class="fo-back" href="#/">' + ICON.back + 'All questions</a>' +
+      '<section class="fo-profile"><div class="fo-profile-head">' + avatar(probe).replace('fo-avatar', 'fo-avatar fo-avatar-lg') +
+      '<div><h1>' + esc(name) + (name === ME.name ? ' <small>(you)</small>' : '') + '</h1>' + (team ? '<span class="fo-badge">' + ICON.check + 'MetaHub team</span>' : '') +
+      '<p>' + (since ? 'On MetaHub since ' + since.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' · ' + span : 'New on MetaHub') + '</p></div></div>' +
+      '<div class="fo-stats"><div><b>' + st.questions.length + '</b><span>Questions asked</span></div><div><b>' + st.answers.length + '</b><span>Answers and replies</span></div>' +
+      '<div><b>♥ ' + st.likes + '</b><span>Likes received</span></div></div></section>' +
+      '<h2 class="fo-count">Questions</h2><ul class="fo-plist">' + (st.questions.map(function (q) {
+        return '<li><a href="#/t/' + q.id + '"><span class="fo-pill">' + esc(cat(q.cat).name) + '</span><b>' + esc(q.title) + '</b><small>' + when(q.at) + ' · ♥ ' + (q.likes || []).length + '</small></a></li>';
+      }).join('') || '<li class="fo-pick-none">No public questions yet.</li>') + '</ul>' +
+      '<h2 class="fo-count">Answers and replies</h2><ul class="fo-plist">' + (st.answers.map(function (x) {
+        return '<li><a href="#/t/' + x.post.id + '"><b>' + esc(x.item.body.slice(0, 120)) + (x.item.body.length > 120 ? '…' : '') + '</b><small>On “' + esc(x.post.title) + '” · ' + when(x.item.at) + ' · ♥ ' + (x.item.likes || []).length + '</small></a></li>';
+      }).join('') || '<li class="fo-pick-none">No answers yet.</li>') + '</ul>';
+  }
+
   function route() {
     var h = location.hash, m;
     if ((m = h.match(/^#\/t\/([\w-]+)/))) threadView(m[1]);
+    else if ((m = h.match(/^#\/u\/(.+)$/))) profileView(decodeURIComponent(m[1]));
     else if (h === '#/ask') askView();
     else if (h === '#/cats' && ADMIN) catsView();
     else listView();
@@ -334,7 +402,12 @@
     var box = el.closest('[data-kind]'), p = post((location.hash.match(/^#\/t\/([\w-]+)/) || [])[1]);
     if (!box || !p) return null;
     if (box.dataset.kind === 'edit') box = box.parentNode.closest('[data-kind]') || box;
-    return box.dataset.kind === 'post' ? { item: p, what: 'question', post: p } : { item: p.answers.find(function (a) { return a.id === box.dataset.id; }), what: 'answer', post: p };
+    if (box.dataset.kind === 'post') return { item: p, what: 'question', post: p };
+    if (box.dataset.kind === 'reply') {
+      var ans = p.answers.find(function (a) { return a.id === box.dataset.aid; });
+      return { item: ans.replies.find(function (r) { return r.id === box.dataset.id; }), what: 'reply', post: p, answer: ans };
+    }
+    return { item: p.answers.find(function (a) { return a.id === box.dataset.id; }), what: 'answer', post: p };
   }
   root.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
@@ -371,6 +444,21 @@
       box.innerHTML = ''; box.appendChild(f); f.querySelector('textarea').focus();
     }
     else if (act === 'cancel') route();
+    else if (act === 'like' && (hit = itemOf(b))) {
+      toggleLike(hit.item, ME.name); save();
+      b.setAttribute('aria-pressed', String((hit.item.likes || []).indexOf(ME.name) !== -1)); b.querySelector('span').textContent = (hit.item.likes || []).length;
+    }
+    else if (act === 'reply-open') {
+      var ansBox = b.closest('.fo-answer'), holder = ansBox.querySelector('.fo-replies'), old = holder.querySelector('.fo-subreply');
+      if (old) old.remove();
+      var rf = document.createElement('form'); rf.className = 'fo-form fo-subreply'; rf.dataset.kind = 'subreply'; rf.dataset.aid = ansBox.dataset.id;
+      rf.innerHTML = '<textarea class="fo-input" rows="3" required placeholder="Write a reply"></textarea>' +
+        '<div class="fo-submit"><button type="button" class="fo-btn fo-ghost" data-act="reply-close">Cancel</button><button type="submit" class="fo-btn">Reply</button></div>';
+      holder.appendChild(rf);
+      var ta = rf.querySelector('textarea'); if (b.dataset.to) ta.value = '@' + b.dataset.to + ' ';
+      ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length);
+    }
+    else if (act === 'reply-close') b.closest('form').remove();
     else if (act === 'save') {
       var sid = (location.hash.match(/^#\/t\/([\w-]+)/) || [])[1], list = db.saved = db.saved || [], at = list.indexOf(sid);
       if (at === -1) list.push(sid); else list.splice(at, 1);
@@ -425,9 +513,15 @@
         title: f.querySelector('[data-role=title]').value.trim(), body: f.querySelector('textarea').value.trim(), refs: draft.refs, links: draft.links, shots: draft.shots, answers: [] };
       db.posts.push(p); if (save()) location.hash = '#/t/' + p.id; else db.posts.pop();
     }
+    if (kind === 'subreply') {
+      var p3 = post(location.hash.match(/^#\/t\/([\w-]+)/)[1]), a3 = p3.answers.find(function (a) { return a.id === f.dataset.aid; });
+      var r3 = { id: uid('r'), at: now(), author: ME, anon: !!(p3.anon && mine(p3)), body: f.querySelector('textarea').value.trim() };
+      (a3.replies = a3.replies || []).push(r3);
+      if (save()) threadView(p3.id); else a3.replies.pop();
+    }
     if (kind === 'reply') {
       var p2 = post(location.hash.match(/^#\/t\/([\w-]+)/)[1]);
-      p2.answers.push({ id: uid('a'), at: now(), author: ME, body: f.querySelector('textarea').value.trim(), refs: draft.refs, links: draft.links, shots: draft.shots });
+      p2.answers.push({ id: uid('a'), at: now(), author: ME, anon: !!(p2.anon && mine(p2)), body: f.querySelector('textarea').value.trim(), refs: draft.refs, links: draft.links, shots: draft.shots });
       if (save()) threadView(p2.id); else p2.answers.pop();
     }
     if (kind === 'edit' && (hit = itemOf(f))) {
@@ -445,7 +539,10 @@
 
   var saved = null;
   try { saved = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (err) { saved = null; }
-  (saved ? Promise.resolve(saved) : fetch('assets/forum-seed.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })).then(function (d) {
-    db = d; if (!saved) save(); route();
+  fetch('assets/forum-seed.json', { cache: 'no-cache' }).then(function (r) { return r.json(); }).then(function (seed) {
+    db = saved || seed;
+    db.users = db.users || {}; // member-since dates come from the platform; the seed carries them for the prototype
+    Object.keys(seed.users || {}).forEach(function (n) { if (!db.users[n]) db.users[n] = seed.users[n]; });
+    save(); route();
   });
 })();
