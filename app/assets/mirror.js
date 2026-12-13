@@ -1,26 +1,7 @@
 // Restores the bits of behaviour the React app owned, for the static mirror.
 (function () {
   var GROUPS = {"MetaWriters": "<div id=\":r0:\" class=\"mh-nav-children\"><a class=\"mh-nav-child \" href=\"metawriters.html\">About</a><a class=\"mh-nav-child \" href=\"metawriters-submit.html\">Submit a paper</a><a class=\"mh-nav-child \" href=\"metawriters-my-papers.html\">My submissions</a><a class=\"mh-nav-child \" href=\"https://metahub.metaanalysisacademy.com/metawriters/team\">Team workspace</a></div>", "Conferences": "<div id=\":r1:\" class=\"mh-nav-children\"><a class=\"mh-nav-child \" href=\"sprints.html#program\">About</a><a class=\"mh-nav-child \" href=\"sprints.html#conferences\">Conferences &amp; deadlines</a></div>", "Experts Program": "<div id=\":r2:\" class=\"mh-nav-children\"><a class=\"mh-nav-child \" href=\"expert-apply.html#program\">Program</a><a class=\"mh-nav-child \" href=\"expert-apply.html#applications\">My applications</a></div>"};
-  // one MetaRank entry: the hub (discover-rank.html) holds the assessment and links to the videos
-  var page = location.pathname.split('/').pop();
-  document.querySelectorAll('a.mh-nav-item[href="discover-rank.html"]').forEach(function (a) { a.remove(); });
-  document.querySelectorAll('a.mh-nav-item[href="metarank.html"]').forEach(function (a) {
-    a.href = 'discover-rank.html'; a.setAttribute('aria-label', 'MetaRank'); a.querySelector('span').textContent = 'MetaRank';
-    var on = page === 'discover-rank.html' || page === 'metarank.html';
-    a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page');
-  });
-  // Forum: side bar entry under MetaRank (cloned from Calendar for its markup), admin rail entry under Communication
-  document.querySelectorAll('a.mh-nav-item[href="calendar.html"]').forEach(function (cal) {
-    var f = cal.cloneNode(true);
-    f.href = 'forum.html'; f.setAttribute('aria-label', 'Forum'); f.querySelector('span').textContent = 'Forum';
-    f.querySelector('svg').innerHTML = '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path><path d="M8 9h8"></path><path d="M8 13h5"></path>';
-    f.classList.toggle('active', page === 'forum.html'); if (page === 'forum.html') f.setAttribute('aria-current', 'page'); else f.removeAttribute('aria-current');
-    (cal.parentNode.querySelector('a.mh-nav-item[href="discover-rank.html"]') || cal).after(f); // right under MetaRank
-  });
-  var survey = document.querySelector('a.ad-rail-item[href="admin-survey.html"]');
-  if (survey) {
-    survey.insertAdjacentHTML('afterend', '<a class="ad-rail-item' + (page === 'admin-forum.html' ? ' is-current" aria-current="page"' : '"') + ' href="admin-forum.html">Forum</a>');
-  }
+  // MetaRank and Forum side bar items are written into the pages by tools/bake_nav.py (no runtime patch: it flashed)
   // sidebar groups (MetaWriters, Conferences, Experts Program, Admin)
   document.querySelectorAll('.mh-nav-group > button').forEach(function (b) {
     var name = b.textContent.trim(), kids = GROUPS[name];
