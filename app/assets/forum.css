@@ -356,3 +356,12 @@ a.fo-save { text-decoration: none; }
 @media (max-width: 1100px) { .fo-board { grid-template-columns: 1fr; } }
 .fo-rdlog li.fo-bd-team { padding: 6px 14px; }
 .fo-bd-team .fo-input { padding: 6px 9px; }
+
+/* card top row: category, status, answers, MetaHub answered; open blue, answered green */
+.fo-item-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.fo-item-top .fo-count-a { font-size: 12px; color: var(--mh-text-2); }
+.fo-item-top .fo-team { font-size: 12px; }
+.fo-item h3 { margin-top: 8px; }
+.fo-status.is-open { --c: #4a86d9; border-color: color-mix(in srgb, #4a86d9 45%, transparent); }
+.fo-status.is-answered { --c: #2f9e6b; border-color: color-mix(in srgb, #2f9e6b 45%, transparent); }
+.fo-closed-head { margin-top: 28px; }

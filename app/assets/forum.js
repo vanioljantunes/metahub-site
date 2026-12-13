@@ -57,6 +57,13 @@
     if (p.accepted && p.answers.some(function (a) { return a.id === p.accepted && !a.removed; })) return 'accepted';
     return p.answers.some(function (a) { return !a.removed; }) ? 'answered' : 'open';
   }
+  // last activity on a thread: the question, any answer or reply, or a status change
+  function lastActivity(p) {
+    var t = p.at;
+    p.answers.forEach(function (a) { if (a.at > t) t = a.at; (a.replies || []).forEach(function (r) { if (r.at > t) t = r.at; }); });
+    (p.log || []).forEach(function (e) { if (e.at > t) t = e.at; });
+    return t;
+  }
   function logEvent(p, by, act, extra) { var e = { at: now(), by: by, act: act }; if (extra) e.answer = extra; (p.log = p.log || []).push(e); }
   function canDecide(p, me) { return me.role === 'admin' || (p.author.role === me.role && p.author.name === me.name); } // the asker or the team
   function accept(p, aid, by) { p.accepted = p.accepted === aid ? null : aid; logEvent(p, by, p.accepted ? 'accepted' : 'unaccepted', aid); }
@@ -170,7 +177,7 @@
     it[part].url = u; it[part].at = now(); it[part].by = by; return '';
   }
   var core = { boardAdd: boardAdd, boardStatus: boardStatus, boardAssign: boardAssign, boardLink: boardLink, redditUrl: redditUrl, importReddit: importReddit, publishReddit: publishReddit, rejectReddit: rejectReddit, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
-    status: status, canDecide: canDecide, accept: accept, setClosed: setClosed, paperCheck: paperCheck, reputation: reputation, report: report, resolve: resolve, warn: warn, setPaused: setPaused, memberRows: memberRows };
+    lastActivity: lastActivity, status: status, canDecide: canDecide, accept: accept, setClosed: setClosed, paperCheck: paperCheck, reputation: reputation, report: report, resolve: resolve, warn: warn, setPaused: setPaused, memberRows: memberRows };
   if (typeof module !== 'undefined') { module.exports = core; return; }
 
   // ---------- page ----------
@@ -445,7 +452,7 @@
       if (filter.saved && !isSaved(p.id)) return false;
       if (filter.status !== 'all' && (p.removed || status(p) !== filter.status)) return false;
       return !q || (p.title + ' ' + p.body).toLowerCase().indexOf(q) !== -1;
-    }).sort(function (a, b) { return b.at < a.at ? -1 : 1; });
+    }).sort(function (a, b) { return new Date(lastActivity(b)) - new Date(lastActivity(a)); }); // last activity first
     var live = db.posts.filter(function (p) { return !p.removed; });
     var waiting = live.filter(function (p) { return !hasTeamAnswer(p) && !p.closed; }).length;
     var open = live.filter(function (p) { return status(p) === 'open'; }).sort(function (a, b) { return a.at < b.at ? -1 : 1; });
@@ -467,17 +474,25 @@
       (ADMIN ? '<label class="fo-toggle"><input type="checkbox" data-role="open"' + (filter.open ? ' checked' : '') + '> Needs a MetaHub answer</label>' +
         '<label class="fo-toggle"><input type="checkbox" data-role="saved"' + (filter.saved ? ' checked' : '') + '> Saved</label>' +
         '<label class="fo-toggle"><input type="checkbox" data-role="removed"' + (filter.removed ? ' checked' : '') + '> Show removed</label>' : '') + '</div></div>' +
-      '<ul class="fo-list">' + (shown.map(function (p) {
-        var answers = p.answers.filter(function (a) { return !a.removed; }).length, team = hasTeamAnswer(p);
-        if (p.removed) return '<li class="fo-item is-removed"><a href="#/t/' + p.id + '"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span><h3>' + (ADMIN ? esc(p.title) : 'Removed question') + '</h3>' +
-          '<p class="fo-meta">Removed by ' + esc(p.removed.by) + ' · ' + when(p.removed.at) + '</p></a></li>';
-        return '<li class="fo-item' + (team ? ' is-answered' : '') + '"><a href="#/t/' + p.id + '">' + avatar(p) + '<div class="fo-item-main"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' +
-          '<h3>' + esc(p.title) + '</h3><p class="fo-excerpt">' + esc(p.body.slice(0, 160)) + (p.body.length > 160 ? '…' : '') + '</p>' +
-          '<p class="fo-meta"><span>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span><span>' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' + ((p.likes || []).length ? '<span>' + ICON.heart + p.likes.length + '</span>' : '') +
-          statusPill(p) + (team ? '<span class="fo-team">' + ICON.check + 'MetaHub answered</span>' : '') +
-          (ADMIN && isSaved(p.id) ? '<span class="fo-saved">' + ICON.mark + 'Saved</span>' : '') +
-          ((p.shots || []).length + (p.links || []).length ? '<span>' + ICON.link + ((p.shots || []).length + (p.links || []).length) + '</span>' : '') + '</p></div></a></li>';
-      }).join('') || '<li class="fo-empty">No question here yet.</li>') + '</ul>';
+      listHtml(shown);
+  }
+  // closed threads go in their own section under the others (when no single status is picked)
+  function listHtml(shown) {
+    function card(p) {
+      var answers = p.answers.filter(function (a) { return !a.removed; }).length, team = hasTeamAnswer(p);
+      if (p.removed) return '<li class="fo-item is-removed"><a href="#/t/' + p.id + '"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span><h3>' + (ADMIN ? esc(p.title) : 'Removed question') + '</h3>' +
+        '<p class="fo-meta">Removed by ' + esc(p.removed.by) + ' · ' + when(p.removed.at) + '</p></a></li>';
+      return '<li class="fo-item' + (team ? ' is-answered' : '') + '"><a href="#/t/' + p.id + '">' + avatar(p) + '<div class="fo-item-main">' +
+        '<div class="fo-item-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' + statusPill(p) +
+        '<span class="fo-count-a">' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' + (team ? '<span class="fo-team">' + ICON.check + 'MetaHub answered</span>' : '') + '</div>' +
+        '<h3>' + esc(p.title) + '</h3><p class="fo-excerpt">' + esc(p.body.slice(0, 160)) + (p.body.length > 160 ? '…' : '') + '</p>' +
+        '<p class="fo-meta"><span>' + esc(who(p)) + '</span><span>Last activity ' + when(lastActivity(p)) + '</span>' + ((p.likes || []).length ? '<span>' + ICON.heart + p.likes.length + '</span>' : '') +
+        (ADMIN && isSaved(p.id) ? '<span class="fo-saved">' + ICON.mark + 'Saved</span>' : '') +
+        ((p.shots || []).length + (p.links || []).length ? '<span>' + ICON.link + ((p.shots || []).length + (p.links || []).length) + '</span>' : '') + '</p></div></a></li>';
+    }
+    var split = filter.status === 'all', rest = split ? shown.filter(function (p) { return !p.closed || p.removed; }) : shown, closed = split ? shown.filter(function (p) { return p.closed && !p.removed; }) : [];
+    return '<ul class="fo-list">' + (rest.map(card).join('') || '<li class="fo-empty">No question here yet.</li>') + '</ul>' +
+      (closed.length ? '<h2 class="fo-count fo-closed-head">Closed <small>' + closed.length + '</small></h2><ul class="fo-list">' + closed.map(card).join('') + '</ul>' : '');
   }
 
   function statusLog(p) { // who changed the status and when, oldest first

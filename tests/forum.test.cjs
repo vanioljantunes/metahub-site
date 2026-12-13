@@ -140,3 +140,9 @@ assert.strictEqual(F.boardStatus(it), 'answer');
 F.boardLink(it, 'a', 'https://www.reddit.com/r/x/comments/abc/q/c1', 'Rafael');
 assert.strictEqual(F.boardStatus(it), 'done');
 console.log('forum reddit board: all checks pass');
+
+// last activity: newest of question, answers, replies and status changes
+const la = JSON.parse(JSON.stringify(seed)).posts.find(x => x.id === 'p1');
+const newest = [la.at].concat(la.answers.map(a => a.at), la.answers.flatMap(a => (a.replies || []).map(r => r.at)), (la.log || []).map(e => e.at)).sort().pop();
+assert.strictEqual(F.lastActivity(la), newest);
+console.log('forum last activity: all checks pass');

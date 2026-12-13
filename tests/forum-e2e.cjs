@@ -102,6 +102,11 @@ const server = http.createServer((req, res) => {
   assert.strictEqual(await page.locator('.fo-post .fo-status').innerText(), 'Closed');
   assert.strictEqual(await page.locator('.fo-reply').count(), 0, 'closed threads take no answers');
   step('asker closed the thread');
+  await page.goto(base + 'forum.html#/');
+  await page.waitForSelector('.fo-closed-head');
+  assert.ok(/How do I pool hazard ratios/.test(await page.locator('.fo-closed-head + .fo-list').innerText()), 'closed threads sit in their own section');
+  assert.ok(/Random or fixed/.test(await page.locator('.fo-list').first().locator('.fo-item').last().innerText()), 'oldest activity last');
+  await shot('list-closed');
 
   // 5. Camila reports Julia's paper request (a second report on the seed one)
   await as('Camila Duarte');
