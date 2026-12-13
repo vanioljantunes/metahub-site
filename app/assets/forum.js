@@ -50,6 +50,15 @@
   function post(id) { return db.posts.find(function (p) { return p.id === id; }); }
   function mine(item) { return !ADMIN && item.author.role === 'student' && item.author.name === ME.name; }
   function canEdit(item) { return ADMIN || mine(item); }
+  // profile circle: initials in a colour picked from the name; "?" for an anonymous asker (admins still see initials)
+  function avatar(item) {
+    var team = item.author.role === 'admin', hidden = item.anon && !ADMIN && !mine(item);
+    if (team) return '<span class="fo-avatar is-team" aria-hidden="true">MH</span>';
+    if (hidden) return '<span class="fo-avatar is-anon" aria-hidden="true">?</span>';
+    var n = item.author.name, h = 0; for (var i = 0; i < n.length; i++) h = (h * 31 + n.charCodeAt(i)) % 360;
+    var ini = n.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase();
+    return '<span class="fo-avatar' + (item.anon ? ' is-anon-admin' : '') + '" style="--h:' + h + '" aria-hidden="true">' + esc(ini) + '</span>';
+  }
   function who(item) { return item.anon && mine(item) ? 'You (anonymous)' : authorLabel(item, ADMIN); }
 
   var ICON = {
@@ -172,17 +181,17 @@
         return '<button type="button" data-act="cat" data-id="' + id + '" aria-pressed="' + (filter.cat === id) + '">' + (id === 'all' ? 'All' : esc(cat(id).name)) + ' <small>' + n + '</small></button>';
       }).join('') + '</div>' +
       '<div class="fo-tools"><input type="search" class="fo-input" placeholder="Search questions" value="' + esc(filter.q) + '" data-role="q">' +
-      '<label class="fo-toggle"><input type="checkbox" data-role="open"' + (filter.open ? ' checked' : '') + '> Waiting for MetaHub</label>' +
+      '<label class="fo-toggle"><input type="checkbox" data-role="open"' + (filter.open ? ' checked' : '') + '> No team answer yet</label>' +
       (ADMIN ? '<label class="fo-toggle"><input type="checkbox" data-role="removed"' + (filter.removed ? ' checked' : '') + '> Show removed</label>' : '') + '</div></div>' +
       '<ul class="fo-list">' + (shown.map(function (p) {
         var answers = p.answers.filter(function (a) { return !a.removed; }).length, team = hasTeamAnswer(p);
         if (p.removed) return '<li class="fo-item is-removed"><a href="#/t/' + p.id + '"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span><h3>' + (ADMIN ? esc(p.title) : 'Removed question') + '</h3>' +
           '<p class="fo-meta">Removed by ' + esc(p.removed.by) + ' · ' + when(p.removed.at) + '</p></a></li>';
-        return '<li class="fo-item' + (team ? ' is-answered' : '') + '"><a href="#/t/' + p.id + '"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' +
+        return '<li class="fo-item' + (team ? ' is-answered' : '') + '"><a href="#/t/' + p.id + '">' + avatar(p) + '<div class="fo-item-main"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' +
           '<h3>' + esc(p.title) + '</h3><p class="fo-excerpt">' + esc(p.body.slice(0, 160)) + (p.body.length > 160 ? '…' : '') + '</p>' +
           '<p class="fo-meta"><span>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span><span>' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' +
-          (team ? '<span class="fo-team">' + ICON.check + 'Answered by MetaHub</span>' : '<span class="fo-wait">Waiting for MetaHub</span>') +
-          ((p.shots || []).length + (p.links || []).length ? '<span>' + ICON.link + ((p.shots || []).length + (p.links || []).length) + '</span>' : '') + '</p></a></li>';
+          (team ? '<span class="fo-team">' + ICON.check + 'Answered by MetaHub</span>' : '<span class="fo-wait">No team answer yet</span>') +
+          ((p.shots || []).length + (p.links || []).length ? '<span>' + ICON.link + ((p.shots || []).length + (p.links || []).length) + '</span>' : '') + '</p></div></a></li>';
       }).join('') || '<li class="fo-empty">No question here yet.</li>') + '</ul>';
   }
 
@@ -193,14 +202,14 @@
       '<article class="fo-post" data-kind="post" data-id="' + p.id + '">' +
       '<div class="fo-post-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' + actions(p) + '</div>' +
       (p.removed ? removedBox(p, 'question') : '<h1>' + esc(p.title) + '</h1>' +
-        '<p class="fo-meta"><span' + (p.anon ? ' class="fo-anon"' : '') + '>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span></p>' +
+        '<p class="fo-meta fo-byline">' + avatar(p) + '<span' + (p.anon ? ' class="fo-anon"' : '') + '>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span></p>' +
         '<div class="fo-body">' + text(p.body) + '</div>' + attachments(p) + changeNote(p)) + '</article>';
     var answers = p.answers.map(function (a) {
       if (a.removed && !ADMIN) return '<div class="fo-answer" data-kind="answer" data-id="' + a.id + '">' + removedBox(a, 'answer') + '</div>';
       var team = a.author.role === 'admin';
       return '<div class="fo-answer' + (team ? ' is-team' : '') + '" data-kind="answer" data-id="' + a.id + '">' +
         (a.removed ? removedBox(a, 'answer') :
-          '<div class="fo-answer-top"><b>' + esc(a.author.name) + '</b>' + (team ? '<span class="fo-badge">' + ICON.check + 'MetaHub team</span>' : '') +
+          '<div class="fo-answer-top">' + avatar(a) + '<b>' + esc(a.author.name) + '</b>' + (team ? '<span class="fo-badge">' + ICON.check + 'MetaHub team</span>' : '') +
           '<span class="fo-when">' + when(a.at) + '</span>' + actions(a) + '</div>' +
           '<div class="fo-body">' + text(a.body) + '</div>' + attachments(a) + changeNote(a)) + '</div>';
     }).join('');
