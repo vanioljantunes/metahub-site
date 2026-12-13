@@ -449,3 +449,16 @@ a.fo-save { text-decoration: none; }
 .fo-bd-steps .fo-btn { justify-self: start; padding: 7px 12px; }
 .fo-bd-detail > .fo-toggle { font-weight: 600; }
 @media (max-width: 900px) { .fo-bd-steps { grid-template-columns: 1fr; } .fo-load li { grid-template-columns: 32px 1fr 60px; } .fo-load .fo-bar, .fo-next { grid-column: 2 / -1; } }
+
+/* rating a closed thread */
+.fo-rate { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; padding: 12px 16px; border: 1px solid var(--mh-line); border-radius: 10px; }
+.fo-rate b { font-size: 14px; font-weight: 600; }
+.fo-stars { display: inline-flex; gap: 2px; }
+.fo-star { display: inline-grid; place-items: center; padding: 2px; color: var(--mh-text-2); background: none; border: 0; }
+button.fo-star { cursor: pointer; border-radius: 4px; }
+button.fo-star:hover, button.fo-star:focus-visible { color: #d4a72c; }
+.fo-star.is-on { color: #d4a72c; }
+.fo-star.is-on svg { fill: currentColor; }
+.fo-rated { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; color: var(--mh-text-2); }
+.fo-rated svg { width: 13px; height: 13px; color: #d4a72c; fill: currentColor; }
+a.fo-save + button.fo-save { margin-left: 4px; }

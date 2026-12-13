@@ -101,7 +101,16 @@ const server = http.createServer((req, res) => {
   await page.click('[data-act=close]');
   assert.strictEqual(await page.locator('.fo-post .fo-status').innerText(), 'Closed');
   assert.strictEqual(await page.locator('.fo-reply').count(), 0, 'closed threads take no answers');
-  step('asker closed the thread');
+  await page.locator('.fo-rate [data-act=rate][data-n="4"]').click();
+  assert.strictEqual(await page.locator('.fo-rate .fo-star.is-on').count(), 4, 'asker rated the closed thread');
+  await as('Ana Souza');
+  assert.strictEqual(await page.locator('.fo-reply').count(), 0, 'members cannot write in a closed thread');
+  assert.strictEqual(await page.locator('.fo-rate button').count(), 0, 'only the asker rates');
+  await as('Vanio Antunes');
+  assert.strictEqual(await page.locator('.fo-reply').count(), 1, 'the MetaHub team still writes in a closed thread');
+  await shot('closed-rated');
+  await as('Bruno Lima');
+  step('asker closed the thread and rated it 4 stars; only the team can still write');
   await page.goto(base + 'forum.html#/');
   await page.waitForSelector('.fo-closed-head');
   assert.ok(/How do I pool hazard ratios/.test(await page.locator('.fo-closed-head + .fo-list').innerText()), 'closed threads sit in their own section');

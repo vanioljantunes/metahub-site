@@ -185,3 +185,13 @@ F.boardLink(tl, t1, 'q', 'https://www.reddit.com/r/x/comments/abc/q', 'Gabriel M
 assert.deepStrictEqual(F.teamLoad(tl)['Gabriel Mendes'], { done: 1, todo: 0 });
 assert.deepStrictEqual(F.teamLoad(tl)['Larissa'], { done: 0, todo: 1 });
 console.log('forum team load: all checks pass');
+
+// rating: only the asker, only once closed, 1 to 5
+const rt = JSON.parse(JSON.stringify(seed)).posts.find(x => x.id === 'p1');
+assert.ok(/closed/.test(F.rateThread(rt, 5, 'Lucas Ferreira')));
+F.setClosed(rt, true, 'Vanio Antunes');
+assert.ok(/asked/.test(F.rateThread(rt, 5, 'Ana Souza')));
+assert.ok(/1 to 5/.test(F.rateThread(rt, 9, 'Lucas Ferreira')));
+assert.strictEqual(F.rateThread(rt, 4, 'Lucas Ferreira'), '');
+assert.strictEqual(rt.rating.stars, 4);
+console.log('forum rating: all checks pass');

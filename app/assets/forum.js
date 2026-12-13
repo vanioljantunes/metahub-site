@@ -67,6 +67,13 @@
   function logEvent(p, by, act, extra) { var e = { at: now(), by: by, act: act }; if (extra) e.answer = extra; (p.log = p.log || []).push(e); }
   function canDecide(p, me) { return me.role === 'admin' || (p.author.role === me.role && p.author.name === me.name); } // the asker or the team
   function accept(p, aid, by) { p.accepted = p.accepted === aid ? null : aid; logEvent(p, by, p.accepted ? 'accepted' : 'unaccepted', aid); }
+  // once a thread is closed, the person who asked rates the answer they got, 1 to 5 stars (again to change)
+  function rateThread(p, stars, by) {
+    if (!p.closed) return 'Ratings open when the thread is closed.';
+    if (by !== p.author.name) return 'Only the person who asked rates the answer.';
+    stars = Math.round(+stars); if (!(stars >= 1 && stars <= 5)) return 'Pick 1 to 5 stars.';
+    p.rating = { stars: stars, at: now(), by: by }; return '';
+  }
   function setClosed(p, closed, by) { if (closed) p.closed = { at: now(), by: by }; else delete p.closed; logEvent(p, by, closed ? 'closed' : 'reopened'); }
   // paper and full-text requests are not allowed (forum plan, Section 3): DOI, publisher or PubMed links, "full text", "PDF of"
   var PAPER = [/\b10\.\d{4,9}\/\S+/, /doi\.org/i, /pubmed\.ncbi|ncbi\.nlm\.nih\.gov\/pmc|europepmc\.org/i,
@@ -221,7 +228,7 @@
   }
   function boardStage(it) { var st = boardStatus(it); return st === 'off' ? 'off' : (!it.q.who || !it.a.who) && st === 'question' ? 'assign' : st === 'question' || st === 'answer' ? 'posting' : st; }
   var core = { teamLoad: teamLoad, nextUp: nextUp, boardStage: boardStage, publicText: publicText, boardPub: boardPub, isAdmin: isAdmin, boardToggle: boardToggle, boardVerify: boardVerify, boardAdd: boardAdd, boardStatus: boardStatus, boardAssign: boardAssign, boardLink: boardLink, redditUrl: redditUrl, importReddit: importReddit, publishReddit: publishReddit, rejectReddit: rejectReddit, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
-    lastActivity: lastActivity, status: status, canDecide: canDecide, accept: accept, setClosed: setClosed, paperCheck: paperCheck, reputation: reputation, report: report, resolve: resolve, warn: warn, setPaused: setPaused, memberRows: memberRows };
+    rateThread: rateThread, lastActivity: lastActivity, status: status, canDecide: canDecide, accept: accept, setClosed: setClosed, paperCheck: paperCheck, reputation: reputation, report: report, resolve: resolve, warn: warn, setPaused: setPaused, memberRows: memberRows };
   if (typeof module !== 'undefined') { module.exports = core; return; }
 
   // ---------- page ----------
@@ -291,6 +298,7 @@
     heart: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>',
     mark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></svg>',
     search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
+    star: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg>',
     check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
   };
 
@@ -533,7 +541,7 @@
         '<p class="fo-meta">Removed by ' + esc(p.removed.by) + ' · ' + when(p.removed.at) + '</p></a></li>';
       return '<li class="fo-item' + (team ? ' is-answered' : '') + '"><a href="#/t/' + p.id + '">' + avatar(p) + '<div class="fo-item-main">' +
         '<div class="fo-item-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' + statusPill(p) +
-        '<span class="fo-count-a">' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' + (team ? '<span class="fo-team">' + ICON.check + 'MetaHub answered</span>' : '') + '</div>' +
+        '<span class="fo-count-a">' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' + (p.rating ? '<span class="fo-rated" aria-label="Rated ' + p.rating.stars + ' of 5">' + ICON.star + p.rating.stars + '/5</span>' : '') + (team ? '<span class="fo-team">' + ICON.check + 'MetaHub answered</span>' : '') + '</div>' +
         '<h3>' + esc(p.title) + '</h3><p class="fo-excerpt">' + esc(p.body.slice(0, 160)) + (p.body.length > 160 ? '…' : '') + '</p>' +
         '<p class="fo-meta"><span>' + esc(who(p)) + '</span><span>Last activity ' + when(lastActivity(p)) + '</span>' + ((p.likes || []).length ? '<span>' + ICON.heart + p.likes.length + '</span>' : '') +
         (ADMIN && isSaved(p.id) ? '<span class="fo-saved">' + ICON.mark + 'Saved</span>' : '') +
@@ -544,6 +552,18 @@
       (closed.length ? '<h2 class="fo-count fo-closed-head">Closed <small>' + closed.length + '</small></h2><ul class="fo-list">' + closed.map(card).join('') + '</ul>' : '');
   }
 
+  function stars(n, act) { // n filled of 5; act: buttons the asker can press
+    var h = ''; for (var i = 1; i <= 5; i++) h += act ? '<button type="button" class="fo-star' + (i <= n ? ' is-on' : '') + '" data-act="rate" data-n="' + i + '" aria-label="' + i + (i === 1 ? ' star' : ' stars') + '" aria-pressed="' + (i === n) + '">' + ICON.star + '</button>' :
+      '<span class="fo-star' + (i <= n ? ' is-on' : '') + '" aria-hidden="true">' + ICON.star + '</span>';
+    return h;
+  }
+  function ratingBox(p) {
+    if (p.removed || !p.closed) return '';
+    var asker = ME.name === p.author.name, r = p.rating;
+    if (asker) return '<section class="fo-rate"><b>' + (r ? 'Your rating' : 'This question is closed. How well was it answered?') + '</b><span class="fo-stars" role="group" aria-label="Rate the answer">' + stars(r ? r.stars : 0, true) + '</span>' +
+      (r ? '<small class="fo-note">' + r.stars + ' of 5 · you can change it</small>' : '') + '</section>';
+    return r ? '<section class="fo-rate"><b>Rated by the asker</b><span class="fo-stars" aria-label="' + r.stars + ' of 5 stars">' + stars(r.stars) + '</span><small class="fo-note">' + r.stars + ' of 5</small></section>' : '';
+  }
   function statusLog(p) { // who changed the status and when, oldest first
     if (!(p.log || []).length) return '';
     var L = { accepted: 'Marked an answer as accepted', unaccepted: 'Took back the accepted mark', closed: 'Closed the thread', reopened: 'Reopened the thread' };
@@ -554,7 +574,7 @@
   function threadView(id) {
     var p = post(id);
     if (!p) { location.hash = '#/'; return; }
-    var decide = !p.removed && canDecide(p, ME) && !paused(), canPost = !p.removed && !p.closed && !paused();
+    var decide = !p.removed && canDecide(p, ME) && !paused(), canPost = !p.removed && (!p.closed || ADMIN) && !paused(); // closed: only the MetaHub team still writes
     var q = p.removed && !ADMIN ? removedBox(p, 'question') :
       '<article class="fo-post" data-kind="post" data-id="' + p.id + '">' +
       '<div class="fo-post-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' + (p.removed ? '' : statusPill(p)) +
@@ -564,7 +584,7 @@
         '<p class="fo-meta fo-byline">' + avatar(p) + nameOf(p) + '<span class="fo-asker">Asker</span><span>' + when(p.at) + '</span></p>' +
         '<div class="fo-body">' + text(p.body) + '</div>' + attachments(p) + '<div class="fo-foot">' + likeBtn(p) +
         (decide ? '<button type="button" class="fo-reply-btn" data-act="' + (p.closed ? 'reopen">Reopen thread' : 'close">Close thread') + '</button>' : '') + '</div>' +
-        statusLog(p) + changeNote(p)) + '</article>';
+        statusLog(p) + changeNote(p)) + '</article>' + ratingBox(p);
     function replyHtml(r, a) { // one level only: a reply to a reply lands in the same list
       var box = '<div class="fo-rep' + (r.author.name === p.author.name && r.author.role === p.author.role ? ' is-asker' : '') + '" data-kind="reply" data-id="' + r.id + '" data-aid="' + a.id + '">';
       if (r.removed) return box + removedBox(r, 'reply') + '</div>';
@@ -591,7 +611,7 @@
     root.innerHTML = (PANEL ? '<nav class="fo-crumb"><span>Admin</span><span>/</span><a href="#/">Forum</a></nav>' : '') +
       '<a class="fo-back" href="#/">' + ICON.back + 'All questions</a>' + q +
       (p.removed && !ADMIN ? '' : '<h2 class="fo-count">' + live + (live === 1 ? ' answer' : ' answers') + '</h2>' + answers +
-        (p.removed ? '' : paused() ? pausedNote() : p.closed ? '<p class="fo-closed-note">This thread is closed' + (decide ? '. Reopen it to add answers.' : ' by ' + esc(p.closed.by) + '. Ask a new question if you still need help.') + '</p>' :
+        (p.removed ? '' : paused() ? pausedNote() : p.closed && !ADMIN ? '<p class="fo-closed-note">This thread is closed by ' + esc(p.closed.by) + '. Only the MetaHub team can still write here. Ask a new question if you still need help.</p>' :
           '<form class="fo-form fo-reply" data-kind="reply"><h2>Your answer</h2>' + (ADMIN ? '<p class="fo-note">Posts as ' + esc(ME.name) + ' with the MetaHub team badge.</p>' : '') +
           '<textarea class="fo-input" rows="5" required placeholder="' + (ADMIN ? 'Answer the question; point to the classes, files or services that cover it below.' : 'Share what worked for you.') + '"></textarea>' +
           attachForm(true) + '<div class="fo-submit"><button type="submit" class="fo-btn">Post answer</button></div></form>'));
@@ -975,6 +995,10 @@
     else if (act === 'bd-share') { e.preventDefault(); var sp = post((location.hash.match(/^#\/t\/([\w-]+)/) || [])[1]); boardToggle(db, sp.id, true, ME.name); save(); location.href = 'admin-forum.html#/reddit'; }
     else if (act === 'bd-open') { var pid = b.closest('[data-pid]').dataset.pid; openRow = openRow === pid ? '' : pid; paint(); }
     else if (act === 'bd-filter') { bdFilter = b.dataset.id; paint(); }
+    else if (act === 'rate' && (hit = itemOf(b) || { post: post((location.hash.match(/^#\/t\/([\w-]+)/) || [])[1]) })) {
+      var rp2 = hit.post, rr = rateThread(rp2, b.dataset.n, ME.name);
+      if (rr) alert(rr); else { save(); paint(); }
+    }
     else if (act === 'copy') {
       var ta = document.getElementById(b.dataset.for);
       var done2 = function () { var old = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = old; }, 1400); };
