@@ -490,7 +490,7 @@
   }
   function redditTodo(kind) { // admin: imports to review and posts to check; team: own parts still to post
     if (kind === 'admin') return (db.redditQueue || []).filter(function (q) { return q.status === 'pending'; }).length + (db.board || []).filter(function (it) { return boardStatus(it) === 'check'; }).length;
-    return (db.board || []).filter(function (it) { var st = boardStatus(it); return (st === 'question' && it.q.who === ME.name) || (st === 'answer' && it.a.who === ME.name); }).length;
+    var l = teamLoad(db)[ME.name]; return l ? l.todo : 0;
   }
   function adminTabs(active) {
     if (!PANEL) return '';
@@ -751,7 +751,7 @@
   }
   // admin: the Reddit board
   var boardMsg = {};
-  var openRow = sessionStorage.getItem('mh-open-row') || '', bdFilter = 'active', usersOpen = false; sessionStorage.removeItem('mh-open-row');
+  var openRow = sessionStorage.getItem('mh-open-row') || '', bdFilter = 'active', bdFilterSet = false, usersOpen = false, userErr = {}; sessionStorage.removeItem('mh-open-row');
   var STAGE = { off: 'Not sent', assign: 'To assign', posting: 'Posting', check: 'To check', verified: 'Verified' };
   function initials(n) { return n.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
   function boardTable() {
@@ -766,19 +766,20 @@
       var l = L[n], r = db.users[n].reddit, lowest = r && l.todo === low;
       return '<li' + (r ? '' : ' class="is-muted"') + '><div class="fo-load-top"><span class="fo-avatar" aria-hidden="true">' + esc(initials(n)) + '</span><span class="fo-load-name"><b>' + esc(n) + '</b><small>' + (r ? 'u/' + esc(r) : 'no Reddit username') + '</small></span>' +
         (lowest ? '<span class="fo-next">Lowest load</span>' : '') + '</div>' +
-        '<span class="fo-bar" role="img" aria-label="' + l.ready + ' ready, ' + l.waiting + ' waiting, ' + l.done + ' posted"><i class="is-ready" style="width:' + (l.ready / max * 100) + '%"></i><i class="is-waiting" style="width:' + (l.waiting / max * 100) + '%"></i><i class="is-done" style="width:' + (l.done / max * 100) + '%"></i></span>' +
-        '<small class="fo-load-n">' + l.ready + ' ready · ' + l.waiting + ' waiting · ' + l.done + ' posted</small></li>';
+        (r ? '<span class="fo-bar" role="img" aria-label="' + l.ready + ' ready, ' + l.waiting + ' waiting, ' + l.done + ' posted"><i class="is-ready" style="width:' + (l.ready / max * 100) + '%"></i><i class="is-waiting" style="width:' + (l.waiting / max * 100) + '%"></i><i class="is-done" style="width:' + (l.done / max * 100) + '%"></i></span>' +
+        '<small class="fo-load-n">' + l.ready + ' ready · ' + l.waiting + ' waiting · ' + l.done + ' posted</small>' : '<small class="fo-load-n">Add a Reddit username to assign</small>') + '</li>';
     }).join('') + '</ul><details class="fo-load-users"' + (usersOpen ? ' open' : '') + '><summary>Reddit usernames</summary>' + team.slice().sort().map(function (n) {
-      return '<label>' + esc(n) + '<span>u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(n) + '" value="' + esc(db.users[n].reddit || '') + '" placeholder="username"></span></label>';
+      return '<label>' + esc(n) + '<span>u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(n) + '" value="' + esc(userErr[n] != null ? userErr[n] : db.users[n].reddit || '') + '" placeholder="username"' + (userErr[n] != null ? ' aria-invalid="true"' : '') + '></span></label>' + (userErr[n] != null ? '<small class="fo-err" role="alert">Use 3 to 20 letters, numbers, _ or -</small>' : '');
     }).join('') + '</details></aside>';
     // left: the questions, one line each
     var rows = db.posts.filter(function (p) { return !p.removed && !p.source; }).map(function (p) { var it = itemOf(p); return { p: p, it: it, stage: it ? boardStage(it) : 'off' }; });
     var count = {}; rows.forEach(function (r) { count[r.stage] = (count[r.stage] || 0) + 1; });
     var active = (count.assign || 0) + (count.posting || 0) + (count.check || 0);
+    if (!bdFilterSet && !active && count.off) bdFilter = 'off'; // nothing in progress: open on the questions that can be sent
     var FILTERS = [['active', 'In progress', active], ['off', 'Not sent', count.off || 0], ['verified', 'Verified', count.verified || 0], ['all', 'All', rows.length]];
     var shown = rows.filter(function (r) { return bdFilter === 'all' || (bdFilter === 'active' ? /assign|posting|check/.test(r.stage) : r.stage === bdFilter); })
       .sort(function (a, b) { var O = { check: 0, assign: 1, posting: 2, off: 3, verified: 4 }; return O[a.stage] - O[b.stage] || new Date(lastActivity(b.p)) - new Date(lastActivity(a.p)); });
-    function who(it, part) { var w = it[part].who; return '<span class="fo-who' + (it[part].url ? ' is-done' : '') + '" title="' + (part === 'q' ? 'Question' : 'Answer') + ': ' + esc(w || 'not assigned') + '">' + (part === 'q' ? 'Q' : 'A') + ' ' + (w ? esc(initials(w)) : '–') + '</span>'; }
+    function who(it, part) { var w = it[part].who; return '<span class="fo-who' + (it[part].url ? ' is-done' : '') + '" title="' + (part === 'q' ? 'Question' : 'Answer') + ': ' + esc(w || 'not assigned') + '">' + (part === 'q' ? 'Q' : 'A') + ' ' + (w ? esc(w.split(/\s+/)[0]) : '–') + '</span>'; }
     function pickWho(it, part) {
       var other = it[part === 'q' ? 'a' : 'q'].who;
       return '<select class="fo-input" data-role="bd-who" data-part="' + part + '"><option value="">Choose…</option>' + team.map(function (n) {
@@ -797,7 +798,7 @@
         (ans.length > 1 && !it.a.url ? '<label>Answer to share<select class="fo-input" data-role="bd-ans">' + ans.map(function (a) {
           return '<option value="' + a.id + '"' + (a.id === it.answer ? ' selected' : '') + '>' + esc(a.author.name) + (a.id === p.accepted ? ' (accepted)' : '') + ': ' + esc(a.body.slice(0, 60)) + '…</option>'; }).join('') + '</select></label>' : '') +
         '<label>Answer<textarea class="fo-input" rows="4" data-role="pub-a">' + esc(it.pub.a) + '</textarea></label>' +
-        '<p class="fo-note">No names; generalise a specific PICO. Class and MetaHub links are left out.</p><button type="button" class="fo-btn fo-ghost" data-act="pub-save">' + (it.pub.by ? 'Saved · save again' : 'Save text') + '</button>';
+        '<p class="fo-note">No names; generalise a specific PICO. Class and MetaHub links are left out.</p><button type="button" class="fo-btn fo-ghost" data-act="pub-save">' + (it.pub.by ? 'Saved' : 'Save text') + '</button>';
     }
     function detail(r) {
       var p = r.p, it = r.it, on = it && it.on !== false, ans = p.answers.filter(function (a) { return !a.removed; });
@@ -820,7 +821,7 @@
         var open = openRow === r.p.id;
         return '<li class="fo-bd-row' + (open ? ' is-open' : '') + '"' + (r.it ? ' data-bid="' + r.it.id + '"' : '') + ' data-pid="' + r.p.id + '">' +
           '<button type="button" class="fo-bd-line" data-act="bd-open" aria-expanded="' + open + '"><span class="fo-bd-t"><b>' + esc(r.it && r.it.on !== false ? r.it.pub.title : r.p.title) + '</b><small>' + esc(cat(r.p.cat).name) + ' · ' + r.p.answers.filter(function (a) { return !a.removed; }).length + ' answers</small></span>' +
-          (r.it && r.stage !== 'off' ? who(r.it, 'q') + who(r.it, 'a') : '<span></span><span></span>') + '<span class="fo-stage is-' + r.stage + '">' + STAGE[r.stage] + '</span></button>' +
+          (r.it && r.stage !== 'off' ? who(r.it, 'q') + who(r.it, 'a') : '<span></span><span></span>') + '<span class="fo-stage is-' + r.stage + '">' + (r.stage === 'off' && !r.p.answers.some(function (a) { return !a.removed; }) ? 'Needs an answer' : STAGE[r.stage]) + '</span></button>' +
           (open ? detail(r) : '') + '</li>';
       }).join('') || '<li class="fo-pick-none">' + (bdFilter === 'active' && count.off ? 'Nothing in progress. <button type="button" class="fo-linkbtn" data-act="bd-filter" data-id="off">Browse ' + count.off + ' questions not sent yet</button>' : 'Nothing here.') + '</li>') + '</ul>';
     boardMsg = {};
@@ -856,7 +857,7 @@
     var todo = mine.filter(function (m) { return !m.it[m.part].url; }), done = mine.filter(function (m) { return m.it[m.part].url; });
     root.innerHTML = header('Reddit team', 'What you are assigned to post. Copy the text, post it from your own Reddit account, then paste the link here so it counts as done.') + adminTabs('reddit-team') +
       '<p class="fo-note">' + (me.reddit ? 'You post as u/' + esc(me.reddit) + '. ' : 'Add your Reddit username below so the admin can assign you. ') + 'Post as you; say you are part of the MetaHub team in your Reddit profile.</p>' +
-      '<label class="fo-tm-user">Your Reddit username u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(ME.name) + '" value="' + esc(me.reddit || '') + '" placeholder="username"></label>' +
+      (me.reddit && userErr[ME.name] == null ? '' : '<label class="fo-tm-user">Your Reddit username u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(ME.name) + '" value="' + esc(userErr[ME.name] != null ? userErr[ME.name] : '') + '" placeholder="username"></label>' + (function (n) { return (userErr[n] != null ? '<small class="fo-err" role="alert">Use 3 to 20 letters, numbers, _ or -</small>' : ''); })(ME.name)) +
       '<ul class="fo-reports">' + (todo.map(card).join('') || '<li class="fo-empty">' + (done.length ? 'All done. Nothing to post right now.' : 'Nothing is assigned to you yet.') + '</li>') + '</ul>' +
       (done.length ? '<details class="fo-tm-done"><summary>Done <small>' + done.length + '</small></summary><ul class="fo-reports">' + done.map(card).join('') + '</ul></details>' : '');
     boardMsg = {};
@@ -1010,11 +1011,11 @@
     else if (act === 'bd-share') { e.preventDefault(); var sp = post((location.hash.match(/^#\/t\/([\w-]+)/) || [])[1]); boardToggle(db, sp.id, true, ME.name); save(); sessionStorage.setItem('mh-open-row', sp.id); location.href = 'admin-forum.html#/reddit'; }
     else if (act === 'bd-send' || act === 'bd-unsend') {
       var sp2 = b.dataset.post, se = boardToggle(db, sp2, act === 'bd-send', ME.name);
-      if (!se) { save(); if (act === 'bd-send') { openRow = sp2; bdFilter = 'active'; } }
+      if (!se) { save(); if (act === 'bd-send') { openRow = sp2; bdFilter = 'active'; bdFilterSet = true; } }
       paint();
     }
     else if (act === 'bd-open') { var pid = b.closest('[data-pid]').dataset.pid; openRow = openRow === pid ? '' : pid; paint(); }
-    else if (act === 'bd-filter') { bdFilter = b.dataset.id; paint(); }
+    else if (act === 'bd-filter') { bdFilter = b.dataset.id; bdFilterSet = true; paint(); }
     else if (act === 'rate' && (hit = itemOf(b) || { post: post((location.hash.match(/^#\/t\/([\w-]+)/) || [])[1]) })) {
       var rp2 = hit.post, rr = rateThread(rp2, b.dataset.n, ME.name);
       if (rr) alert(rr); else { save(); paint(); }
@@ -1124,7 +1125,12 @@
       draft.refs.push(serviceRef(sv)); drawDraft(fm); showPicks(fm.querySelector('[data-role=pick]'));
     }
     if (r === 'bd-on') { boardToggle(db, e.target.dataset.post, e.target.checked, ME.name); openRow = e.target.dataset.post; if (e.target.checked) bdFilter = 'active'; save(); paint(); }
-    if (r === 'bd-reddit' && (e.target.dataset.member === ME.name || isAdmin(db, ME.name))) { usersOpen = true; var ru = e.target.value.trim().replace(/^\/?u\//i, ''); db.users[e.target.dataset.member].reddit = /^[\w-]{3,20}$/.test(ru) ? ru : ''; save(); paint(); }
+    if (r === 'bd-reddit' && (e.target.dataset.member === ME.name || isAdmin(db, ME.name))) {
+      var ru = e.target.value.trim().replace(/^\/?u\//i, ''), mem = e.target.dataset.member;
+      if (ru && !/^[\w-]{3,20}$/.test(ru)) userErr[mem] = ru; // keep what was typed and say why
+      else { delete userErr[mem]; db.users[mem].reddit = ru; save(); }
+      usersOpen = true; paint();
+    }
     if (r === 'bd-who' || r === 'bd-ans') {
       var bc2 = e.target.closest('[data-bid]'), bi2 = db.board.find(function (x) { return x.id === bc2.dataset.bid; });
       if (r === 'bd-ans') { bi2.answer = e.target.value; var na = post(bi2.post).answers.find(function (a) { return a.id === bi2.answer; }); if (na) bi2.pub.a = publicText(na.body); }
@@ -1177,6 +1183,7 @@
       draw(pickIndex[pickKind].search(q, { limit: 8 }).filter(function (h) { return h.match >= 0.15; }));
     });
   }
+  root.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('fo-load-users')) usersOpen = e.target.open; }, true);
   root.addEventListener('focusin', function (e) { if (e.target.dataset && e.target.dataset.role === 'pick' && !e.target.value) showPicks(e.target); });
   root.addEventListener('submit', function (e) {
     e.preventDefault();

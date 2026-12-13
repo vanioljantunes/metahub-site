@@ -229,6 +229,13 @@ const server = http.createServer((req, res) => {
   await page.goto(base + 'admin-forum.html#/reddit');
   await page.waitForSelector('.fo-load');
   await page.click('.fo-load-users summary');
+  assert.strictEqual(await page.locator('.fo-bd-filters [aria-pressed=true]').getAttribute('data-id'), 'off', 'nothing in progress: opens on Not sent');
+  const bad = page.locator('[data-role=bd-reddit][data-member="Rafael"]');
+  await bad.fill('r@'); await bad.dispatchEvent('change'); await page.waitForTimeout(30);
+  assert.strictEqual(await page.locator('[data-role=bd-reddit][data-member="Rafael"]').inputValue(), 'r@', 'a bad username stays');
+  assert.ok(await page.locator('.fo-err').isVisible(), 'with a message saying what is allowed');
+  await page.click('.fo-bd-filters [data-id=all]'); await page.click('.fo-bd-filters [data-id=off]');
+  assert.ok(await page.locator('.fo-load-users').evaluate(d => d.open), 'the username panel stays open');
   for (const [n, u] of [['Larissa', 'larissa_metahub'], ['Gabriel Mendes', 'gabriel_metahub']]) {
     const inp = page.locator('[data-role=bd-reddit][data-member="' + n + '"]');
     await inp.fill(u); await inp.dispatchEvent('change'); await page.waitForTimeout(30);
