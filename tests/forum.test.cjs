@@ -50,7 +50,7 @@ assert.deepStrictEqual([lucas.questions.length, lucas.answers.length, lucas.like
 const mariana = F.profileStats(data, 'Mariana Costa', false); // her only question is anonymous
 assert.strictEqual(mariana.questions.length, 0);
 assert.strictEqual(F.profileStats(data, 'Mariana Costa', true).questions.length, 1);
-const team = F.profileStats(data, 'MetaHub Team', false);
+const team = F.profileStats(data, 'Vanio Antunes', false);
 assert.ok(team.answers.length === 4 && team.likes >= 10, 'team stats ' + JSON.stringify([team.answers.length, team.likes]));
 console.log('forum likes and profiles: all checks pass');
 
@@ -59,7 +59,7 @@ const s = JSON.parse(JSON.stringify(seed));
 const P = id => s.posts.find(x => x.id === id);
 assert.deepStrictEqual(['p1', 'p2', 'p3'].map(id => F.status(P(id))), ['accepted', 'answered', 'open']);
 const lucasMe = { name: 'Lucas Ferreira', role: 'student' }, anaMe = { name: 'Ana Souza', role: 'student' };
-assert.ok(F.canDecide(P('p1'), lucasMe) && !F.canDecide(P('p1'), anaMe) && F.canDecide(P('p1'), { name: 'MetaHub Team', role: 'admin' }));
+assert.ok(F.canDecide(P('p1'), lucasMe) && !F.canDecide(P('p1'), anaMe) && F.canDecide(P('p1'), { name: 'Vanio Antunes', role: 'admin' }));
 F.remove(P('p1').answers[0], 'MetaHub Team');
 assert.strictEqual(F.status(P('p1')), 'open', 'accepted answer removed: status falls back');
 F.accept(P('p2'), 'a3', 'Mariana Costa');
@@ -89,14 +89,19 @@ assert.deepStrictEqual([julia.reports, julia.warnings, julia.paused], [1, 1, tru
 F.setPaused(s, 'Júlia Ribeiro', false, 'MetaHub Team');
 julia = F.memberRows(s).find(r => r.name === 'Júlia Ribeiro');
 assert.ok(!julia.paused && s.users['Júlia Ribeiro'].history[0].resumed.reason === 'Third paper request');
-assert.ok(!F.memberRows(s).some(r => r.name === 'MetaHub Team'), 'the team is not a member row');
+assert.ok(F.memberRows(s).find(r => r.name === 'Vanio Antunes').team, 'team members are people with the property');
+assert.ok(!s.users['MetaHub Team'], 'no shared team account');
+assert.ok(F.setTeam(s, 'Pedro Almeida', true, 'Vanio Antunes') && F.isTeam(s, 'Pedro Almeida'));
+assert.strictEqual(F.setTeam(s, 'Pedro Almeida', true, 'Vanio Antunes'), false, 'granting twice changes nothing');
+F.setTeam(s, 'Pedro Almeida', false, 'Vanio Antunes');
+assert.ok(!F.isTeam(s, 'Pedro Almeida') && s.users['Pedro Almeida'].history.length === 2);
 
 // reputation: accepted 10, like 2, question 1; the seed's accepted answer belongs to the team
 const lucas2 = F.profileStats(JSON.parse(JSON.stringify(seed)), 'Lucas Ferreira', false);
 assert.strictEqual(lucas2.rep, lucas2.accepted * 10 + lucas2.likes * 2 + lucas2.questions.length);
-assert.strictEqual(F.profileStats(JSON.parse(JSON.stringify(seed)), 'MetaHub Team', false).accepted, 1);
+assert.strictEqual(F.profileStats(JSON.parse(JSON.stringify(seed)), 'Vanio Antunes', false).accepted, 1);
 // closing a thread keeps the accepted credit
 const s2 = JSON.parse(JSON.stringify(seed));
 F.setClosed(s2.posts.find(x => x.id === 'p1'), true, 'Lucas Ferreira');
-assert.strictEqual(F.profileStats(s2, 'MetaHub Team', false).accepted, 1);
+assert.strictEqual(F.profileStats(s2, 'Vanio Antunes', false).accepted, 1);
 console.log('forum status, paper block, moderation, members: all checks pass');

@@ -112,7 +112,10 @@ const server = http.createServer((req, res) => {
   step('member reported a post');
 
   // 6. the team decides the report: remove the post and warn the author
-  await page.selectOption('[data-role=role]', 'admin'); // the in-app role switch opens the admin side on the same thread
+  assert.strictEqual(await page.locator('[data-role=role]').count(), 0, 'members without the team property get no team tools');
+  await as('Vanio Antunes'); // a personal account with the MetaHub team property
+  assert.ok(await page.locator('[data-kind=answer][data-id=a5] [data-act=edit]').count() === 1, 'team members can edit anyone');
+  await page.selectOption('[data-role=role]', 'admin'); // the page switch opens team tools on the same thread
   await page.waitForURL(/admin-forum\.html#\/t\/p2$/);
   assert.strictEqual(await page.locator('[data-role=role]').inputValue(), 'admin');
   await page.goto(base + 'admin-forum.html#/reports');
@@ -151,6 +154,10 @@ const server = http.createServer((req, res) => {
 
   // 9. the team resumes posting; her profile keeps the record
   await page.goto(base + 'admin-forum.html#/members');
+  await page.waitForSelector('.fo-page h1');
+  assert.ok(/Team tools/.test(await page.locator('.fo-page h1').innerText()), 'Julia cannot open team tools');
+  await as('Vanio Antunes');
+  await page.goto(base + 'admin-forum.html#/members');
   await page.waitForSelector('.fo-table');
   await page.locator('tr', { hasText: 'Júlia Ribeiro' }).locator('[data-act=resume]').click();
   assert.strictEqual(await page.locator('tr.is-paused').count(), 0);
@@ -158,6 +165,18 @@ const server = http.createServer((req, res) => {
   await page.waitForSelector('.fo-warnlist');
   assert.ok(/Read on/.test(await page.locator('.fo-warnlist').innerText()), 'warning shows as read');
   step('team resumed posting; profile shows warning read and the pause'); await shot('profile-admin');
+  await page.goto(base + 'admin-forum.html#/members');
+  await page.waitForSelector('.fo-table');
+  await page.locator('tr', { hasText: 'Pedro Almeida' }).locator('[data-act=team-on]').click();
+  await page.goto(base + 'forum.html#/t/p3');
+  await as('Pedro Almeida');
+  await page.waitForSelector('[data-role=role]');
+  await page.fill('.fo-reply textarea', 'Check whether the 2023 review answered your exact question first.');
+  await page.click('.fo-reply button[type=submit]');
+  await page.waitForSelector('.fo-answer .fo-badge');
+  assert.ok(/MetaHub team/.test(await page.locator('.fo-answer .fo-badge').first().innerText()));
+  await shot('team-answer');
+  step('team property granted to a member; he answers with the team badge and gets team tools');
 
   // 10. reset brings the seed back
   await page.goto(base + 'forum.html');
@@ -168,6 +187,6 @@ const server = http.createServer((req, res) => {
   step('reset restores the starting example');
 
   assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
-  console.log('forum e2e: all ' + 10 + ' stages pass · screenshots in ' + OUT);
+  console.log('forum e2e: all ' + 11 + ' stages pass · screenshots in ' + OUT);
   await browser.close(); server.close();
 })().catch(e => { console.error('FAIL', e.message); process.exit(1); });
