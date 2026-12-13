@@ -506,3 +506,4 @@ a.fo-save + button.fo-save { margin-left: 4px; }
 .fo-item.is-closed a { background: var(--mh-bg); }
 .fo-item a:hover { border-color: var(--mh-accent); }
 @media (max-width: 767px) { .fo-filters { grid-template-columns: 1fr 1fr; } .fo-filters .fo-f-q { grid-column: 1 / -1; } .fo-filters .fo-btn { grid-column: 1 / -1; } }
+.fo-search-note { margin: -4px 0 10px; }

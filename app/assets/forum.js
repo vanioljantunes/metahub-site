@@ -507,10 +507,11 @@
     var shown = db.posts.filter(function (p) {
       if (p.removed && !ADMIN && !mine(p)) return false;
       if (p.removed && ADMIN && !filter.removed) return false;
-      if (filter.cat !== 'all' && p.cat !== filter.cat) return false;
+      var searching = !!q; // a search covers every status and topic
+      if (!searching && filter.cat !== 'all' && p.cat !== filter.cat) return false;
       if (filter.open && hasTeamAnswer(p)) return false;
       if (filter.saved && !isSaved(p.id)) return false;
-      if (filter.status !== 'all' && (p.removed || status(p) !== filter.status)) return false;
+      if (!searching && filter.status !== 'all' && (p.removed || status(p) !== filter.status)) return false;
       return !q || (p.title + ' ' + p.body).toLowerCase().indexOf(q) !== -1;
     }).sort(function (a, b) { return new Date(lastActivity(b)) - new Date(lastActivity(a)); }); // last activity first
     var live = db.posts.filter(function (p) { return !p.removed; });
@@ -532,6 +533,7 @@
         return '<option value="' + id + '"' + (filter.cat === id ? ' selected' : '') + '>' + (id === 'all' ? 'All topics' : esc(cat(id).name)) + ' (' + n + ')</option>';
       }).join('') + '</select>' +
       (paused() ? '' : '<a class="fo-btn" href="#/ask">Ask a question</a>') + '</div>' +
+      (q && (filter.status !== 'all' || filter.cat !== 'all') ? '<p class="fo-note fo-search-note">Searching all statuses and topics.</p>' : '') +
       (ADMIN ? '<div class="fo-tools"><label class="fo-toggle"><input type="checkbox" data-role="open"' + (filter.open ? ' checked' : '') + '> Needs a MetaHub answer</label>' +
         '<label class="fo-toggle"><input type="checkbox" data-role="saved"' + (filter.saved ? ' checked' : '') + '> Saved</label>' +
         '<label class="fo-toggle"><input type="checkbox" data-role="removed"' + (filter.removed ? ' checked' : '') + '> Show removed</label></div>' : '') +
@@ -551,7 +553,7 @@
         (ADMIN && isSaved(p.id) ? '<span class="fo-saved">' + ICON.mark + 'Saved</span>' : '') +
         ((p.shots || []).length + (p.links || []).length ? '<span>' + ICON.link + ((p.shots || []).length + (p.links || []).length) + '</span>' : '') + '</p></div></a></li>';
     }
-    var split = filter.status === 'all', rest = split ? shown.filter(function (p) { return !p.closed || p.removed; }) : shown, closed = split ? shown.filter(function (p) { return p.closed && !p.removed; }) : [];
+    var split = filter.status === 'all' || !!filter.q.trim(), rest = split ? shown.filter(function (p) { return !p.closed || p.removed; }) : shown, closed = split ? shown.filter(function (p) { return p.closed && !p.removed; }) : [];
     return '<ul class="fo-list">' + (rest.map(card).join('') || '<li class="fo-empty">No question here yet.</li>') + '</ul>' +
       (closed.length ? '<h2 class="fo-count fo-closed-head">Closed <small>' + closed.length + '</small></h2><ul class="fo-list">' + closed.map(card).join('') + '</ul>' : '');
   }

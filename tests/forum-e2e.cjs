@@ -116,6 +116,12 @@ const server = http.createServer((req, res) => {
   assert.ok(/How do I pool hazard ratios/.test(await page.locator('.fo-closed-head + .fo-list').innerText()), 'closed threads sit in their own section');
   assert.ok(/Random or fixed/.test(await page.locator('.fo-list').first().locator('.fo-item').last().innerText()), 'oldest activity last');
   await shot('list-closed');
+  await page.selectOption('[data-role=f-status]', 'open');
+  assert.strictEqual(await page.locator('.fo-item', { hasText: 'funnel plot with 6 studies' }).count(), 0, 'the status filter hides answered threads');
+  await page.fill('[data-role=q]', 'funnel');
+  await page.waitForSelector('.fo-search-note');
+  assert.strictEqual(await page.locator('.fo-item', { hasText: 'funnel plot with 6 studies' }).count(), 1, 'a search covers every status and topic');
+  await page.fill('[data-role=q]', ''); await page.selectOption('[data-role=f-status]', 'all');
 
   // 5. Camila reports Julia's paper request (a second report on the seed one)
   await as('Camila Duarte');
