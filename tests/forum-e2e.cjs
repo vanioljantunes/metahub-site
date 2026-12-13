@@ -1,0 +1,145 @@
+// node tests/forum-e2e.cjs [outDir]
+// Replays the forum's whole flow in a headless browser, from a clean start, and fails on the first step that breaks:
+// ask (a paper request is stopped first), answer, accept, close, report, remove and warn, pause, the member reads the
+// warning, resume. Screenshots of each step go to outDir (default: the system temp folder).
+// Needs playwright: `npm i -D playwright` here, or point NODE_PATH at a node_modules that has it.
+const { chromium } = require('playwright');
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os'), assert = require('assert');
+
+const APP = path.join(__dirname, '..', 'app');
+const OUT = process.argv[2] || fs.mkdtempSync(path.join(os.tmpdir(), 'forum-e2e-'));
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2' };
+const server = http.createServer((req, res) => {
+  const f = path.join(APP, decodeURIComponent(req.url.split('?')[0]));
+  if (!f.startsWith(APP) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); return res.end(); }
+  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(res);
+});
+
+(async () => {
+  await new Promise(r => server.listen(0, '127.0.0.1', r));
+  const base = 'http://127.0.0.1:' + server.address().port + '/';
+  const browser = await chromium.launch({ headless: true });
+  const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+  page.on('dialog', d => d.accept()); // confirm() before remove, close and reset
+  const errors = []; page.on('pageerror', e => errors.push(e.message));
+  let n = 0;
+  const shot = async name => page.screenshot({ path: path.join(OUT, String(++n).padStart(2, '0') + '-' + name + '.png'), fullPage: true });
+  const step = (msg) => console.log('ok  ' + msg);
+  const as = async name => { await page.selectOption('[data-role=me]', name); await page.waitForTimeout(50); };
+  const send = async (fields) => { // fill the reason dialog and send it
+    const d = page.locator('dialog.fo-dialog');
+    for (const [sel, val] of Object.entries(fields || {})) {
+      const el = d.locator(sel);
+      if (await el.evaluate(x => x.tagName) === 'SELECT') await el.selectOption(val); else await el.fill(val);
+    }
+    await d.locator('button[type=submit]').click(); await d.waitFor({ state: 'detached' });
+  };
+
+  // 1. clean start
+  await page.goto(base + 'forum.html');
+  await page.evaluate(() => localStorage.clear()); await page.reload();
+  await page.waitForSelector('.fo-item');
+  assert.strictEqual(await page.locator('.fo-item').count(), 5);
+  step('seed loads: 5 questions'); await shot('list');
+
+  // 2. Rafael asks; the paper request is stopped, the fixed question goes through
+  await as('Rafael Mendes');
+  await page.click('a[href="#/ask"]');
+  await page.fill('[data-role=title]', 'How do I pool hazard ratios read from Kaplan-Meier curves?');
+  await page.fill('.fo-ask textarea', 'Three trials only give KM curves. Can someone send me the PDF of 10.1186/1745-6215-8-16?');
+  await page.click('.fo-ask button[type=submit]');
+  await page.waitForSelector('.fo-block');
+  assert.ok(page.url().endsWith('#/ask'), 'a paper request must not post');
+  step('paper request stopped at posting'); await shot('paper-block');
+  await page.fill('.fo-ask textarea', 'Three trials only give KM curves. How do I get a hazard ratio from each one to pool them?');
+  await page.click('.fo-ask button[type=submit]');
+  await page.waitForURL(/#\/t\/p/);
+  const thread = page.url();
+  assert.strictEqual(await page.locator('.fo-post .fo-status').innerText(), 'Open');
+  step('question posted, status Open');
+
+  // 3. Pedro answers
+  await as('Pedro Almeida');
+  await page.fill('.fo-reply textarea', 'Digitise each curve and use the Guyot method to rebuild the patient data, then estimate the HR per trial.');
+  await page.click('.fo-reply button[type=submit]');
+  await page.waitForSelector('.fo-answer');
+  assert.strictEqual(await page.locator('.fo-post .fo-status').innerText(), 'Answered');
+  assert.strictEqual(await page.locator('[data-act=accept]').count(), 0, 'only the asker or the team may accept');
+  step('answered by a member, status Answered');
+
+  // 4. Rafael accepts the answer and closes the thread
+  await as('Rafael Mendes');
+  await page.click('[data-act=accept]');
+  assert.match(await page.locator('.fo-post .fo-status').innerText(), /Accepted/);
+  await page.waitForSelector('.fo-answer.is-accepted');
+  step('asker accepted the answer'); await shot('accepted');
+  await page.click('[data-act=close]');
+  assert.strictEqual(await page.locator('.fo-post .fo-status').innerText(), 'Closed');
+  assert.strictEqual(await page.locator('.fo-reply').count(), 0, 'closed threads take no answers');
+  step('asker closed the thread');
+
+  // 5. Camila reports Julia's paper request (a second report on the seed one)
+  await as('Camila Duarte');
+  await page.goto(base + 'forum.html#/t/p2');
+  await page.locator('[data-kind=answer][data-id=a5] [data-act=report]').click();
+  await send({ '[data-role=reason]': 'Paper or DOI request', '[data-role=note]': 'Asks for a PDF by DOI.' });
+  assert.strictEqual(await page.locator('[data-kind=answer][data-id=a5] [data-act=report]').innerText(), 'Reported');
+  step('member reported a post');
+
+  // 6. the team decides the report: remove the post and warn the author
+  await page.goto(base + 'admin-forum.html#/reports');
+  await page.waitForSelector('.fo-report');
+  assert.strictEqual(await page.locator('.fo-reports').first().locator('.fo-report').count(), 2);
+  await shot('reports');
+  await page.locator('.fo-report').first().locator('[data-act=rp-both]').click();
+  await send();
+  await page.waitForSelector('.fo-empty');
+  assert.strictEqual(await page.locator('.fo-report.is-done').count(), 2, 'one decision closes both reports on the post');
+  step('team removed the post and warned the author; both reports decided');
+
+  // 7. members view: the warning shows; pause Julia
+  await page.click('.fo-tabs a[href="#/members"]');
+  await page.waitForSelector('.fo-table');
+  const row = page.locator('tr', { hasText: 'Júlia Ribeiro' });
+  assert.strictEqual(await row.locator('td.is-flag').count() >= 1, true);
+  await row.locator('[data-act=pause]').click();
+  await send({ '[data-role=reason]': 'Repeated paper requests. Posting resumes after a talk with the team.' });
+  await page.waitForSelector('tr.is-paused');
+  step('team paused the member'); await shot('members');
+
+  // 8. Julia sees the warning and the pause, confirms she read it, cannot post
+  await page.goto(base + 'forum.html');
+  await as('Júlia Ribeiro');
+  await page.waitForSelector('.fo-warn[data-wid]');
+  await shot('warned-member');
+  await page.click('[data-act=ack]');
+  assert.strictEqual(await page.locator('.fo-warn[data-wid]').count(), 0);
+  assert.strictEqual(await page.locator('.fo-warn.is-paused').count(), 1);
+  assert.strictEqual(await page.locator('a[href="#/ask"]').count(), 0, 'paused members cannot ask');
+  await page.goto(base + 'forum.html#/t/p3');
+  await page.waitForSelector('.fo-post');
+  assert.strictEqual(await page.locator('.fo-reply').count(), 0, 'paused members cannot answer');
+  step('member read the warning; posting blocked while paused');
+
+  // 9. the team resumes posting; her profile keeps the record
+  await page.goto(base + 'admin-forum.html#/members');
+  await page.waitForSelector('.fo-table');
+  await page.locator('tr', { hasText: 'Júlia Ribeiro' }).locator('[data-act=resume]').click();
+  assert.strictEqual(await page.locator('tr.is-paused').count(), 0);
+  await page.goto(base + 'admin-forum.html#/u/' + encodeURIComponent('Júlia Ribeiro'));
+  await page.waitForSelector('.fo-warnlist');
+  assert.ok(/Read on/.test(await page.locator('.fo-warnlist').innerText()), 'warning shows as read');
+  step('team resumed posting; profile shows warning read and the pause'); await shot('profile-admin');
+
+  // 10. reset brings the seed back
+  await page.goto(base + 'forum.html');
+  await page.click('[data-act=reset]');
+  await page.waitForSelector('.fo-item');
+  assert.strictEqual(await page.locator('.fo-item').count(), 5);
+  await page.goto(thread); await page.waitForSelector('.fo-item');
+  step('reset restores the starting example');
+
+  assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
+  console.log('forum e2e: all ' + 10 + ' stages pass · screenshots in ' + OUT);
+  await browser.close(); server.close();
+})().catch(e => { console.error('FAIL', e.message); process.exit(1); });

@@ -53,3 +53,50 @@ assert.strictEqual(F.profileStats(data, 'Mariana Costa', true).questions.length,
 const team = F.profileStats(data, 'MetaHub Team', false);
 assert.ok(team.answers.length === 4 && team.likes >= 10, 'team stats ' + JSON.stringify([team.answers.length, team.likes]));
 console.log('forum likes and profiles: all checks pass');
+
+// status: open, answered, accepted, closed; only the asker or the team decides
+const s = JSON.parse(JSON.stringify(seed));
+const P = id => s.posts.find(x => x.id === id);
+assert.deepStrictEqual(['p1', 'p2', 'p3'].map(id => F.status(P(id))), ['accepted', 'answered', 'open']);
+const lucasMe = { name: 'Lucas Ferreira', role: 'student' }, anaMe = { name: 'Ana Souza', role: 'student' };
+assert.ok(F.canDecide(P('p1'), lucasMe) && !F.canDecide(P('p1'), anaMe) && F.canDecide(P('p1'), { name: 'MetaHub Team', role: 'admin' }));
+F.remove(P('p1').answers[0], 'MetaHub Team');
+assert.strictEqual(F.status(P('p1')), 'open', 'accepted answer removed: status falls back');
+F.accept(P('p2'), 'a3', 'Mariana Costa');
+assert.strictEqual(F.status(P('p2')), 'accepted');
+F.accept(P('p2'), 'a3', 'Mariana Costa');
+assert.strictEqual(F.status(P('p2')), 'answered', 'second click takes the mark back');
+F.setClosed(P('p2'), true, 'MetaHub Team');
+assert.strictEqual(F.status(P('p2')), 'closed');
+F.setClosed(P('p2'), false, 'MetaHub Team');
+assert.deepStrictEqual(P('p2').log.map(e => e.act), ['accepted', 'unaccepted', 'closed', 'reopened']);
+
+// paper requests are stopped; questions about a paper are not
+['Can someone send me the PDF of this paper?', 'see 10.1016/j.jclinepi.2020.01.005', 'https://www.sciencedirect.com/x', 'alguém tem o artigo completo?', 'need the full text']
+  .forEach(t => assert.ok(F.paperCheck(t), 'should block: ' + t));
+['How do I extract the hazard ratio from a Kaplan-Meier curve?', 'Is a funnel plot fine with 6 studies?', 'Which tool for single-arm trials?']
+  .forEach(t => assert.ok(!F.paperCheck(t), 'should pass: ' + t));
+
+// reports: one per person per post; warnings and pauses land in the member list
+const t = { post: 'p3', kind: 'question', id: 'p3' };
+assert.ok(F.report(s, t, 'Júlia Ribeiro', 'Spam or advertising', '', 'Ana Souza'));
+assert.strictEqual(F.report(s, t, 'Júlia Ribeiro', 'Other', '', 'Ana Souza'), null);
+F.resolve(s.reports.find(r => r.id === 'rp-seed1'), 'dismissed', 'MetaHub Team');
+F.warn(s, 'Júlia Ribeiro', 'No paper requests, please.', 'MetaHub Team');
+F.setPaused(s, 'Júlia Ribeiro', true, 'MetaHub Team', 'Third paper request');
+let julia = F.memberRows(s).find(r => r.name === 'Júlia Ribeiro');
+assert.deepStrictEqual([julia.reports, julia.warnings, julia.paused], [1, 1, true], 'dismissed reports do not count');
+F.setPaused(s, 'Júlia Ribeiro', false, 'MetaHub Team');
+julia = F.memberRows(s).find(r => r.name === 'Júlia Ribeiro');
+assert.ok(!julia.paused && s.users['Júlia Ribeiro'].history[0].resumed.reason === 'Third paper request');
+assert.ok(!F.memberRows(s).some(r => r.name === 'MetaHub Team'), 'the team is not a member row');
+
+// reputation: accepted 10, like 2, question 1; the seed's accepted answer belongs to the team
+const lucas2 = F.profileStats(JSON.parse(JSON.stringify(seed)), 'Lucas Ferreira', false);
+assert.strictEqual(lucas2.rep, lucas2.accepted * 10 + lucas2.likes * 2 + lucas2.questions.length);
+assert.strictEqual(F.profileStats(JSON.parse(JSON.stringify(seed)), 'MetaHub Team', false).accepted, 1);
+// closing a thread keeps the accepted credit
+const s2 = JSON.parse(JSON.stringify(seed));
+F.setClosed(s2.posts.find(x => x.id === 'p1'), true, 'Lucas Ferreira');
+assert.strictEqual(F.profileStats(s2, 'MetaHub Team', false).accepted, 1);
+console.log('forum status, paper block, moderation, members: all checks pass');

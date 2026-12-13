@@ -111,6 +111,15 @@
       "likes": [
         "Pedro Almeida",
         "Júlia Ribeiro"
+      ],
+      "accepted": "a1",
+      "log": [
+        {
+          "at": "2026-12-10T19:12:00-03:00",
+          "by": "Lucas Ferreira",
+          "act": "accepted",
+          "answer": "a1"
+        }
       ]
     },
     {
@@ -174,6 +183,17 @@
           "likes": [
             "Rafael Mendes"
           ]
+        },
+        {
+          "id": "a5",
+          "at": "2026-12-12T22:40:00-03:00",
+          "author": {
+            "name": "Júlia Ribeiro",
+            "role": "student"
+          },
+          "body": "Does anyone have the full text of 10.1186/1471-2288-14-135? My university has no access and I need the conversion formulas.",
+          "links": [],
+          "shots": []
         }
       ]
     },
@@ -288,5 +308,22 @@
     "Ana Souza": {
       "since": "2026-02-01"
     }
-  }
+  },
+  "reports": [
+    {
+      "id": "rp-seed1",
+      "at": "2026-12-13T08:15:00-03:00",
+      "by": "Pedro Almeida",
+      "target": {
+        "post": "p2",
+        "kind": "answer",
+        "id": "a5"
+      },
+      "author": "Júlia Ribeiro",
+      "reason": "Paper or DOI request",
+      "note": "Posted the DOI asking for the PDF.",
+      "status": "open"
+    }
+  ],
+  "warnings": []
 }

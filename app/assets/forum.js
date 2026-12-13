@@ -47,17 +47,77 @@
         });
       });
     });
+    out.accepted = out.answers.filter(function (x) { return x.post.accepted === x.item.id && !x.item.removed; }).length; // closing the thread keeps the credit
+    out.rep = reputation(out);
     return out;
   }
-  var core = { edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats };
+  // thread status, one vocabulary: open (no answer), answered, accepted (asker or team marked the answer that solved it), closed
+  function status(p) {
+    if (p.closed) return 'closed';
+    if (p.accepted && p.answers.some(function (a) { return a.id === p.accepted && !a.removed; })) return 'accepted';
+    return p.answers.some(function (a) { return !a.removed; }) ? 'answered' : 'open';
+  }
+  function logEvent(p, by, act, extra) { var e = { at: now(), by: by, act: act }; if (extra) e.answer = extra; (p.log = p.log || []).push(e); }
+  function canDecide(p, me) { return me.role === 'admin' || (p.author.role === me.role && p.author.name === me.name); } // the asker or the team
+  function accept(p, aid, by) { p.accepted = p.accepted === aid ? null : aid; logEvent(p, by, p.accepted ? 'accepted' : 'unaccepted', aid); }
+  function setClosed(p, closed, by) { if (closed) p.closed = { at: now(), by: by }; else delete p.closed; logEvent(p, by, closed ? 'closed' : 'reopened'); }
+  // paper and full-text requests are not allowed (forum plan, Section 3): DOI, publisher or PubMed links, "full text", "PDF of"
+  var PAPER = [/\b10\.\d{4,9}\/\S+/, /doi\.org/i, /pubmed\.ncbi|ncbi\.nlm\.nih\.gov\/pmc|europepmc\.org/i,
+    /sciencedirect\.com|springer\.com|wiley\.com|tandfonline\.com|nejm\.org|thelancet\.com|jamanetwork\.com|bmj\.com|nature\.com|academic\.oup\.com|sagepub\.com|karger\.com|ahajournals\.org|sci-hub/i,
+    /\bfull[ -]?text\b|\bpdf of\b|send (me )?(the|this|a) (pdf|paper|article)|(has|have) (the|this) (pdf|paper|article)|texto completo|artigo completo|algu[eé]m tem (o|esse|este) (pdf|artigo)/i];
+  function paperCheck(s) { return PAPER.some(function (r) { return r.test(String(s || '')); }); }
+  // reputation as in the plan's profile: accepted answer 10, like (helpful mark) 2, question asked 1
+  function reputation(st) { return st.accepted * 10 + st.likes * 2 + st.questions.length; }
+  // moderation: reports against a post, warnings to a member, posting paused for a member
+  function report(data, target, author, reason, note, by) {
+    var list = data.reports = data.reports || [];
+    if (list.some(function (r) { return r.by === by && JSON.stringify(r.target) === JSON.stringify(target); })) return null; // one report per person per post
+    var r = { id: 'rp' + list.length + Date.now().toString(36), at: now(), by: by, target: target, author: author, reason: reason, note: note || '', status: 'open' };
+    list.push(r); return r;
+  }
+  function resolve(r, how, by) { r.status = how; r.handled = { at: now(), by: by }; }
+  function warn(data, member, reason, by, reportId) {
+    var w = { id: 'w' + (data.warnings || []).length + Date.now().toString(36), at: now(), by: by, member: member, reason: reason };
+    if (reportId) w.report = reportId;
+    (data.warnings = data.warnings || []).push(w); return w;
+  }
+  function setPaused(data, member, paused, by, reason) {
+    var u = data.users[member] = data.users[member] || {};
+    if (paused) u.paused = { at: now(), by: by, reason: reason || '' };
+    else { (u.history = u.history || []).push({ at: now(), by: by, resumed: u.paused }); delete u.paused; }
+  }
+  // the team's member list: one row per member, every post counted (admins also see anonymous ones)
+  function memberRows(data) {
+    var names = {};
+    Object.keys(data.users || {}).forEach(function (n) { names[n] = names[n] || 'student'; });
+    data.posts.forEach(function (p) {
+      [p].concat(p.answers).concat([].concat.apply([], p.answers.map(function (a) { return a.replies || []; }))).forEach(function (x) { names[x.author.name] = x.author.role; });
+    });
+    return Object.keys(names).filter(function (n) { return names[n] !== 'admin'; }).map(function (n) {
+      var st = profileStats(data, n, true), last = '';
+      st.questions.concat(st.answers.map(function (x) { return x.item; })).forEach(function (i) { if (i.at > last) last = i.at; });
+      return { name: n, since: st.since, questions: st.questions.length, answers: st.answers.length, accepted: st.accepted, likes: st.likes, rep: st.rep,
+        reports: (data.reports || []).filter(function (r) { return r.author === n && r.status !== 'dismissed'; }).length,
+        warnings: (data.warnings || []).filter(function (w) { return w.member === n; }).length,
+        paused: !!(data.users[n] && data.users[n].paused), last: last };
+    });
+  }
+  var core = { edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
+    status: status, canDecide: canDecide, accept: accept, setClosed: setClosed, paperCheck: paperCheck, reputation: reputation, report: report, resolve: resolve, warn: warn, setPaused: setPaused, memberRows: memberRows };
   if (typeof module !== 'undefined') { module.exports = core; return; }
 
   // ---------- page ----------
   var root = document.querySelector('.fo-page'); if (!root) return;
   var ADMIN = root.dataset.view === 'admin';
-  var KEY = 'mh-forum-v1';
-  var ME = ADMIN ? { name: 'MetaHub Team', role: 'admin' } : { name: 'Ana Souza', role: 'student' }; // shortcut: no accounts in the replica
-  var db = null, filter = { cat: 'all', q: '', open: false, removed: false, saved: false };
+  var KEY = 'mh-forum-v2', ME_KEY = 'mh-forum-me'; // v2: statuses, reports, warnings; old v1 copies are ignored so the new seed shows
+  // shortcut: no accounts in the replica; the student page plays any member ("Viewing as") so every flow can be replayed
+  var ME = ADMIN ? { name: 'MetaHub Team', role: 'admin' } : { name: localStorage.getItem(ME_KEY) || 'Ana Souza', role: 'student' };
+  var db = null, filter = { cat: 'all', q: '', open: false, removed: false, saved: false, status: 'all', sort: 'rep' };
+  var STATUS = { open: 'Open', answered: 'Answered', accepted: 'Accepted', closed: 'Closed' };
+  var REASONS = ['Paper or DOI request', 'Rude or offensive', 'Spam or advertising', 'Wrong or unsafe advice', 'Other'];
+  function statusPill(p) { var s = status(p); return '<span class="fo-status is-' + s + '">' + (s === 'accepted' ? ICON.check : '') + STATUS[s] + '</span>'; }
+  function paused(name) { var u = db.users[name || ME.name]; return u && u.paused; }
+  function members() { return Object.keys(db.users).filter(function (n) { return n !== 'MetaHub Team'; }).sort(); }
   var draft = null; // attachments of the form being written: { links: [], shots: [], refs: [] }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -167,8 +227,45 @@
         '<button type="button" class="fo-btn fo-ghost" data-act="restore">Restore</button>' : '') + '</div>';
   }
   function actions(item) {
-    if (!canEdit(item) || item.removed) return '';
+    if (item.removed) return '';
+    if (!canEdit(item)) { // students can report someone else's post once
+      if (ADMIN) return '';
+      var done = (db.reports || []).some(function (r) { return r.by === ME.name && r.author === item.author.name && r.target.id === item.id; });
+      return '<span class="fo-actions"><button type="button" data-act="report"' + (done ? ' disabled>Reported' : '>Report') + '</button></span>';
+    }
     return '<span class="fo-actions"><button type="button" data-act="edit">Edit</button><button type="button" data-act="remove">Remove</button></span>';
+  }
+  // banners on the student page: warnings not yet read, and a pause on posting
+  function notices() {
+    if (ADMIN) return '';
+    var h = (db.warnings || []).filter(function (w) { return w.member === ME.name && !w.ack; }).map(function (w) {
+      return '<div class="fo-warn" role="alert" data-wid="' + w.id + '"><b>Warning from the MetaHub team · ' + when(w.at) + '</b><p>' + text(w.reason) + '</p>' +
+        '<p class="fo-note">Please follow the forum rules. Repeated warnings can pause your posting.</p><button type="button" class="fo-btn" data-act="ack">I understand</button></div>';
+    }).join('');
+    var pz = paused();
+    if (pz) h += '<div class="fo-warn is-paused" role="status"><b>Your posting is paused since ' + when(pz.at) + '</b><p>' + text(pz.reason || 'The MetaHub team paused your posting.') + '</p><p class="fo-note">You can still read the forum. Write to the MetaHub team to talk about it.</p></div>';
+    return h;
+  }
+  function pausedNote() { return '<p class="fo-closed-note">Your posting is paused, so you cannot post here for now.</p>'; }
+  // a small dialog with a reason field, for reports, warnings and pauses
+  function reasonDialog(title, intro, fields, onSend) {
+    var d = document.createElement('dialog'); d.className = 'fo-dialog';
+    d.innerHTML = '<form method="dialog" class="fo-form"><h2>' + title + '</h2>' + (intro ? '<p class="fo-note">' + intro + '</p>' : '') + fields +
+      '<div class="fo-submit"><button type="button" class="fo-btn fo-ghost" value="cancel" data-close>Cancel</button><button type="submit" class="fo-btn" value="send">Send</button></div></form>';
+    document.body.appendChild(d); d.showModal();
+    var f = d.querySelector('form'), first = f.querySelector('select, textarea'); if (first) first.focus();
+    d.querySelector('[data-close]').addEventListener('click', function () { d.close(); });
+    f.addEventListener('submit', function (e) { e.preventDefault(); if (onSend(f) !== false) d.close(); });
+    d.addEventListener('close', function () { d.remove(); });
+  }
+  function paperBlock(form, s) { // stops a paper request at posting and shows the legal routes
+    var old = form.querySelector('.fo-block'); if (old) old.remove();
+    if (!paperCheck(s)) return false;
+    form.querySelector('.fo-submit').insertAdjacentHTML('beforebegin', '<div class="fo-block" role="alert"><b>Paper and full-text requests are not allowed in the forum.</b>' +
+      '<p>Please remove the DOI, the publisher or PubMed link, or the request for the PDF. To get the paper, try:</p><ul><li>an open-access copy (Unpaywall, PubMed Central)</li>' +
+      '<li>your institution\'s library</li><li>an email to the corresponding author</li></ul><p>Questions about a paper, such as how to extract its data, are welcome: describe the study in words.</p></div>');
+    (db.blocked = db.blocked || []).push({ at: now(), by: ME.name }); save();
+    return true;
   }
 
   // the form part for links and screenshots (and, for admins answering, classes and files)
@@ -257,6 +354,20 @@
     return '<header class="fo-head"><div>' + (ADMIN ? '<nav class="fo-crumb"><span>Admin</span><span>/</span><b>Forum</b></nav>' : '') +
       '<h1>' + title + '</h1><p>' + sub + '</p></div>' + (extra || '') + '</header>';
   }
+  // the replica's controls: play any member (student page), start over from the seed (both pages)
+  function demoBar() {
+    return '<div class="fo-demo"><span class="fo-demo-tag">Prototype</span>' +
+      (ADMIN ? '<span>You are the MetaHub team.</span><a href="forum.html">Open the student view</a>' :
+        '<label>Viewing as <select class="fo-input" data-role="me">' + members().map(function (n) { return '<option' + (n === ME.name ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('') + '</select></label>') +
+      '<button type="button" class="fo-btn fo-ghost" data-act="reset">Reset demo data</button></div>';
+  }
+  function adminTabs(active) {
+    if (!ADMIN) return '';
+    var open = (db.reports || []).filter(function (r) { return r.status === 'open'; }).length;
+    return '<nav class="fo-tabs" aria-label="Forum admin">' + [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], ['#/cats', 'Categories', 'cats']].map(function (t) {
+      return '<a href="' + t[0] + '"' + (t[2] === active ? ' aria-current="page"' : '') + '>' + t[1] + '</a>';
+    }).join('') + '</nav>';
+  }
 
   function listView() {
     var cats = db.cats.filter(function (c) { return !c.removed; });
@@ -267,21 +378,29 @@
       if (filter.cat !== 'all' && p.cat !== filter.cat) return false;
       if (filter.open && hasTeamAnswer(p)) return false;
       if (filter.saved && !isSaved(p.id)) return false;
+      if (filter.status !== 'all' && (p.removed || status(p) !== filter.status)) return false;
       return !q || (p.title + ' ' + p.body).toLowerCase().indexOf(q) !== -1;
     }).sort(function (a, b) { return b.at < a.at ? -1 : 1; });
-    var waiting = db.posts.filter(function (p) { return !p.removed && !hasTeamAnswer(p); }).length;
+    var live = db.posts.filter(function (p) { return !p.removed; });
+    var waiting = live.filter(function (p) { return !hasTeamAnswer(p) && !p.closed; }).length;
+    var open = live.filter(function (p) { return status(p) === 'open'; }).sort(function (a, b) { return a.at < b.at ? -1 : 1; });
+    var oldest = open.length ? Math.floor((Date.now() - new Date(open[0].at)) / 864e5) : 0;
     root.innerHTML = header('Forum',
-      ADMIN ? waiting + (waiting === 1 ? ' question waits' : ' questions wait') + ' for a MetaHub answer.' : 'Ask the community and the MetaHub team. Point to your problem with links or screenshots.',
-      '<div class="fo-head-actions">' + (ADMIN ? '<a class="fo-btn fo-ghost" href="forum.html">Student view</a><button type="button" class="fo-btn fo-ghost" data-act="cats">Categories</button>' : '') +
-      '<a class="fo-btn" href="#/ask">Ask a question</a></div>') +
-      '<div class="fo-bar"><div class="fo-cats" role="group" aria-label="Category">' +
+      ADMIN ? open.length + (open.length === 1 ? ' question has' : ' questions have') + ' no answer yet' + (open.length ? ', the oldest from ' + (oldest === 0 ? 'today' : oldest === 1 ? 'yesterday' : oldest + ' days ago') : '') +
+        '. ' + waiting + ' still need a MetaHub answer.' : 'Ask the community and the MetaHub team. Point to your problem with links or screenshots. Paper and DOI requests are not allowed.',
+      '<div class="fo-head-actions">' + (paused() ? '' : '<a class="fo-btn" href="#/ask">Ask a question</a>') + '</div>') + adminTabs('list') +
+      '<div class="fo-bar"><div class="fo-cats fo-states" role="group" aria-label="Status">' +
+      ['all', 'open', 'answered', 'accepted', 'closed'].map(function (s) {
+        var n = s === 'all' ? live.length : live.filter(function (p) { return status(p) === s; }).length;
+        return '<button type="button" data-act="status" data-id="' + s + '" aria-pressed="' + (filter.status === s) + '">' + (s === 'all' ? 'Any status' : STATUS[s]) + ' <small>' + n + '</small></button>';
+      }).join('') + '</div><div class="fo-cats" role="group" aria-label="Category">' +
       ['all'].concat(cats.map(function (c) { return c.id; })).map(function (id) {
         var n = db.posts.filter(function (p) { return !p.removed && (id === 'all' || p.cat === id); }).length;
         return '<button type="button" data-act="cat" data-id="' + id + '" aria-pressed="' + (filter.cat === id) + '">' + (id === 'all' ? 'All' : esc(cat(id).name)) + ' <small>' + n + '</small></button>';
       }).join('') + '</div>' +
       '<div class="fo-tools"><input type="search" class="fo-input" placeholder="Search questions" value="' + esc(filter.q) + '" data-role="q">' +
-      '<label class="fo-toggle"><input type="checkbox" data-role="open"' + (filter.open ? ' checked' : '') + '> No team answer yet</label>' +
-      (ADMIN ? '<label class="fo-toggle"><input type="checkbox" data-role="saved"' + (filter.saved ? ' checked' : '') + '> Saved</label>' +
+      (ADMIN ? '<label class="fo-toggle"><input type="checkbox" data-role="open"' + (filter.open ? ' checked' : '') + '> Needs a MetaHub answer</label>' +
+        '<label class="fo-toggle"><input type="checkbox" data-role="saved"' + (filter.saved ? ' checked' : '') + '> Saved</label>' +
         '<label class="fo-toggle"><input type="checkbox" data-role="removed"' + (filter.removed ? ' checked' : '') + '> Show removed</label>' : '') + '</div></div>' +
       '<ul class="fo-list">' + (shown.map(function (p) {
         var answers = p.answers.filter(function (a) { return !a.removed; }).length, team = hasTeamAnswer(p);
@@ -290,46 +409,60 @@
         return '<li class="fo-item' + (team ? ' is-answered' : '') + '"><a href="#/t/' + p.id + '">' + avatar(p) + '<div class="fo-item-main"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' +
           '<h3>' + esc(p.title) + '</h3><p class="fo-excerpt">' + esc(p.body.slice(0, 160)) + (p.body.length > 160 ? '…' : '') + '</p>' +
           '<p class="fo-meta"><span>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span><span>' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' + ((p.likes || []).length ? '<span>♥ ' + p.likes.length + '</span>' : '') +
-          (team ? '<span class="fo-team">' + ICON.check + 'Answered by MetaHub</span>' : '<span class="fo-wait">No team answer yet</span>') +
+          statusPill(p) + (team ? '<span class="fo-team">' + ICON.check + 'MetaHub answered</span>' : '') +
           (ADMIN && isSaved(p.id) ? '<span class="fo-saved">★ Saved</span>' : '') +
           ((p.shots || []).length + (p.links || []).length ? '<span>' + ICON.link + ((p.shots || []).length + (p.links || []).length) + '</span>' : '') + '</p></div></a></li>';
       }).join('') || '<li class="fo-empty">No question here yet.</li>') + '</ul>';
   }
 
+  function statusLog(p) { // who changed the status and when, oldest first
+    if (!(p.log || []).length) return '';
+    var L = { accepted: 'Marked an answer as accepted', unaccepted: 'Took back the accepted mark', closed: 'Closed the thread', reopened: 'Reopened the thread' };
+    var last = p.log[p.log.length - 1];
+    return '<details class="fo-history"><summary>' + L[last.act] + ' · ' + esc(last.by) + ' · ' + when(last.at) + '</summary><ol>' +
+      p.log.map(function (e) { return '<li><small>' + when(e.at) + ' · ' + esc(e.by) + '</small>' + L[e.act] + '</li>'; }).join('') + '</ol></details>';
+  }
   function threadView(id) {
     var p = post(id);
     if (!p) { location.hash = '#/'; return; }
+    var decide = !p.removed && canDecide(p, ME) && !paused(), canPost = !p.removed && !p.closed && !paused();
     var q = p.removed && !ADMIN ? removedBox(p, 'question') :
       '<article class="fo-post" data-kind="post" data-id="' + p.id + '">' +
-      '<div class="fo-post-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' +
+      '<div class="fo-post-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' + (p.removed ? '' : statusPill(p)) +
       (ADMIN ? '<button type="button" class="fo-save" data-act="save" aria-pressed="' + isSaved(p.id) + '">' + (isSaved(p.id) ? '★ Saved' : '☆ Save') + '</button>' : '') + actions(p) + '</div>' +
       (p.removed ? removedBox(p, 'question') : '<h1>' + esc(p.title) + '</h1>' +
         '<p class="fo-meta fo-byline">' + avatar(p) + nameOf(p) + '<span class="fo-asker">Asker</span><span>' + when(p.at) + '</span></p>' +
-        '<div class="fo-body">' + text(p.body) + '</div>' + attachments(p) + '<div class="fo-foot">' + likeBtn(p) + '</div>' + changeNote(p)) + '</article>';
+        '<div class="fo-body">' + text(p.body) + '</div>' + attachments(p) + '<div class="fo-foot">' + likeBtn(p) +
+        (decide ? '<button type="button" class="fo-reply-btn" data-act="' + (p.closed ? 'reopen">Reopen thread' : 'close">Close thread') + '</button>' : '') + '</div>' +
+        statusLog(p) + changeNote(p)) + '</article>';
     function replyHtml(r, a) { // one level only: a reply to a reply lands in the same list
       var box = '<div class="fo-rep' + (r.author.name === p.author.name && r.author.role === p.author.role ? ' is-asker' : '') + '" data-kind="reply" data-id="' + r.id + '" data-aid="' + a.id + '">';
       if (r.removed) return box + removedBox(r, 'reply') + '</div>';
       return box + '<div class="fo-answer-top">' + avatar(r) + nameOf(r) + badges(r, p) + '<span class="fo-when">' + when(r.at) + '</span>' + actions(r) + '</div>' +
         '<div class="fo-body">' + text(r.body) + '</div>' + attachments(r) +
-        '<div class="fo-foot">' + likeBtn(r) + (p.removed ? '' : '<button type="button" class="fo-reply-btn" data-act="reply-open" data-to="' + esc(r.anon && !ADMIN ? '' : r.author.name) + '">Reply</button>') + '</div>' + changeNote(r) + '</div>';
+        '<div class="fo-foot">' + likeBtn(r) + (!canPost ? '' : '<button type="button" class="fo-reply-btn" data-act="reply-open" data-to="' + esc(r.anon && !ADMIN ? '' : r.author.name) + '">Reply</button>') + '</div>' + changeNote(r) + '</div>';
     }
     var answers = p.answers.map(function (a) {
       var thread = '<div class="fo-replies">' + (a.replies || []).map(function (r) { return replyHtml(r, a); }).join('') + '</div>';
       if (a.removed && !ADMIN) return '<div class="fo-answer" data-kind="answer" data-id="' + a.id + '">' + removedBox(a, 'answer') + thread + '</div>';
-      var team = a.author.role === 'admin', asker = a.author.name === p.author.name && a.author.role === p.author.role;
-      return '<div class="fo-answer' + (team ? ' is-team' : '') + (asker ? ' is-asker' : '') + '" data-kind="answer" data-id="' + a.id + '">' +
+      var team = a.author.role === 'admin', asker = a.author.name === p.author.name && a.author.role === p.author.role, ok = p.accepted === a.id && !a.removed;
+      return '<div class="fo-answer' + (team ? ' is-team' : '') + (asker ? ' is-asker' : '') + (ok ? ' is-accepted' : '') + '" data-kind="answer" data-id="' + a.id + '">' +
         (a.removed ? removedBox(a, 'answer') :
+          (ok ? '<p class="fo-accepted">' + ICON.check + 'Accepted answer: it solved the question</p>' : '') +
           '<div class="fo-answer-top">' + avatar(a) + nameOf(a) + badges(a, p) +
           '<span class="fo-when">' + when(a.at) + '</span>' + actions(a) + '</div>' +
           '<div class="fo-body">' + text(a.body) + '</div>' + attachments(a) +
-          '<div class="fo-foot">' + likeBtn(a) + (p.removed ? '' : '<button type="button" class="fo-reply-btn" data-act="reply-open">Reply</button>') + '</div>' + changeNote(a)) +
+          '<div class="fo-foot">' + likeBtn(a) + (!canPost ? '' : '<button type="button" class="fo-reply-btn" data-act="reply-open">Reply</button>') +
+          (decide && !p.closed && !asker ? '<button type="button" class="fo-accept" data-act="accept" aria-pressed="' + ok + '">' + ICON.check + (ok ? 'Accepted · undo' : 'Accept answer') + '</button>' : '') +
+          '</div>' + changeNote(a)) +
         thread + '</div>';
     }).join('');
     var live = p.answers.filter(function (a) { return !a.removed; }).length;
     root.innerHTML = (ADMIN ? '<nav class="fo-crumb"><span>Admin</span><span>/</span><a href="#/">Forum</a></nav>' : '') +
       '<a class="fo-back" href="#/">' + ICON.back + 'All questions</a>' + q +
       (p.removed && !ADMIN ? '' : '<h2 class="fo-count">' + live + (live === 1 ? ' answer' : ' answers') + '</h2>' + answers +
-        (p.removed ? '' : '<form class="fo-form fo-reply" data-kind="reply"><h2>' + (ADMIN ? 'Answer as MetaHub' : 'Your answer') + '</h2>' +
+        (p.removed ? '' : paused() ? pausedNote() : p.closed ? '<p class="fo-closed-note">This thread is closed' + (decide ? '. Reopen it to add answers.' : ' by ' + esc(p.closed.by) + '. Ask a new question if you still need help.') + '</p>' :
+          '<form class="fo-form fo-reply" data-kind="reply"><h2>' + (ADMIN ? 'Answer as MetaHub' : 'Your answer') + '</h2>' +
           '<textarea class="fo-input" rows="5" required placeholder="' + (ADMIN ? 'Answer the question; point to the classes, files or events that cover it below.' : 'Share what worked for you.') + '"></textarea>' +
           attachForm(true) + '<div class="fo-submit"><button type="submit" class="fo-btn">Post answer</button></div></form>'));
     draft = { links: [], shots: [], refs: [] };
@@ -338,11 +471,14 @@
 
   function askView() {
     var cats = db.cats.filter(function (c) { return !c.removed; });
+    if (paused()) { root.innerHTML = '<a class="fo-back" href="#/">' + ICON.back + 'All questions</a>' + pausedNote(); return; }
     root.innerHTML = (ADMIN ? '<nav class="fo-crumb"><span>Admin</span><span>/</span><a href="#/">Forum</a></nav>' : '') +
       '<a class="fo-back" href="#/">' + ICON.back + 'All questions</a>' +
       '<form class="fo-form fo-ask" data-kind="ask"><h1>Ask a question</h1>' +
+      '<p class="fo-note">Paper, DOI and full-text requests are not allowed. Questions about a paper, such as how to extract its data, are welcome.</p>' +
       '<label>Category<select class="fo-input" data-role="cat" required>' + cats.map(function (c) { return '<option value="' + c.id + '">' + esc(c.name) + '</option>'; }).join('') + '</select></label>' +
-      '<label>Question<input class="fo-input" data-role="title" required maxlength="140" placeholder="One line: what do you need to know?"></label>' +
+      '<label>Question<input class="fo-input" data-role="title" required maxlength="140" placeholder="One line: what do you need to know?" autocomplete="off"></label>' +
+      '<div class="fo-similar" aria-live="polite"></div>' +
       '<label>Details<textarea class="fo-input" rows="7" required placeholder="What did you try, what happened, what did you expect?"></textarea></label>' +
       attachForm(true) +
       (ADMIN ? '' : '<label class="fo-toggle fo-anon-pick"><input type="checkbox" data-role="anon"> Ask anonymously <small>Other students see “Anonymous student”. The MetaHub team still sees your name.</small></label>') +
@@ -353,7 +489,7 @@
 
   function catsView() { // admin: add, rename, remove, restore categories; changes stay listed
     root.innerHTML = '<a class="fo-back" href="#/">' + ICON.back + 'All questions</a>' +
-      header('Categories', 'Students pick one when they ask. Removing a category hides it from new questions; its questions stay.') +
+      header('Categories', 'Students pick one when they ask. Removing a category hides it from new questions; its questions stay.') + adminTabs('cats') +
       '<ul class="fo-cat-list">' + db.cats.map(function (c) {
         var n = db.posts.filter(function (p) { return p.cat === c.id && !p.removed; }).length;
         return '<li data-id="' + c.id + '"' + (c.removed ? ' class="is-removed"' : '') + '><input class="fo-input" value="' + esc(c.name) + '" data-role="cat-name"' + (c.removed ? ' disabled' : '') + '>' +
@@ -377,8 +513,14 @@
       '<section class="fo-profile"><div class="fo-profile-head">' + avatar(probe).replace('fo-avatar', 'fo-avatar fo-avatar-lg') +
       '<div><h1>' + esc(name) + (name === ME.name ? ' <small>(you)</small>' : '') + '</h1>' + (team ? '<span class="fo-badge">' + ICON.check + 'MetaHub team</span>' : '') +
       '<p>' + (since ? 'On MetaHub since ' + since.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }) + ' · ' + span : 'New on MetaHub') + '</p></div></div>' +
-      '<div class="fo-stats"><div><b>' + st.questions.length + '</b><span>Questions asked</span></div><div><b>' + st.answers.length + '</b><span>Answers and replies</span></div>' +
-      '<div><b>♥ ' + st.likes + '</b><span>Likes received</span></div></div></section>' +
+      (team ? '' : '<p class="fo-badges">' + (st.accepted >= 10 ? '<span class="fo-badge">10 accepted answers</span>' : '') + (st.accepted >= 1 ? '<span class="fo-badge is-soft">First accepted answer</span>' : '') +
+        (paused(name) && (ADMIN || name === ME.name) ? '<span class="fo-status is-closed">Posting paused</span>' : '') + '</p>') +
+      '<div class="fo-stats"><div><b>' + st.rep + '</b><span>Reputation</span></div><div><b>' + st.questions.length + '</b><span>Questions asked</span></div><div><b>' + st.answers.length + '</b><span>Answers and replies</span></div>' +
+      '<div><b>' + st.accepted + '</b><span>Accepted answers</span></div><div><b>♥ ' + st.likes + '</b><span>Likes received</span></div></div>' +
+      '<p class="fo-note">Reputation: 10 per accepted answer, 2 per like, 1 per question.' + (ADMIN ? '' : ' Anonymous posts never count here.') + '</p>' +
+      (ADMIN && !team ? '<div class="fo-head-actions"><button type="button" class="fo-btn fo-ghost" data-act="warn-member" data-member="' + esc(name) + '">Warn</button>' +
+        '<button type="button" class="fo-btn fo-ghost" data-act="' + (paused(name) ? 'resume' : 'pause') + '" data-member="' + esc(name) + '">' + (paused(name) ? 'Resume posting' : 'Pause posting') + '</button></div>' : '') +
+      '</section>' + warningList(name) +
       '<h2 class="fo-count">Questions</h2><ul class="fo-plist">' + (st.questions.map(function (q) {
         return '<li><a href="#/t/' + q.id + '"><span class="fo-pill">' + esc(cat(q.cat).name) + '</span><b>' + esc(q.title) + '</b><small>' + when(q.at) + ' · ♥ ' + (q.likes || []).length + '</small></a></li>';
       }).join('') || '<li class="fo-pick-none">No public questions yet.</li>') + '</ul>' +
@@ -387,15 +529,91 @@
       }).join('') || '<li class="fo-pick-none">No answers yet.</li>') + '</ul>';
   }
 
-  function route() {
+  // warnings are private: only the warned member and the team see them
+  function warningList(name) {
+    if (!ADMIN && name !== ME.name) return '';
+    var ws = (db.warnings || []).filter(function (w) { return w.member === name; });
+    var u = db.users[name] || {}, pz = u.paused;
+    if (!ws.length && !pz && !(u.history || []).length) return '';
+    return '<h2 class="fo-count">Warnings and pauses <small>(only ' + (ADMIN ? 'the member and the team' : 'you and the team') + ' see this)</small></h2><ul class="fo-plist fo-warnlist">' +
+      ws.map(function (w) { return '<li><div><b>Warning · ' + when(w.at) + ' · ' + esc(w.by) + '</b><small>' + esc(w.reason) + '</small><small>' + (w.ack ? 'Read on ' + when(w.ack) : 'Not read yet') + '</small></div></li>'; }).join('') +
+      (u.history || []).map(function (h) { return '<li><div><b>Posting resumed · ' + when(h.at) + ' · ' + esc(h.by) + '</b>' + (h.resumed ? '<small>Paused on ' + when(h.resumed.at) + ': ' + esc(h.resumed.reason) + '</small>' : '') + '</div></li>'; }).join('') +
+      (pz ? '<li><div><b>Posting paused · ' + when(pz.at) + ' · ' + esc(pz.by) + '</b><small>' + esc(pz.reason) + '</small></div></li>' : '') + '</ul>';
+  }
+
+  // admin: reports from members, with the three decisions (dismiss, remove the post, warn the author)
+  function findTarget(t) {
+    var p = post(t.post); if (!p) return null;
+    if (t.kind === 'question') return { item: p, post: p, what: 'question' };
+    var a = p.answers.find(function (x) { return x.id === (t.answer || t.id); }); if (!a) return null;
+    if (t.kind === 'answer') return { item: a, post: p, what: 'answer' };
+    var r = (a.replies || []).find(function (x) { return x.id === t.id; });
+    return r ? { item: r, post: p, what: 'reply' } : null;
+  }
+  function reportsView() {
+    var list = (db.reports || []).slice().sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+    var open = list.filter(function (r) { return r.status === 'open'; }), done = list.filter(function (r) { return r.status !== 'open'; });
+    var HOW = { dismissed: 'Dismissed', removed: 'Post removed', warned: 'Author warned', 'removed-warned': 'Post removed and author warned' };
+    function card(r) {
+      var t = findTarget(r.target), item = t && t.item;
+      return '<li class="fo-report' + (r.status === 'open' ? '' : ' is-done') + '" data-rid="' + r.id + '"><div class="fo-report-top"><span class="fo-status is-open">' + esc(r.reason) + '</span>' +
+        '<span>Reported by <a href="#/u/' + encodeURIComponent(r.by) + '">' + esc(r.by) + '</a> · ' + when(r.at) + '</span></div>' +
+        (r.note ? '<p class="fo-note">“' + esc(r.note) + '”</p>' : '') +
+        (item ? '<a class="fo-report-target" href="#/t/' + t.post.id + '"><small>' + (t.what === 'question' ? 'Question' : t.what === 'answer' ? 'Answer' : 'Reply') + ' by ' + esc(item.author.name) + (item.anon ? ' (anonymous to students)' : '') + ' on “' + esc(t.post.title) + '”' + (item.removed ? ' · removed' : '') + '</small>' +
+          '<span>' + esc(item.body.slice(0, 240)) + (item.body.length > 240 ? '…' : '') + '</span></a>' : '<p class="fo-note">The reported post no longer exists.</p>') +
+        (r.status === 'open' ? '<div class="fo-head-actions"><button type="button" class="fo-btn fo-ghost" data-act="rp-dismiss">Dismiss</button>' +
+          (item && !item.removed ? '<button type="button" class="fo-btn fo-ghost" data-act="rp-remove">Remove the post</button>' : '') +
+          '<button type="button" class="fo-btn fo-ghost" data-act="rp-warn">Warn ' + esc(r.author) + '</button>' +
+          (item && !item.removed ? '<button type="button" class="fo-btn" data-act="rp-both">Remove and warn</button>' : '') + '</div>' :
+          '<p class="fo-meta"><span>' + HOW[r.status] + ' by ' + esc(r.handled.by) + ' · ' + when(r.handled.at) + '</span></p>') + '</li>';
+    }
+    var blocked = (db.blocked || []).length;
+    root.innerHTML = header('Reports', 'Members report posts that break the rules. Decide each one: dismiss it, remove the post, warn the author, or both.' +
+        (blocked ? ' The form already stopped ' + blocked + (blocked === 1 ? ' paper request' : ' paper requests') + ' before posting.' : '')) + adminTabs('reports') +
+      '<h2 class="fo-count">To review <small>' + open.length + '</small></h2><ul class="fo-reports">' + (open.map(card).join('') || '<li class="fo-empty">No report waits for a decision.</li>') + '</ul>' +
+      (done.length ? '<h2 class="fo-count">Decided</h2><ul class="fo-reports">' + done.map(card).join('') + '</ul>' : '');
+  }
+
+  // admin: one row per member for the period, sortable; warn or pause from the row
+  function membersView() {
+    var COLS = [['name', 'Member'], ['rep', 'Reputation'], ['questions', 'Questions'], ['answers', 'Answers'], ['accepted', 'Accepted'], ['likes', 'Likes'], ['reports', 'Reports'], ['warnings', 'Warnings'], ['last', 'Last active']];
+    var k = filter.sort, rows = memberRows(db).sort(function (a, b) {
+      return k === 'name' ? a.name.localeCompare(b.name) : (b[k] > a[k] ? 1 : b[k] < a[k] ? -1 : a.name.localeCompare(b.name));
+    });
+    root.innerHTML = header('Members', 'Everyone who posted or joined, with their forum record. Admins see anonymous posts in the counts. Click a column to sort.') + adminTabs('members') +
+      '<div class="fo-table-wrap"><table class="fo-table"><thead><tr>' + COLS.map(function (c) {
+        return '<th scope="col"><button type="button" data-act="sort" data-id="' + c[0] + '" aria-pressed="' + (k === c[0]) + '">' + c[1] + (k === c[0] ? ' ▾' : '') + '</button></th>';
+      }).join('') + '<th scope="col"><span class="fo-sr">Actions</span></th></tr></thead><tbody>' +
+      rows.map(function (r) {
+        var flag = r.reports + r.warnings > 0;
+        return '<tr' + (r.paused ? ' class="is-paused"' : '') + '><th scope="row"><a href="#/u/' + encodeURIComponent(r.name) + '">' + esc(r.name) + '</a><small>' + (r.since ? 'since ' + new Date(r.since + 'T12:00:00').toLocaleDateString('en-GB', { month: 'short', year: 'numeric' }) : '') + '</small>' +
+          (r.paused ? '<span class="fo-status is-closed">Paused</span>' : flag ? '<span class="fo-status is-open">Watch</span>' : '') + '</th>' +
+          '<td><b>' + r.rep + '</b></td><td>' + r.questions + '</td><td>' + r.answers + '</td><td>' + r.accepted + '</td><td>' + r.likes + '</td>' +
+          '<td' + (r.reports ? ' class="is-flag"' : '') + '>' + r.reports + '</td><td' + (r.warnings ? ' class="is-flag"' : '') + '>' + r.warnings + '</td>' +
+          '<td>' + (r.last ? when(r.last) : 'Never posted') + '</td>' +
+          '<td><span class="fo-row-actions"><button type="button" data-act="warn-member" data-member="' + esc(r.name) + '">Warn</button>' +
+          '<button type="button" data-act="' + (r.paused ? 'resume' : 'pause') + '" data-member="' + esc(r.name) + '">' + (r.paused ? 'Resume' : 'Pause') + '</button></span></td></tr>';
+      }).join('') + '</tbody></table></div>';
+  }
+  function warnDialog(member, prefill, done) {
+    reasonDialog('Warn ' + esc(member), 'The member sees this message the next time they open the forum, and must confirm they read it.',
+      '<label>Message to the member<textarea class="fo-input" rows="5" required data-role="reason">' + esc(prefill || '') + '</textarea></label>',
+      function (f) { var w = warn(db, member, f.querySelector('[data-role=reason]').value.trim(), ME.name, done && done.report); if (done) done(w); save(); paint(); });
+  }
+
+  // draw the view the address points to (keeps the scroll position; route() also scrolls to the top)
+  function paint() {
     var h = location.hash, m;
     if ((m = h.match(/^#\/t\/([\w-]+)/))) threadView(m[1]);
     else if ((m = h.match(/^#\/u\/(.+)$/))) profileView(decodeURIComponent(m[1]));
     else if (h === '#/ask') askView();
     else if (h === '#/cats' && ADMIN) catsView();
+    else if (h === '#/reports' && ADMIN) reportsView();
+    else if (h === '#/members' && ADMIN) membersView();
     else listView();
-    window.scrollTo(0, 0);
+    root.insertAdjacentHTML('afterbegin', demoBar() + notices());
   }
+  function route() { paint(); window.scrollTo(0, 0); }
 
   // ---------- events ----------
   function itemOf(el) {
@@ -412,7 +630,53 @@
   root.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
     var act = b.dataset.act, form = b.closest('form'), hit;
-    if (act === 'cat') { filter.cat = b.dataset.id; listView(); }
+    if (act === 'cat') { filter.cat = b.dataset.id; paint(); }
+    else if (act === 'status') { filter.status = b.dataset.id; paint(); }
+    else if (act === 'sort') { filter.sort = b.dataset.id; paint(); }
+    else if (act === 'reset') {
+      if (!confirm('Reset the forum to the starting example? Everything posted in this browser is deleted.')) return;
+      localStorage.removeItem(KEY); localStorage.removeItem(ME_KEY); location.hash = '#/'; location.reload();
+    }
+    else if (act === 'ack') {
+      var w = (db.warnings || []).find(function (x) { return x.id === b.closest('[data-wid]').dataset.wid; });
+      if (w) { w.ack = now(); save(); paint(); }
+    }
+    else if (act === 'accept' && (hit = itemOf(b)) && canDecide(hit.post, ME)) { accept(hit.post, hit.item.id, ME.name); save(); paint(); }
+    else if ((act === 'close' || act === 'reopen') && (hit = itemOf(b)) && canDecide(hit.post, ME)) {
+      if (act === 'close' && !confirm('Close this thread? Nobody can add answers until it is reopened.')) return;
+      setClosed(hit.post, act === 'close', ME.name); save(); paint();
+    }
+    else if (act === 'report' && (hit = itemOf(b))) {
+      var tgt = { post: hit.post.id, kind: hit.what, id: hit.item.id }; if (hit.answer) tgt.answer = hit.answer.id;
+      reasonDialog('Report this ' + hit.what, 'The MetaHub team reviews every report. The author is not told who reported.',
+        '<label>Reason<select class="fo-input" data-role="reason">' + REASONS.map(function (r) { return '<option>' + r + '</option>'; }).join('') + '</select></label>' +
+        '<label>Anything the team should know? <small>(optional)</small><textarea class="fo-input" rows="3" data-role="note"></textarea></label>',
+        function (f) { report(db, tgt, hit.item.author.name, f.querySelector('[data-role=reason]').value, f.querySelector('[data-role=note]').value.trim(), ME.name); save(); paint(); });
+    }
+    else if (/^rp-/.test(act)) {
+      var rp = db.reports.find(function (x) { return x.id === b.closest('[data-rid]').dataset.rid; }), t = findTarget(rp.target);
+      var same = db.reports.filter(function (x) { return x.status === 'open' && JSON.stringify(x.target) === JSON.stringify(rp.target); }); // one decision covers every report on the post
+      var resolveAll = function (how, by) { same.forEach(function (x) { core.resolve(x, how, by); }); };
+      var gone = function () { if (t && !t.item.removed) remove(t.item, ME.name); };
+      if (act === 'rp-dismiss') { resolveAll('dismissed', ME.name); save(); paint(); }
+      if (act === 'rp-remove') { if (!confirm('Remove this ' + t.what + '? It stays listed as removed by ' + ME.name + '.')) return; gone(); resolveAll('removed', ME.name); save(); paint(); }
+      if (act === 'rp-warn' || act === 'rp-both') {
+        var after = function () { if (act === 'rp-both') gone(); resolveAll(act === 'rp-both' ? 'removed-warned' : 'warned', ME.name); };
+        after.report = rp.id;
+        var on = 'your ' + (t ? t.what : 'post') + (t ? ' on “' + t.post.title + '”' : '');
+        warnDialog(rp.author, (act === 'rp-both' ? 'We removed ' + on + '. It was reported as "' + rp.reason + '", which the forum rules do not allow.' :
+          on.charAt(0).toUpperCase() + on.slice(1) + ' was reported as "' + rp.reason + '", which the forum rules do not allow.') +
+          (rp.reason === 'Paper or DOI request' ? ' To get a paper, use an open-access copy, your library or the corresponding author.' : ''), after);
+      }
+    }
+    else if (act === 'warn-member') warnDialog(b.dataset.member, '');
+    else if (act === 'pause') {
+      var who2 = b.dataset.member;
+      reasonDialog('Pause posting for ' + esc(who2), who2 + ' can still read the forum but cannot ask, answer or reply until you resume posting.',
+        '<label>Reason, shown to the member<textarea class="fo-input" rows="4" required data-role="reason"></textarea></label>',
+        function (f) { setPaused(db, who2, true, ME.name, f.querySelector('[data-role=reason]').value.trim()); save(); paint(); });
+    }
+    else if (act === 'resume') { setPaused(db, b.dataset.member, false, ME.name); save(); paint(); }
     else if (act === 'cats') location.hash = '#/cats';
     else if (act === 'add-link') {
       var inp = form.querySelector('[data-role=link]'), u = safeUrl(inp.value);
@@ -429,9 +693,9 @@
     }
     else if (act === 'remove' && (hit = itemOf(b))) {
       if (!confirm('Remove this ' + hit.what + '? It stays listed as removed by ' + ME.name + '.')) return;
-      remove(hit.item, ME.name); save(); threadView(hit.post.id);
+      remove(hit.item, ME.name); save(); paint();
     }
-    else if (act === 'restore' && (hit = itemOf(b))) { restore(hit.item, ME.name); save(); threadView(hit.post.id); }
+    else if (act === 'restore' && (hit = itemOf(b))) { restore(hit.item, ME.name); save(); paint(); }
     else if (act === 'edit' && (hit = itemOf(b))) {
       var box = b.closest('[data-kind]'), it = hit.item, isPost = hit.what === 'question';
       var f = document.createElement('form'); f.className = 'fo-form fo-edit'; f.dataset.kind = 'edit';
@@ -469,14 +733,15 @@
       if (act === 'cat-save') { var name = li.querySelector('input').value.trim(); if (name) edit(c, { name: name }, ME.name); }
       if (act === 'cat-remove' && confirm('Remove the category “' + c.name + '”? Its questions stay, under the same name.')) remove(c, ME.name);
       if (act === 'cat-restore') restore(c, ME.name);
-      save(); catsView();
+      save(); paint();
     }
   });
   root.addEventListener('change', function (e) {
     var r = e.target.dataset.role;
-    if (r === 'open') { filter.open = e.target.checked; listView(); }
-    if (r === 'removed') { filter.removed = e.target.checked; listView(); }
-    if (r === 'saved') { filter.saved = e.target.checked; listView(); }
+    if (r === 'open') { filter.open = e.target.checked; paint(); }
+    if (r === 'removed') { filter.removed = e.target.checked; paint(); }
+    if (r === 'saved') { filter.saved = e.target.checked; paint(); }
+    if (r === 'me') { ME = { name: e.target.value, role: 'student' }; localStorage.setItem(ME_KEY, ME.name); paint(); } // new object: posts already made keep their author
     if (e.target.dataset.act === 'shot') { [].forEach.call(e.target.files, function (f) { addImage(f, e.target.closest('form')); }); e.target.value = ''; }
   });
   root.addEventListener('paste', function (e) { // screenshots straight from the clipboard
@@ -485,9 +750,15 @@
   });
   root.addEventListener('input', function (e) {
     var r = e.target.dataset.role;
-    if (r === 'q') { filter.q = e.target.value; var pos = e.target.selectionStart; listView(); var i = root.querySelector('[data-role=q]'); i.focus(); i.setSelectionRange(pos, pos); }
+    if (r === 'q') { filter.q = e.target.value; var pos = e.target.selectionStart; paint(); var i = root.querySelector('[data-role=q]'); i.focus(); i.setSelectionRange(pos, pos); }
     if (r === 'pick') {
       showPicks(e.target);
+    }
+    if (r === 'title' && e.target.closest('.fo-ask')) { // similar questions already in the forum, before a repeat gets posted
+      var box = root.querySelector('.fo-similar'), hits = e.target.value.trim().length > 5 && window.MetaSearch ? questionHits(e.target.value).slice(0, 3) : [];
+      box.innerHTML = hits.length ? '<b>Already asked, maybe the same question:</b><ul>' + hits.map(function (h) {
+        var p = post(h.doc.id); return '<li><a href="#/t/' + p.id + '" target="_blank">' + esc(p.title) + '</a> ' + statusPill(p) + '</li>';
+      }).join('') + '</ul>' : '';
     }
   });
   function showPicks(input) {
@@ -508,31 +779,37 @@
   root.addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, kind = f.dataset.kind, hit;
+    if (/^(ask|reply|subreply|edit)$/.test(kind)) {
+      if (paused()) return;
+      var typed = [].map.call(f.querySelectorAll('[data-role=title], textarea'), function (x) { return x.value; }).join('\n') +
+        (kind === 'ask' || kind === 'reply' ? '\n' + draft.links.join('\n') : '');
+      if (paperBlock(f, typed)) return;
+    }
     if (kind === 'ask') {
-      var p = { id: uid('p'), cat: f.querySelector('[data-role=cat]').value, at: now(), author: ME, anon: !!(f.querySelector('[data-role=anon]') || {}).checked,
+      var p = { id: uid('p'), cat: f.querySelector('[data-role=cat]').value, at: now(), author: { name: ME.name, role: ME.role }, anon: !!(f.querySelector('[data-role=anon]') || {}).checked,
         title: f.querySelector('[data-role=title]').value.trim(), body: f.querySelector('textarea').value.trim(), refs: draft.refs, links: draft.links, shots: draft.shots, answers: [] };
       db.posts.push(p); if (save()) location.hash = '#/t/' + p.id; else db.posts.pop();
     }
     if (kind === 'subreply') {
       var p3 = post(location.hash.match(/^#\/t\/([\w-]+)/)[1]), a3 = p3.answers.find(function (a) { return a.id === f.dataset.aid; });
-      var r3 = { id: uid('r'), at: now(), author: ME, anon: !!(p3.anon && mine(p3)), body: f.querySelector('textarea').value.trim() };
+      var r3 = { id: uid('r'), at: now(), author: { name: ME.name, role: ME.role }, anon: !!(p3.anon && mine(p3)), body: f.querySelector('textarea').value.trim() };
       (a3.replies = a3.replies || []).push(r3);
-      if (save()) threadView(p3.id); else a3.replies.pop();
+      if (save()) paint(); else a3.replies.pop();
     }
     if (kind === 'reply') {
       var p2 = post(location.hash.match(/^#\/t\/([\w-]+)/)[1]);
-      p2.answers.push({ id: uid('a'), at: now(), author: ME, anon: !!(p2.anon && mine(p2)), body: f.querySelector('textarea').value.trim(), refs: draft.refs, links: draft.links, shots: draft.shots });
-      if (save()) threadView(p2.id); else p2.answers.pop();
+      p2.answers.push({ id: uid('a'), at: now(), author: { name: ME.name, role: ME.role }, anon: !!(p2.anon && mine(p2)), body: f.querySelector('textarea').value.trim(), refs: draft.refs, links: draft.links, shots: draft.shots });
+      if (save()) paint(); else p2.answers.pop();
     }
     if (kind === 'edit' && (hit = itemOf(f))) {
       var fields = { body: f.querySelector('textarea').value.trim() };
       if (hit.what === 'question') { fields.title = f.querySelector('[data-role=title]').value.trim(); fields.cat = f.querySelector('[data-role=cat]').value; }
-      edit(hit.item, fields, ME.name); save(); threadView(hit.post.id);
+      edit(hit.item, fields, ME.name); save(); paint();
     }
     if (kind === 'cat-add') {
       var name = f.querySelector('input').value.trim(), id = name.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || uid('c');
       if (db.cats.some(function (c) { return c.id === id; })) id = uid('c');
-      db.cats.push({ id: id, name: name }); save(); catsView();
+      db.cats.push({ id: id, name: name }); save(); paint();
     }
   });
   window.addEventListener('hashchange', route);
