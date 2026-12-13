@@ -1,0 +1,74 @@
+{
+  "cats": [
+    { "id": "statistics", "name": "Statistics" },
+    { "id": "viability", "name": "Viability" },
+    { "id": "writing", "name": "Writing" },
+    { "id": "publishing", "name": "Publishing" },
+    { "id": "r-code", "name": "R and code" },
+    { "id": "other", "name": "Other" }
+  ],
+  "posts": [
+    {
+      "id": "p1", "cat": "statistics", "at": "2026-12-10T14:20:00-03:00",
+      "author": { "name": "Lucas Ferreira", "role": "student" }, "anon": false,
+      "title": "Random or fixed effects when I have only 4 studies?",
+      "body": "My pooled analysis has 4 RCTs and I² is 0%. A reviewer asked why I used random effects. Should I switch to fixed effects?",
+      "links": [], "shots": [],
+      "answers": [
+        { "id": "a1", "at": "2026-12-10T18:05:00-03:00", "author": { "name": "MetaHub Team", "role": "admin" },
+          "body": "Keep random effects as the default: the studies come from different settings, so you assume the true effect varies, whatever I² shows with 4 studies. Answer the reviewer with that reasoning and show the fixed-effect result as a sensitivity analysis.",
+          "refs": [
+            { "type": "lesson", "id": "2a3b3119-f419-bb66-00d3-4febf94a4d30", "title": "1.3.1 Random effects vs fixed effects", "where": "MetaRank 1", "href": "lesson.html?id=2a3b3119-f419-bb66-00d3-4febf94a4d30" },
+            { "type": "lesson", "id": "5d27eee4-4e8a-3ae1-9463-5fd586f3c629", "title": "2.4.7 How to write a good rebuttal letter", "where": "MetaRank 2", "href": "lesson.html?id=5d27eee4-4e8a-3ae1-9463-5fd586f3c629" }
+          ], "links": [], "shots": [] }
+      ]
+    },
+    {
+      "id": "p2", "cat": "statistics", "at": "2026-12-11T09:40:00-03:00",
+      "author": { "name": "Mariana Costa", "role": "student" }, "anon": true,
+      "title": "Two studies report median and IQR, the rest mean and SD",
+      "body": "Can I convert the medians to means and pool everything together? One of the two looks quite skewed.",
+      "links": ["https://www.math.hkbu.edu.hk/~tongt/papers/median2mean.html"], "shots": [],
+      "answers": [
+        { "id": "a2", "at": "2026-12-11T11:15:00-03:00", "author": { "name": "MetaHub Team", "role": "admin" },
+          "body": "Yes, convert them and pool. For the skewed one, run a sensitivity analysis without it. The script below already has the conversion.",
+          "refs": [
+            { "type": "lesson", "id": "22ba539d-7fbb-91b2-062f-b8e256612cd6", "title": "1.3.2 How to convert median to mean", "where": "MetaRank 1", "href": "lesson.html?id=22ba539d-7fbb-91b2-062f-b8e256612cd6" },
+            { "type": "file", "id": "cl:742d74f1-22e4-4885-b17f-2d8ce8618f55", "title": "Continuous Endpoints (Median ± IQR) Meta-Analysis Script.rmd", "where": "Code Library", "href": "code-library.html" }
+          ], "links": [], "shots": [] },
+        { "id": "a3", "at": "2026-12-11T12:02:00-03:00", "author": { "name": "Pedro Almeida", "role": "student" },
+          "body": "I had the same case last month, the sensitivity analysis was enough for the reviewers.", "refs": [], "links": [], "shots": [] }
+      ]
+    },
+    {
+      "id": "p3", "cat": "viability", "at": "2026-12-12T16:30:00-03:00",
+      "author": { "name": "Júlia Ribeiro", "role": "student" }, "anon": false,
+      "title": "A meta-analysis on my topic came out in 2023. Is my idea dead?",
+      "body": "It pooled 9 studies. I found 5 new RCTs published since then.",
+      "links": [], "shots": [], "answers": []
+    },
+    {
+      "id": "p4", "cat": "publishing", "at": "2026-12-12T20:10:00-03:00",
+      "author": { "name": "Rafael Mendes", "role": "student" }, "anon": false,
+      "title": "Reviewer 2 asks for a funnel plot with 6 studies",
+      "body": "Is a funnel plot meaningful with 6 studies? How do I answer without sounding defensive?",
+      "links": [], "shots": [],
+      "answers": [
+        { "id": "a4", "at": "2026-12-13T08:30:00-03:00", "author": { "name": "MetaHub Team", "role": "admin" },
+          "body": "With fewer than 10 studies a funnel plot and asymmetry tests have little power. Say so politely, cite the threshold, and offer the plot in the supplement anyway.",
+          "refs": [
+            { "type": "lesson", "id": "1c16a56e-4556-ab1b-3d55-226c18eab859", "title": "2.2.5 How to run a funnel plot and asymmetry test (Publication bias)?", "where": "MetaRank 2", "href": "lesson.html?id=1c16a56e-4556-ab1b-3d55-226c18eab859" },
+            { "type": "file", "id": "dr:0f9d1e3c-695c-4991-944d-8f910fe347f1", "title": "Rebuttal letter.docx", "where": "Drive › Letters and emails", "href": "drive.html" }
+          ], "links": [], "shots": [],
+          "history": [ { "at": "2026-12-13T08:41:00-03:00", "by": "MetaHub Team", "body": "With fewer than 10 studies a funnel plot has little power. Say so and offer it in the supplement." } ] }
+      ]
+    },
+    {
+      "id": "p5", "cat": "writing", "at": "2026-12-13T07:50:00-03:00",
+      "author": { "name": "Camila Duarte", "role": "student" }, "anon": true,
+      "title": "How long should the discussion be?",
+      "body": "My draft discussion is 1,800 words and my supervisor says it is too long.",
+      "links": [], "shots": [], "answers": []
+    }
+  ]
+}
