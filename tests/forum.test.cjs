@@ -168,3 +168,20 @@ assert.ok(/DOI/.test(F.boardPub(pb, pit, { title: 't', q: 'see 10.1000/xyz123', 
 assert.strictEqual(F.boardPub(pb, pit, { title: 'Random or fixed effects with few trials?', q: 'A review with 4 trials, I2 = 0.', a: 'Keep random effects.' }, 'Vanio Antunes'), '');
 assert.strictEqual(pit.pub.q, 'A review with 4 trials, I2 = 0.');
 console.log('forum reddit text: all checks pass');
+
+// team load and next up: fewest parts to post first, needs a Reddit username, never the other part's person
+const tl = JSON.parse(JSON.stringify(seed));
+['Larissa', 'Gabriel Mendes', 'Rafael'].forEach(n => { tl.users[n].reddit = n.split(' ')[0].toLowerCase() + '_mh'; });
+F.boardToggle(tl, 'p1', true, 'Vanio Antunes');
+const t1 = tl.board[0];
+assert.strictEqual(F.boardStage(t1), 'assign');
+assert.strictEqual(F.nextUp(tl), 'Gabriel Mendes', 'all at zero: alphabetical among people with usernames');
+F.boardAssign(tl, t1, 'q', 'Gabriel Mendes', 'Vanio Antunes');
+assert.strictEqual(F.nextUp(tl), 'Larissa');
+assert.strictEqual(F.nextUp(tl, 'Larissa'), 'Rafael', 'skips the person doing the other part');
+F.boardAssign(tl, t1, 'a', 'Larissa', 'Vanio Antunes');
+assert.strictEqual(F.boardStage(t1), 'posting');
+F.boardLink(tl, t1, 'q', 'https://www.reddit.com/r/x/comments/abc/q', 'Gabriel Mendes');
+assert.deepStrictEqual(F.teamLoad(tl)['Gabriel Mendes'], { done: 1, todo: 0 });
+assert.deepStrictEqual(F.teamLoad(tl)['Larissa'], { done: 0, todo: 1 });
+console.log('forum team load: all checks pass');

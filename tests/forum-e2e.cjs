@@ -185,7 +185,7 @@ const server = http.createServer((req, res) => {
 
   // Reddit import: added by hand, reviewed (usernames removed), then published as anonymous; duplicates refused
   await as('Vanio Antunes');
-  await page.goto(base + 'admin-forum.html#/reddit');
+  await page.goto(base + 'admin-forum.html#/from-reddit');
   await page.waitForSelector('form[data-kind=reddit]');
   const rd = 'https://www.reddit.com/r/metaanalysis/comments/k1x9zz/pooling_hazard_ratios';
   await page.fill('[data-role=rd-url]', rd);
@@ -196,7 +196,7 @@ const server = http.createServer((req, res) => {
   await page.goto(base + 'forum.html');
   await page.waitForSelector('.fo-item');
   assert.strictEqual(await page.locator('.fo-item', { hasText: 'odds ratios' }).count(), 0, 'nothing public before review');
-  await page.goto(base + 'admin-forum.html#/reddit');
+  await page.goto(base + 'admin-forum.html#/from-reddit');
   await page.waitForSelector('[data-qid]');
   await page.fill('[data-qid] [data-role=rq-body]', 'Some trials give HR, others only OR. Is pooling them fine?');
   await shot('reddit-review');
@@ -215,15 +215,19 @@ const server = http.createServer((req, res) => {
   assert.ok(!/drsmith/.test(await page.locator('.fo-post').innerText()), 'the reviewed text is what shows');
   step('Reddit question added, reviewed, published as anonymous with a link back; duplicates refused');
 
-  // Reddit board: the admin ticks a question, assigns question and answer to two team members, each pastes their link, the admin verifies
+  // Reddit admin: team load chart, one line per question; open a row to send, edit the Reddit text, assign
   await as('Vanio Antunes');
   await page.goto(base + 'admin-forum.html#/reddit');
-  await page.waitForSelector('.fo-bd-table');
+  await page.waitForSelector('.fo-load');
+  await page.click('.fo-load-users summary');
   for (const [n, u] of [['Larissa', 'larissa_metahub'], ['Gabriel Mendes', 'gabriel_metahub']]) {
     const inp = page.locator('[data-role=bd-reddit][data-member="' + n + '"]');
     await inp.fill(u); await inp.dispatchEvent('change'); await page.waitForTimeout(30);
   }
-  const bdRow = () => page.locator('.fo-bd-table tbody tr', { hasText: 'Random or fixed effects' });
+  assert.ok(/Gabriel Mendes/.test(await page.locator('.fo-load li.is-next').innerText()), 'next up: lightest load, alphabetical');
+  await page.click('.fo-bd-filters [data-id=all]');
+  const bdRow = () => page.locator('.fo-bd-row', { hasText: 'only 4 studies' }).or(page.locator('.fo-bd-row', { hasText: 'only a few trials' }));
+  await bdRow().locator('[data-act=bd-open]').click();
   await bdRow().locator('[data-role=bd-on]').check();
   await bdRow().locator('[data-role=bd-who][data-part=q]').selectOption('Larissa');
   await bdRow().locator('[data-role=bd-who][data-part=a]').selectOption('Larissa');
@@ -232,19 +236,20 @@ const server = http.createServer((req, res) => {
   await page.goto(base + 'forum.html#/t/p2');
   await page.click('[data-act=bd-share]');
   await page.waitForURL(/admin-forum\.html#\/reddit$/);
-  await page.waitForSelector('.fo-bd-table');
-  assert.ok(await page.locator('.fo-bd-table tbody tr', { hasText: 'Two studies report' }).locator('[data-role=bd-on]').isChecked(), 'sent from the thread page');
+  await page.waitForSelector('.fo-load');
+  assert.ok(/To assign/.test(await page.locator('.fo-bd-row', { hasText: 'Two studies report' }).innerText()), 'sent from the thread page');
   // the admin rewrites how it reads on Reddit (generalised PICO)
-  await bdRow().locator('.fo-bd-pub summary').click();
+  if (!(await bdRow().locator('.fo-bd-detail').count())) await bdRow().locator('[data-act=bd-open]').click();
   await bdRow().locator('[data-role=pub-title]').fill('Random or fixed effects with only a few trials?');
   await bdRow().locator('[data-role=pub-q]').fill('A pooled analysis of 4 RCTs shows I2 = 0%. A reviewer asks why random effects were used. Switch to fixed?');
   await bdRow().locator('[data-act=pub-save]').click();
-  assert.ok(/edited/.test(await bdRow().locator('.fo-bd-pub summary').innerText()));
+  assert.ok(/Saved/.test(await bdRow().locator('[data-act=pub-save]').innerText()));
+  assert.ok(/1 · 0/.test(await page.locator('.fo-load li', { hasText: 'Larissa' }).innerText()), 'load chart counts her part');
   await shot('reddit-admin');
   // Larissa (team, not admin): the Reddit team page shows only her part, ready to copy
   await as('Larissa');
   await page.waitForSelector('.fo-tm-card');
-  assert.strictEqual(await page.locator('.fo-bd-table').count(), 0, 'team members do not get the admin table');
+  assert.strictEqual(await page.locator('.fo-load').count(), 0, 'team members do not get the admin page');
   assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reddit admin' }).count(), 0, 'no Reddit admin tab for the team');
   assert.strictEqual(await page.locator('.fo-tm-card').count(), 1, 'only her own assignment');
   assert.strictEqual(await page.locator('.fo-tm-card textarea').first().inputValue(), 'Random or fixed effects with only a few trials?', 'the edited title is what she copies');
@@ -261,13 +266,12 @@ const server = http.createServer((req, res) => {
   await page.locator('.fo-tm-card [data-act=bd-link]').click();
   await as('Vanio Antunes');
   await page.goto(base + 'admin-forum.html#/reddit');
-  await page.waitForSelector('.fo-bd-table');
-  assert.ok(/Waiting for check|Mark verified/.test(await bdRow().innerText()));
-  // the admin checks both links and marks it verified
-  await as('Vanio Antunes');
-  await page.waitForSelector('.fo-bd-table');
+  await page.waitForSelector('.fo-load');
+  assert.ok(/To check/.test(await bdRow().innerText()), 'both links in: waits for the admin');
+  if (!(await bdRow().locator('.fo-bd-detail').count())) await bdRow().locator('[data-act=bd-open]').click();
   await bdRow().locator('[data-act=bd-verify]').click();
-  assert.ok(/Verified/.test(await bdRow().locator('.fo-bd-verify').innerText()));
+  await page.click('.fo-bd-filters [data-id=verified]');
+  assert.ok(/Verified/.test(await bdRow().innerText()));
   await shot('reddit-verified');
   step('Reddit board: admin sends and assigns, each team member pastes their own link, admin verifies');
 
@@ -281,9 +285,9 @@ const server = http.createServer((req, res) => {
   // a copy saved before roles existed: Vanio without the admin role and Gabriel missing get them back on load
   await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('mh-forum-v2')); delete d.users['Vanio Antunes'].admin; delete d.users['Gabriel Mendes']; localStorage.setItem('mh-forum-v2', JSON.stringify(d)); });
   await page.goto(base + 'admin-forum.html?as=Vanio%20Antunes#/reddit');
-  await page.waitForSelector('.fo-bd-table');
+  await page.waitForSelector('.fo-load');
   assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reddit admin' }).count(), 1, 'old saved data still gets the admin');
-  assert.ok(/Gabriel Mendes/.test(await page.locator('.fo-rdlog').innerText()), 'Gabriel joins the team list');
+  assert.ok(/Gabriel Mendes/.test(await page.locator('.fo-load').innerText()), 'Gabriel joins the team list');
   step('older saved data is upgraded: Vanio is admin, Gabriel is on the team');
 
   assert.deepStrictEqual(errors, [], 'page errors: ' + errors.join(' | '));
