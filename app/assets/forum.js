@@ -33,7 +33,7 @@
   var ADMIN = root.dataset.view === 'admin';
   var KEY = 'mh-forum-v1';
   var ME = ADMIN ? { name: 'MetaHub Team', role: 'admin' } : { name: 'Ana Souza', role: 'student' }; // shortcut: no accounts in the replica
-  var db = null, filter = { cat: 'all', q: '', open: false, removed: false };
+  var db = null, filter = { cat: 'all', q: '', open: false, removed: false, saved: false };
   var draft = null; // attachments of the form being written: { links: [], shots: [], refs: [] }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -67,12 +67,33 @@
     file: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
     link: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
     event: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+    question: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M9.5 8.5a2.5 2.5 0 0 1 4.8.9c0 1.6-2.3 2-2.3 3.1"/><path d="M12 15h.01"/></svg>',
     check: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
   };
 
   // a reference to a class, a file or an event / program
-  function refIcon(r) { return r.type === 'lesson' ? ICON.play : r.type === 'event' ? ICON.event : ICON.file; }
-  function refKind(r) { return r.type === 'lesson' ? 'Class · ' : r.type === 'event' ? '' : 'File · '; }
+  function refIcon(r) { return r.type === 'lesson' ? ICON.play : r.type === 'event' ? ICON.event : r.type === 'question' ? ICON.question : ICON.file; }
+  function refKind(r) { return r.type === 'lesson' ? 'Class · ' : r.type === 'event' ? '' : r.type === 'question' ? 'Question · ' : 'File · '; }
+  // admins keep a list of saved questions (db.saved: post ids) to cite again when a similar one comes in
+  function isSaved(id) { return (db.saved || []).indexOf(id) !== -1; }
+  function questionRef(p) {
+    return { type: 'question', id: p.id, title: p.title, href: '#/t/' + p.id,
+      where: cat(p.cat).name + (hasTeamAnswer(p) ? ' · answered by MetaHub' : '') };
+  }
+  // forum questions for the picker, searched fresh each time (questions change while the page is open)
+  function questionHits(q, exceptId) {
+    var docs = db.posts.filter(function (p) { return !p.removed && p.id !== exceptId; }).map(function (p) {
+      return { id: p.id, title: p.title, tags: [cat(p.cat).name], domain: p.body.slice(0, 300), rank: '', ref: questionRef(p) };
+    });
+    var hits = MetaSearch.build(docs).search(q, { limit: 6 }).filter(function (h) { return h.match >= 0.15; });
+    if (ADMIN) hits.forEach(function (h) { if (isSaved(h.doc.id)) h.match = Math.min(1, h.match + 0.25); }); // saved ones come first
+    return hits;
+  }
+  function pickRow(r, match) {
+    return '<li><button type="button" data-act="pick" data-ref="' + esc(JSON.stringify(r)) + '">' + refIcon(r) +
+      '<span><b>' + (r.type === 'question' && ADMIN && isSaved(r.id) ? '★ ' : '') + esc(r.title) + '</b><small>' + refKind(r) + esc(r.where) + '</small></span>' +
+      (match != null ? '<i>' + Math.round(match * 100) + '%</i>' : '') + '</button></li>';
+  }
   function refTarget(r) { return /^https?:/.test(r.href) ? ' target="_blank" rel="noopener noreferrer"' : ''; }
 
   // ---------- shared bits ----------
@@ -120,7 +141,7 @@
       '<div class="fo-attach-row"><label class="fo-btn fo-ghost fo-file">Add screenshot<input type="file" accept="image/*" multiple hidden data-act="shot"></label>' +
       '<span class="fo-or">or paste an image into the text</span></div>' +
       '<div class="fo-attach-row"><input type="url" class="fo-input" placeholder="Paste a link (https://…)" data-role="link"><button type="button" class="fo-btn fo-ghost" data-act="add-link">Add link</button></div>' +
-      (withRefs ? '<div class="fo-picker"><input type="search" class="fo-input" placeholder="Point to a class, file or event: type a topic, e.g. funnel plot, ICU, experts" data-role="pick" autocomplete="off"><ol class="fo-pick-list"></ol></div>' : '') +
+      (withRefs ? '<div class="fo-picker"><input type="search" class="fo-input" placeholder="Point to a class, file, event or question: type a topic, e.g. funnel plot, ICU, experts" data-role="pick" autocomplete="off"><ol class="fo-pick-list"></ol></div>' : '') +
       '<div class="fo-draft"></div></div>';
   }
   function drawDraft(form) {
@@ -209,6 +230,7 @@
       if (p.removed && ADMIN && !filter.removed) return false;
       if (filter.cat !== 'all' && p.cat !== filter.cat) return false;
       if (filter.open && hasTeamAnswer(p)) return false;
+      if (filter.saved && !isSaved(p.id)) return false;
       return !q || (p.title + ' ' + p.body).toLowerCase().indexOf(q) !== -1;
     }).sort(function (a, b) { return b.at < a.at ? -1 : 1; });
     var waiting = db.posts.filter(function (p) { return !p.removed && !hasTeamAnswer(p); }).length;
@@ -223,7 +245,8 @@
       }).join('') + '</div>' +
       '<div class="fo-tools"><input type="search" class="fo-input" placeholder="Search questions" value="' + esc(filter.q) + '" data-role="q">' +
       '<label class="fo-toggle"><input type="checkbox" data-role="open"' + (filter.open ? ' checked' : '') + '> No team answer yet</label>' +
-      (ADMIN ? '<label class="fo-toggle"><input type="checkbox" data-role="removed"' + (filter.removed ? ' checked' : '') + '> Show removed</label>' : '') + '</div></div>' +
+      (ADMIN ? '<label class="fo-toggle"><input type="checkbox" data-role="saved"' + (filter.saved ? ' checked' : '') + '> Saved</label>' +
+        '<label class="fo-toggle"><input type="checkbox" data-role="removed"' + (filter.removed ? ' checked' : '') + '> Show removed</label>' : '') + '</div></div>' +
       '<ul class="fo-list">' + (shown.map(function (p) {
         var answers = p.answers.filter(function (a) { return !a.removed; }).length, team = hasTeamAnswer(p);
         if (p.removed) return '<li class="fo-item is-removed"><a href="#/t/' + p.id + '"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span><h3>' + (ADMIN ? esc(p.title) : 'Removed question') + '</h3>' +
@@ -232,6 +255,7 @@
           '<h3>' + esc(p.title) + '</h3><p class="fo-excerpt">' + esc(p.body.slice(0, 160)) + (p.body.length > 160 ? '…' : '') + '</p>' +
           '<p class="fo-meta"><span>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span><span>' + answers + (answers === 1 ? ' answer' : ' answers') + '</span>' +
           (team ? '<span class="fo-team">' + ICON.check + 'Answered by MetaHub</span>' : '<span class="fo-wait">No team answer yet</span>') +
+          (ADMIN && isSaved(p.id) ? '<span class="fo-saved">★ Saved</span>' : '') +
           ((p.shots || []).length + (p.links || []).length ? '<span>' + ICON.link + ((p.shots || []).length + (p.links || []).length) + '</span>' : '') + '</p></div></a></li>';
       }).join('') || '<li class="fo-empty">No question here yet.</li>') + '</ul>';
   }
@@ -241,7 +265,8 @@
     if (!p) { location.hash = '#/'; return; }
     var q = p.removed && !ADMIN ? removedBox(p, 'question') :
       '<article class="fo-post" data-kind="post" data-id="' + p.id + '">' +
-      '<div class="fo-post-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' + actions(p) + '</div>' +
+      '<div class="fo-post-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' +
+      (ADMIN ? '<button type="button" class="fo-save" data-act="save" aria-pressed="' + isSaved(p.id) + '">' + (isSaved(p.id) ? '★ Saved' : '☆ Save') + '</button>' : '') + actions(p) + '</div>' +
       (p.removed ? removedBox(p, 'question') : '<h1>' + esc(p.title) + '</h1>' +
         '<p class="fo-meta fo-byline">' + avatar(p) + '<span' + (p.anon ? ' class="fo-anon"' : '') + '>' + esc(who(p)) + '</span><span>' + when(p.at) + '</span></p>' +
         '<div class="fo-body">' + text(p.body) + '</div>' + attachments(p) + changeNote(p)) + '</article>';
@@ -346,6 +371,11 @@
       box.innerHTML = ''; box.appendChild(f); f.querySelector('textarea').focus();
     }
     else if (act === 'cancel') route();
+    else if (act === 'save') {
+      var sid = (location.hash.match(/^#\/t\/([\w-]+)/) || [])[1], list = db.saved = db.saved || [], at = list.indexOf(sid);
+      if (at === -1) list.push(sid); else list.splice(at, 1);
+      save(); b.setAttribute('aria-pressed', String(at === -1)); b.textContent = at === -1 ? '★ Saved' : '☆ Save';
+    }
     else if (act === 'cat-save' || act === 'cat-remove' || act === 'cat-restore') {
       var li = b.closest('li'), c = db.cats.find(function (x) { return x.id === li.dataset.id; });
       if (act === 'cat-save') { var name = li.querySelector('input').value.trim(); if (name) edit(c, { name: name }, ME.name); }
@@ -358,6 +388,7 @@
     var r = e.target.dataset.role;
     if (r === 'open') { filter.open = e.target.checked; listView(); }
     if (r === 'removed') { filter.removed = e.target.checked; listView(); }
+    if (r === 'saved') { filter.saved = e.target.checked; listView(); }
     if (e.target.dataset.act === 'shot') { [].forEach.call(e.target.files, function (f) { addImage(f, e.target.closest('form')); }); e.target.value = ''; }
   });
   root.addEventListener('paste', function (e) { // screenshots straight from the clipboard
@@ -368,17 +399,24 @@
     var r = e.target.dataset.role;
     if (r === 'q') { filter.q = e.target.value; var pos = e.target.selectionStart; listView(); var i = root.querySelector('[data-role=q]'); i.focus(); i.setSelectionRange(pos, pos); }
     if (r === 'pick') {
-      var list = e.target.nextElementSibling, q = e.target.value.trim();
-      loadPicker().then(function () {
-        if (!q || !pickIndex) { list.innerHTML = ''; return; }
-        list.innerHTML = pickIndex.search(q, { limit: 6 }).filter(function (h) { return h.match >= 0.15; }).map(function (h) {
-          var r = h.doc.ref;
-          return '<li><button type="button" data-act="pick" data-ref="' + esc(JSON.stringify(r)) + '">' + refIcon(r) +
-            '<span><b>' + esc(r.title) + '</b><small>' + refKind(r) + esc(r.where) + '</small></span><i>' + Math.round(h.match * 100) + '%</i></button></li>';
-        }).join('') || '<li class="fo-pick-none">Nothing matches. Try another word.</li>';
-      });
+      showPicks(e.target);
     }
   });
+  function showPicks(input) {
+    var list = input.nextElementSibling, q = input.value.trim(), here = (location.hash.match(/^#\/t\/([\w-]+)/) || [])[1];
+    if (!q) { // empty field: admins see their saved questions, ready to cite
+      var saved = ADMIN ? db.posts.filter(function (p) { return isSaved(p.id) && !p.removed && p.id !== here; }) : [];
+      list.innerHTML = saved.length ? '<li class="fo-pick-head">Saved questions</li>' + saved.map(function (p) { return pickRow(questionRef(p)); }).join('') : '';
+      return;
+    }
+    loadPicker().then(function () {
+      if (!pickIndex || input.value.trim() !== q) return;
+      var hits = pickIndex.search(q, { limit: 6 }).filter(function (h) { return h.match >= 0.15; }).concat(questionHits(q, here));
+      hits.sort(function (a, b) { return b.match - a.match; });
+      list.innerHTML = hits.slice(0, 8).map(function (h) { return pickRow(h.doc.ref, h.match); }).join('') || '<li class="fo-pick-none">Nothing matches. Try another word.</li>';
+    });
+  }
+  root.addEventListener('focusin', function (e) { if (e.target.dataset && e.target.dataset.role === 'pick' && !e.target.value) showPicks(e.target); });
   root.addEventListener('submit', function (e) {
     e.preventDefault();
     var f = e.target, kind = f.dataset.kind, hit;
