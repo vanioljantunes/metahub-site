@@ -280,7 +280,11 @@
       "body": "My draft discussion is 1,800 words and my supervisor says it is too long.",
       "links": [],
       "shots": [],
-      "answers": []
+      "answers": [],
+      "fromReddit": {
+        "url": "https://www.reddit.com/r/metaanalysis/comments/demo05/how_long_should_the_discussion_be",
+        "by": "Larissa"
+      }
     }
   ],
   "users": {
@@ -349,7 +353,7 @@
     "p2",
     "p4"
   ],
-  "redditDemo": 2,
+  "redditDemo": 3,
   "board": [
     {
       "id": "bd-demo-p2",

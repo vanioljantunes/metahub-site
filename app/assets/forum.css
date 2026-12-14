@@ -651,3 +651,6 @@ a.fo-save + button.fo-save { margin-left: 4px; }
 @media (max-width: 767px) { .fo-user-edit .fo-input { min-height: 40px; max-width: none; } }
 .fo-user-edit .fo-input { max-width: none; }
 .fo-demo-tag { margin-left: .5rem; padding: 1px 6px; border-radius: 4px; font-size: .7rem; font-weight: 600; background: #3a2f12; color: #f1c35a; vertical-align: middle; }
+.fo-reddit-flag { margin-left: .5rem; padding: 1px 7px; border-radius: 4px; font-size: .72rem; font-weight: 600; background: #3b1d12; color: #ff8b5c; vertical-align: middle; white-space: nowrap; }
+h1 .fo-reddit-flag { font-size: .8rem; }
+.fo-ask label[hidden] { display: none; }

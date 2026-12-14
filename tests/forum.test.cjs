@@ -106,22 +106,21 @@ F.setClosed(s2.posts.find(x => x.id === 'p1'), true, 'Lucas Ferreira');
 assert.strictEqual(F.profileStats(s2, 'Vanio Antunes', false).accepted, 1);
 console.log('forum status, paper block, moderation, members: all checks pass');
 
-// Reddit import: only real Reddit links, no duplicates, nothing public before review, author always anonymous
+// From Reddit: a team checkbox on the ask form flags the question; on the board its question part is already on Reddit
 const r1 = JSON.parse(JSON.stringify(seed));
+r1.board = [];
 assert.strictEqual(F.redditUrl('https://old.reddit.com/r/metaanalysis/comments/abc123/how_to_pool/?utm=x'), 'https://www.reddit.com/r/metaanalysis/comments/abc123/how_to_pool');
 assert.strictEqual(F.redditUrl('https://evil.com/r/x/comments/1'), '');
-assert.ok(F.importReddit(r1, { kind: 'question', url: 'https://example.com', body: 'x' }, 'Vanio Antunes').error);
-const n0 = r1.posts.length;
-const q1 = F.importReddit(r1, { kind: 'question', url: 'https://www.reddit.com/r/metaanalysis/comments/abc123/x', cat: 'statistics', title: 'How to pool HRs?', body: 'b u/someone' }, 'Vanio Antunes').queued;
-assert.ok(q1 && r1.posts.length === n0, 'queued, not published');
-assert.ok(F.importReddit(r1, { kind: 'question', url: 'https://old.reddit.com/r/metaanalysis/comments/abc123/x/', title: 't', body: 'b' }, 'Vanio Antunes').error, 'same thread twice');
-const pub = F.publishReddit(r1, q1.id, { title: 'How to pool HRs?', body: 'b' }, 'Pedro Almeida');
-assert.ok(pub && pub.author.name === 'Reddit member' && pub.body === 'b' && pub.source.reviewedBy === 'Pedro Almeida' && r1.posts.length === n0 + 1);
-assert.strictEqual(F.publishReddit(r1, q1.id, { title: 'x', body: 'y' }, 'Pedro Almeida'), null, 'publish once');
-const q2 = F.importReddit(r1, { kind: 'answer', url: 'https://www.reddit.com/r/metaanalysis/comments/abc123/x/def456', postId: pub.id, body: 'reply' }, 'Vanio Antunes').queued;
-assert.ok(F.rejectReddit(r1, q2.id, 'Vanio Antunes') && pub.answers.length === 0, 'rejected replies never post');
-assert.ok(!F.memberRows(r1).some(r => r.name === 'Reddit member'), 'Reddit authors are not members');
-console.log('forum reddit import: all checks pass');
+const fr = r1.posts.find(x => x.id === 'p1'); fr.fromReddit = { url: 'https://www.reddit.com/r/metaanalysis/comments/abc123/x', by: 'Larissa' };
+const frIt = F.boardAdd(r1, 'p1', 'Vanio Antunes');
+assert.ok(frIt.q.from && frIt.q.url === fr.fromReddit.url && !frIt.q.who, 'the question is already on Reddit: nobody posts it');
+frIt.textOk = { at: 'x', by: 'Vanio Antunes' };
+assert.strictEqual(F.boardStatus(frIt), 'answer', 'only the answer is left to post');
+const fr2 = r1.posts.find(x => x.id === 'p2'); fr2.fromReddit = { url: '', by: 'Larissa' };
+const frIt2 = F.boardAdd(r1, 'p2', 'Vanio Antunes'); frIt2.textOk = { at: 'x', by: 'Vanio Antunes' };
+assert.strictEqual(F.boardStatus(frIt2), 'question', 'no link yet: the admin pastes the thread link');
+assert.strictEqual(F.boardLink(r1, frIt2, 'q', 'https://www.reddit.com/r/metaanalysis/comments/zz9/y', 'Vanio Antunes'), '');
+console.log('forum from Reddit flag: all checks pass');
 
 // Reddit board: the admin sends, assigns two different people with Reddit usernames, and verifies; each assignee pastes their own link
 const b1 = JSON.parse(JSON.stringify(seed));
