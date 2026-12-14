@@ -54,22 +54,25 @@ const team = F.profileStats(data, 'Vanio Antunes', false);
 assert.ok(team.answers.length === 4 && team.likes >= 10, 'team stats ' + JSON.stringify([team.answers.length, team.likes]));
 console.log('forum likes and profiles: all checks pass');
 
-// status: open, answered, accepted, closed; only the asker or the team decides
+// status: only open and closed; a MetaHub team answer closes the thread; only the asker or the team decides
 const s = JSON.parse(JSON.stringify(seed));
 const P = id => s.posts.find(x => x.id === id);
-assert.deepStrictEqual(['p1', 'p2', 'p3'].map(id => F.status(P(id))), ['accepted', 'answered', 'open']);
+assert.deepStrictEqual(['p1', 'p2', 'p3'].map(id => F.status(P(id))), ['open', 'open', 'open'], 'raw seed: nothing closed yet');
 const lucasMe = { name: 'Lucas Ferreira', role: 'student' }, anaMe = { name: 'Ana Souza', role: 'student' };
 assert.ok(F.canDecide(P('p1'), lucasMe) && !F.canDecide(P('p1'), anaMe) && F.canDecide(P('p1'), { name: 'Vanio Antunes', role: 'admin' }));
-F.remove(P('p1').answers[0], 'MetaHub Team');
-assert.strictEqual(F.status(P('p1')), 'open', 'accepted answer removed: status falls back');
-F.accept(P('p2'), 'a3', 'Mariana Costa');
-assert.strictEqual(F.status(P('p2')), 'accepted');
-F.accept(P('p2'), 'a3', 'Mariana Costa');
-assert.strictEqual(F.status(P('p2')), 'answered', 'second click takes the mark back');
+F.autoClose(P('p1'), 'Vanio Antunes');
+assert.strictEqual(F.status(P('p1')), 'closed', 'a MetaHub answer closes the thread');
+P('p3').answers = [];
+F.autoClose(P('p3'), 'Vanio Antunes');
+assert.strictEqual(F.status(P('p3')), 'open', 'no MetaHub answer: stays open');
+P('p3').answers.push({ id: 'ax', at: 'x', author: { name: 'Ana Souza', role: 'student' }, body: 'b' });
+F.autoClose(P('p3'), 'Ana Souza');
+assert.strictEqual(F.status(P('p3')), 'open', 'a member answer does not close it');
 F.setClosed(P('p2'), true, 'MetaHub Team');
 assert.strictEqual(F.status(P('p2')), 'closed');
 F.setClosed(P('p2'), false, 'MetaHub Team');
-assert.deepStrictEqual(P('p2').log.map(e => e.act), ['accepted', 'unaccepted', 'closed', 'reopened']);
+assert.strictEqual(F.status(P('p2')), 'open', 'the team can reopen');
+assert.deepStrictEqual(P('p2').log.map(e => e.act).slice(-2), ['closed', 'reopened']);
 
 // paper requests are stopped; questions about a paper are not
 ['Can someone send me the PDF of this paper?', 'see 10.1016/j.jclinepi.2020.01.005', 'https://www.sciencedirect.com/x', 'alguém tem o artigo completo?', 'need the full text']

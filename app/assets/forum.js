@@ -51,12 +51,9 @@
     out.rep = reputation(out);
     return out;
   }
-  // thread status, one vocabulary: open (no answer), answered, accepted (asker or team marked the answer that solved it), closed
-  function status(p) {
-    if (p.closed) return 'closed';
-    if (p.accepted && p.answers.some(function (a) { return a.id === p.accepted && !a.removed; })) return 'accepted';
-    return p.answers.some(function (a) { return !a.removed; }) ? 'answered' : 'open';
-  }
+  // two statuses only: open (no MetaHub answer yet) and closed; a MetaHub team answer closes the thread
+  function status(p) { return p.closed ? 'closed' : 'open'; }
+  function autoClose(p, by) { if (!p.closed && hasTeamAnswer(p)) setClosed(p, true, by); }
   // last activity on a thread: the question, any answer or reply, or a status change
   function lastActivity(p) {
     var t = p.at;
@@ -223,7 +220,7 @@
     if (on) it.textOk = { at: now(), by: by }; else delete it.textOk;
     return '';
   }
-  var core = { boardDeny: boardDeny, boardApproveText: boardApproveText, teamLoad: teamLoad, nextUp: nextUp, boardStage: boardStage, publicText: publicText, boardPub: boardPub, isAdmin: isAdmin, boardToggle: boardToggle, boardVerify: boardVerify, boardAdd: boardAdd, boardStatus: boardStatus, boardAssign: boardAssign, boardLink: boardLink, redditUrl: redditUrl, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
+  var core = { autoClose: autoClose, boardDeny: boardDeny, boardApproveText: boardApproveText, teamLoad: teamLoad, nextUp: nextUp, boardStage: boardStage, publicText: publicText, boardPub: boardPub, isAdmin: isAdmin, boardToggle: boardToggle, boardVerify: boardVerify, boardAdd: boardAdd, boardStatus: boardStatus, boardAssign: boardAssign, boardLink: boardLink, redditUrl: redditUrl, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
     rateThread: rateThread, lastActivity: lastActivity, status: status, canDecide: canDecide, accept: accept, setClosed: setClosed, paperCheck: paperCheck, reputation: reputation, report: report, resolve: resolve, warn: warn, setPaused: setPaused, memberRows: memberRows };
   if (typeof module !== 'undefined') { module.exports = core; return; }
 
@@ -239,7 +236,7 @@
     ME = { name: name, role: isTeam(db, name) ? 'admin' : 'student' }; ADMIN = ME.role === 'admin'; localStorage.setItem(ME_KEY, name);
   }
   var db = null, filter = { cat: 'all', q: '', open: false, removed: false, saved: false, status: 'all', sort: 'rep' };
-  var STATUS = { open: 'Open', answered: 'Answered', accepted: 'Accepted', closed: 'Closed' };
+  var STATUS = { open: 'Open', closed: 'Closed' };
   var REASONS = ['Paper or DOI request', 'Rude or offensive', 'Spam or advertising', 'Wrong or unsafe advice', 'Other'];
   function statusPill(p) { var s = status(p); return '<span class="fo-status is-' + s + '">' + (s === 'accepted' ? ICON.check : '') + STATUS[s] + '</span>'; }
   function paused(name) { var u = db.users[name || ME.name]; return u && u.paused; }
@@ -520,7 +517,7 @@
       '') + adminTabs('list') +
       // one row: search, status and topic drop-downs (each lists every option with its count), ask
       '<div class="fo-filters"><input type="search" class="fo-input fo-f-q" placeholder="Search questions" aria-label="Search questions" value="' + esc(filter.q) + '" data-role="q">' +
-      '<select class="fo-input" data-role="f-status" aria-label="Status"' + (q ? ' disabled title="A search covers every status"' : '') + '>' + ['all', 'open', 'answered', 'accepted', 'closed'].map(function (s) {
+      '<select class="fo-input" data-role="f-status" aria-label="Status"' + (q ? ' disabled title="A search covers every status"' : '') + '>' + ['all', 'open', 'closed'].map(function (s) {
         var n = s === 'all' ? live.length : live.filter(function (p) { return status(p) === s; }).length;
         return '<option value="' + s + '"' + (filter.status === s ? ' selected' : '') + '>' + (s === 'all' ? 'Any status' : STATUS[s]) + ' (' + n + ')</option>';
       }).join('') + '</select>' +
@@ -1192,7 +1189,8 @@
     if (kind === 'reply') {
       var p2 = post(location.hash.match(/^#\/t\/([\w-]+)/)[1]);
       p2.answers.push({ id: uid('a'), at: now(), author: { name: ME.name, role: ME.role }, anon: !!(p2.anon && mine(p2)), body: f.querySelector('textarea').value.trim(), refs: draft.refs, links: draft.links, shots: draft.shots });
-      if (save()) paint(); else p2.answers.pop();
+      var wasClosed = p2.closed; if (ME.role === 'admin') autoClose(p2, ME.name);
+      if (save()) paint(); else { p2.answers.pop(); if (!wasClosed) delete p2.closed; }
     }
     if (kind === 'edit' && (hit = itemOf(f))) {
       var fields = { body: f.querySelector('textarea').value.trim() };
@@ -1223,6 +1221,7 @@
       if (!it.pub && bp) it.pub = { title: bp.title, q: publicText(bp.body), a: ba ? publicText(ba.body) : '' };
       if (!it.textOk && (it.q.who || it.a.who || it.q.url || it.a.url)) it.textOk = { at: it.at, by: 'before stages' }; // already past the text step
     });
+    if (!db.autoClosed) { db.posts.forEach(function (p) { var t = p.answers.filter(function (a) { return !a.removed && a.author.role === 'admin'; })[0]; if (t && !p.closed) p.closed = { at: t.at, by: t.author.name }; }); db.autoClosed = 1; }
     if ((db.redditDemo || 0) < 3) {
       (seed.posts || []).forEach(function (sp) { var dp = post(sp.id); if (sp.fromReddit && dp && !dp.fromReddit) dp.fromReddit = sp.fromReddit; }); // example usernames and Reddit jobs, also for browsers with older saved data
       Object.keys(seed.users || {}).forEach(function (n) { if (seed.users[n].reddit && db.users[n] && !db.users[n].reddit) db.users[n].reddit = seed.users[n].reddit; });

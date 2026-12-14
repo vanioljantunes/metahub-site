@@ -88,14 +88,14 @@ const server = http.createServer((req, res) => {
   await page.click('.fo-reply button[type=submit]');
   await page.waitForSelector('.fo-answer');
   assert.strictEqual(await page.locator('.fo-answer').last().locator('.fo-ref').count(), 5);
-  assert.strictEqual(await page.locator('.fo-post .fo-status').innerText(), 'Answered');
+  assert.strictEqual(await page.locator('.fo-post .fo-status').innerText(), 'Open', 'a member answer keeps it open');
   assert.strictEqual(await page.locator('[data-act=accept]').count(), 0, 'only the asker or the team may accept');
-  step('answered by a member, status Answered');
+  step('answered by a member, still Open');
 
   // 4. Rafael accepts the answer and closes the thread
   await as('Bruno Lima');
   await page.click('[data-act=accept]');
-  assert.match(await page.locator('.fo-post .fo-status').innerText(), /Accepted/);
+  assert.strictEqual(await page.locator('.fo-post .fo-status').innerText(), 'Open', 'accepting is not a status');
   await page.waitForSelector('.fo-answer.is-accepted');
   step('asker accepted the answer'); await shot('accepted');
   await page.click('[data-act=close]');
@@ -114,7 +114,8 @@ const server = http.createServer((req, res) => {
   await page.goto(base + 'forum.html#/');
   await page.waitForSelector('.fo-closed-head');
   assert.ok(/How do I pool hazard ratios/.test(await page.locator('.fo-closed-head + .fo-list').innerText()), 'closed threads sit in their own section');
-  assert.ok(/Random or fixed/.test(await page.locator('.fo-list').first().locator('.fo-item').last().innerText()), 'oldest activity last');
+  assert.ok(/Random or fixed/.test(await page.locator('.fo-closed-head + .fo-list').innerText()), 'a MetaHub answer closes the thread: it sits with the closed ones');
+  assert.strictEqual(await page.locator('.fo-list').first().locator('.fo-status', { hasText: 'Closed' }).count(), 0, 'the first list holds only open questions');
   await shot('list-closed');
   await page.selectOption('[data-role=f-status]', 'open');
   assert.strictEqual(await page.locator('.fo-item', { hasText: 'funnel plot with 6 studies' }).count(), 0, 'the status filter hides answered threads');
