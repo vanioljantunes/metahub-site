@@ -349,7 +349,7 @@
     "p2",
     "p4"
   ],
-  "redditDemo": 1,
+  "redditDemo": 2,
   "board": [
     {
       "id": "bd-demo-p2",
@@ -388,17 +388,23 @@
       "by": "Vanio Antunes",
       "on": true,
       "q": {
-        "who": "",
+        "who": "Rafael",
         "url": ""
       },
       "a": {
-        "who": "",
+        "who": "Vanio Antunes",
         "url": ""
       },
       "pub": {
         "title": "A reviewer asks for a funnel plot with only 6 studies",
         "q": "A reviewer wants a funnel plot for a meta-analysis of 6 studies. Is that meaningful, and how do I answer without sounding defensive?",
-        "a": "With fewer than 10 studies a funnel plot and its tests have little power, so most guidance advises against reading them. Thank the reviewer, explain this, and offer a description of small-study effects instead."
+        "a": "With fewer than 10 studies a funnel plot and its tests have little power, so most guidance advises against reading them. Thank the reviewer, explain this, and offer a description of small-study effects instead.",
+        "by": "Vanio Antunes",
+        "at": "2026-12-13T09:05:00-03:00"
+      },
+      "textOk": {
+        "at": "2026-12-13T09:06:00-03:00",
+        "by": "Vanio Antunes"
       }
     }
   ]

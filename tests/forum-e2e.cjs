@@ -244,7 +244,7 @@ const server = http.createServer((req, res) => {
   await page.click('.fo-rd-denied summary');
   await card('my idea dead').locator('[data-act=rd-undeny]').click();
   assert.strictEqual(await page.locator('.fo-rd-cards').first().locator('.fo-rd-card', { hasText: 'my idea dead' }).count(), 1, 'undo brings it back');
-  assert.ok(/Assign 1/.test(await page.locator('.fo-rd-stages').innerText().then(t => t.replace(/\s+/g, ' '))), 'the demo has an example in Assign');
+  assert.ok(/Assign 2/.test(await page.locator('.fo-rd-stages').innerText().then(t => t.replace(/\s+/g, ' '))), 'the demo has an example in Assign');
   assert.strictEqual(await card('How long should the discussion').locator('[data-act=rd-approve]').count(), 0, 'no answer, no approve');
   await card('only 4 studies').locator('[data-act=rd-approve]').click();
   await shot('reddit-all');
@@ -256,12 +256,12 @@ const server = http.createServer((req, res) => {
   assert.strictEqual(await page.locator('.fo-rd-stages [aria-pressed=true]').getAttribute('data-id'), 'selected', 'lands in Selected');
   // Selected: write the Reddit text, approve it
   await page.click('.fo-rd-stages [data-id=selected]');
-  assert.strictEqual(await page.locator('.fo-rd-card').count(), 2);
+  assert.strictEqual(await page.locator('.fo-rd-card').count(), 1);
   await card('only 4 studies').locator('[data-role=pub-title]').fill('Random or fixed effects with only a few trials?');
   await card('only 4 studies').locator('[data-role=pub-q]').fill('A pooled analysis of 4 RCTs shows I2 = 0%. A reviewer asks why random effects were used. Switch to fixed?');
   await shot('reddit-selected');
   await card('only 4 studies').locator('[data-act=pub-approve]').click();
-  assert.strictEqual(await page.locator('.fo-rd-card').count(), 1, 'approved text moves on to Assign');
+  assert.strictEqual(await page.locator('.fo-rd-card').count(), 0, 'approved text moves on to Assign');
   // Assign: usernames, load panel, two posters, copy, links
   await page.click('.fo-rd-stages [data-id=assign]');
   await page.waitForSelector('.fo-load');
