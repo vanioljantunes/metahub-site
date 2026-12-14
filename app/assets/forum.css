@@ -654,3 +654,24 @@ a.fo-save + button.fo-save { margin-left: 4px; }
 .fo-reddit-flag { margin-left: .5rem; padding: 1px 7px; border-radius: 4px; font-size: .72rem; font-weight: 600; background: #3b1d12; color: #ff8b5c; vertical-align: middle; white-space: nowrap; }
 h1 .fo-reddit-flag { font-size: .8rem; }
 .fo-ask label[hidden] { display: none; }
+
+/* Reddit jobs: one card on the admin and team pages (docs/reddit-workflow-design.md) */
+.fo-job { display: flex; flex-direction: column; gap: .6rem; }
+.fo-job-head { display: flex; align-items: baseline; gap: .6rem; flex-wrap: wrap; }
+.fo-job-head > a, .fo-job-head > b { font-weight: 600; flex: 1 1 16rem; min-width: 0; }
+.fo-job-line { margin: 0; color: var(--fo-muted, #9aa4b2); font-size: .9rem; }
+.fo-job-link { text-decoration: underline; text-underline-offset: 2px; }
+.fo-job-picks { display: flex; gap: .75rem; flex-wrap: wrap; }
+.fo-job-pick { display: flex; flex-direction: column; gap: .25rem; flex: 1 1 14rem; font-size: .85rem; }
+.fo-job-go { align-self: flex-start; }
+.fo-job-foot { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .85rem; }
+.fo-job-check { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; align-self: flex-start; border: 1px solid #2b3445; }
+.fo-job-check.fo-job-go { background: #5cc9b0; color: #0b1220; border-color: #5cc9b0; }
+.fo-job-check input { width: 18px; height: 18px; accent-color: #0b1220; }
+.fo-job .fo-copy-head { justify-content: flex-end; }
+.fo-st { font-size: .72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.fo-st.is-ready { background: #13294a; color: #7fb2ff; }
+.fo-st.is-waiting { background: #1c2433; color: #9aa4b2; }
+.fo-st.is-verify { background: #3a2f12; color: #f1c35a; }
+.fo-st.is-done { background: #10301f; color: #5fd08f; }
+@media (max-width: 767px) { .fo-job-go, .fo-job-check { width: 100%; justify-content: center; } .fo-job .fo-bd-link { flex-direction: column; } .fo-job .fo-bd-link .fo-btn { width: 100%; } }

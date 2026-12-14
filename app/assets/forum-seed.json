@@ -960,8 +960,7 @@
         "by": "Gabriel Mendes"
       },
       "a": {
-        "who": "Larissa",
-        "url": ""
+        "who": "Larissa"
       },
       "pub": {
         "title": "Two studies give median and IQR, the rest mean and SD: can I pool them?",
@@ -987,8 +986,7 @@
         "url": ""
       },
       "a": {
-        "who": "Vanio Antunes",
-        "url": ""
+        "who": "Vanio Antunes"
       },
       "pub": {
         "title": "A reviewer asks for a funnel plot with only 6 studies",
@@ -1017,9 +1015,10 @@
       },
       "a": {
         "who": "Larissa",
-        "url": "https://www.reddit.com/r/metaanalysis/comments/demo06/dl_or_reml/c06",
-        "at": "2026-12-03T16:00:00-03:00",
-        "by": "Larissa"
+        "done": {
+          "at": "2026-12-03T16:00:00-03:00",
+          "by": "Larissa"
+        }
       },
       "pub": {
         "title": "DerSimonian-Laird or REML for tau-squared?",
@@ -1052,9 +1051,10 @@
       },
       "a": {
         "who": "Gabriel Mendes",
-        "url": "https://www.reddit.com/r/metaanalysis/comments/demo07/hartung_knapp/c07",
-        "at": "2026-12-05T16:00:00-03:00",
-        "by": "Gabriel Mendes"
+        "done": {
+          "at": "2026-12-05T16:00:00-03:00",
+          "by": "Gabriel Mendes"
+        }
       },
       "pub": {
         "title": "Hartung-Knapp turned my pooled RR non-significant",
@@ -1082,8 +1082,7 @@
         "by": "Vanio Antunes"
       },
       "a": {
-        "who": "Rafael",
-        "url": ""
+        "who": "Rafael"
       },
       "pub": {
         "title": "Pooling cluster RCTs with individual RCTs",
@@ -1109,8 +1108,7 @@
         "url": ""
       },
       "a": {
-        "who": "Larissa",
-        "url": ""
+        "who": "Larissa"
       },
       "pub": {
         "title": "Is 6 studies enough for a meta-analysis?",
@@ -1136,8 +1134,7 @@
         "url": ""
       },
       "a": {
-        "who": "",
-        "url": ""
+        "who": ""
       },
       "pub": {
         "title": "Leave-one-out flips the direction of my pooled OR",

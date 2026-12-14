@@ -21,7 +21,8 @@ const SCREENS = [
   ['members', 'admin-forum.html?as=Vanio%20Antunes#/members', '.fo-table', '.fo-row-actions button, .fo-tab-grid a'],
   ['reports', 'admin-forum.html?as=Vanio%20Antunes#/reports', '.fo-report', '.fo-report .fo-btn'],
   ['reddit-admin', 'admin-forum.html?as=Vanio%20Antunes#/reddit', '.fo-rd-stages', '.fo-rd-stages button, .fo-rd-actions .fo-btn'],
-  ['reddit-team', 'admin-forum.html?as=Larissa#/reddit-team', '.fo-page h1', '.fo-tab-grid a'],
+  ['reddit-team', 'admin-forum.html?as=Larissa#/reddit-team', '.fo-job', '.fo-tab-grid a, .fo-job-go, .fo-job-check'],
+  ['reddit-assign', 'admin-forum.html?as=Vanio%20Antunes#/reddit', '.fo-rd-stages', '.fo-rd-stages button, .fo-job-go'],
   ['sections', 'admin-forum.html?as=Vanio%20Antunes#/reddit', '.fo-tab-grid', '.fo-tab-grid a'], // team tools: every section a visible button
   ['admin-section', 'admin-alumni.html', '.ad-rail-pick select', '.ad-rail-pick select'], // the site's admin menu as one drop-down on phones
 ];
@@ -35,6 +36,7 @@ const SCREENS = [
   let fails = 0;
   for (const [name, url, ready, targets] of SCREENS) {
     await page.goto(base + url); await page.reload(); await page.waitForSelector(ready); await page.waitForTimeout(600);
+    if (name === 'reddit-assign') { await page.click('.fo-rd-stages [data-id=assign]'); await page.waitForSelector('.fo-job'); await page.waitForTimeout(300); }
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     const small = await page.$$eval(targets, els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 40).map(e => (e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().height) + 'px'));
     await page.screenshot({ path: path.join(OUT, 'phone-' + name + '.png'), fullPage: true });
@@ -42,6 +44,7 @@ const SCREENS = [
       const n = await page.locator('.fo-rd-card').count(), open = await page.locator('.fo-rd-card', { hasText: 'Needs an answer' }).count();
       assert.ok(n >= 3 && open === 0, 'Reddit admin All: ' + n + ' cards, ' + open + ' open');
     }
+    if (/reddit/.test(name)) assert.strictEqual(await page.locator('[data-role=bd-url][data-part=a]').count(), 0, 'one link only: no reply link box');
     const ok = wide <= 1 && !small.length;
     if (!ok) fails++;
     console.log((ok ? 'ok   ' : 'FAIL ') + name + (wide > 1 ? ' · scrolls sideways by ' + wide + 'px' : '') + (small.length ? ' · small: ' + small.slice(0, 3).join(', ') : ''));

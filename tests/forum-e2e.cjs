@@ -242,8 +242,9 @@ const server = http.createServer((req, res) => {
   assert.ok(/Assign 6/.test(await page.locator('.fo-rd-stages').innerText().then(t => t.replace(/\s+/g, ' '))), 'the demo has an example in Assign');
   assert.strictEqual(await card('How long should the discussion').count(), 0, 'open questions do not show in Reddit admin');
   assert.strictEqual(await page.locator('.fo-rd-card', { hasText: 'Needs an answer' }).count(), 0, 'every question in All is closed');
-  await card('only 4 studies').locator('[data-act=rd-approve]').click();
   await shot('reddit-all');
+  await card('only 4 studies').locator('[data-act=rd-approve]').click();
+  assert.strictEqual(await page.locator('.fo-rd-stages [aria-pressed=true]').getAttribute('data-id'), 'selected', 'the view follows the approved card');
   // the thread page also sends a question to Selected
   await page.goto(base + 'forum.html#/t/p2');
   await page.click('[data-act=bd-share]');
@@ -257,9 +258,8 @@ const server = http.createServer((req, res) => {
   await card('only 4 studies').locator('[data-role=pub-q]').fill('A pooled analysis of 4 RCTs shows I2 = 0%. A reviewer asks why random effects were used. Switch to fixed?');
   await shot('reddit-selected');
   await card('only 4 studies').locator('[data-act=pub-approve]').click();
-  assert.strictEqual(await page.locator('.fo-rd-card').count(), 1, 'approved text moves on to Assign');
-  // Assign: usernames, load panel, two posters, copy, links
-  await page.click('.fo-rd-stages [data-id=assign]');
+  assert.strictEqual(await page.locator('.fo-rd-stages [aria-pressed=true]').getAttribute('data-id'), 'assign', 'approved text moves on to Assign, and the view follows');
+  // Assign: usernames, load panel, two people, one link, Replied, verify
   await page.waitForSelector('.fo-load');
   assert.strictEqual(await page.locator('.fo-load-users').count(), 0, 'no separate username section');
   assert.strictEqual(await page.locator('[data-role=bd-reddit][data-member="Larissa"]').inputValue(), 'larissa_metahub', 'demo usernames, editable on the row');
@@ -273,14 +273,16 @@ const server = http.createServer((req, res) => {
   }
   assert.ok(/Lowest load/.test(await page.locator('.fo-load li', { hasText: 'Gabriel Mendes' }).innerText()), 'everyone tied at the lowest load is marked');
   const bdRow = () => page.locator('.fo-rd-card', { hasText: 'only a few trials' });
-  assert.ok(/only a few trials/.test(await bdRow().locator('textarea[readonly]').first().inputValue()), 'Copy box holds the approved text');
+  assert.ok(/Needs people/.test(await bdRow().innerText()), 'a new job starts by choosing people');
+  assert.strictEqual(await bdRow().locator('textarea, [data-role=bd-url]').count(), 0, 'the admin card has no copy boxes and no link box');
   await bdRow().locator('[data-role=bd-who][data-part=q]').selectOption('Larissa');
   await bdRow().locator('[data-role=bd-who][data-part=a]').selectOption('Larissa');
   assert.ok(/two different people/.test(await bdRow().locator('.fo-block').innerText()));
   await bdRow().locator('[data-role=bd-who][data-part=a]').selectOption('Gabriel Mendes');
-  assert.ok(/2 ready · 1 waiting · 2 posted/.test(await page.locator('.fo-load li', { hasText: 'Larissa' }).innerText()), 'load chart counts her parts (demo answer + new question)');
-  assert.ok(/1 ready · 1 waiting · 2 posted/.test(await page.locator('.fo-load li', { hasText: 'Gabriel Mendes' }).innerText()), 'his reply waits for the question; the demo question is posted');
-  assert.ok(/Waiting for links/.test(await bdRow().innerText()), 'not done until the links are in');
+  assert.ok(/2 ready · 1 waiting · 2 done/.test(await page.locator('.fo-load li', { hasText: 'Larissa' }).innerText()), 'load chart counts her parts (demo answer + new question)');
+  assert.ok(/1 ready · 1 waiting · 2 done/.test(await page.locator('.fo-load li', { hasText: 'Gabriel Mendes' }).innerText()), 'his reply waits for the question; the demo question is posted');
+  assert.ok(/Waiting for link/.test(await bdRow().innerText()) && /Larissa to post/.test(await bdRow().innerText()), 'one status line names who acts next');
+  assert.strictEqual(await bdRow().locator('.fo-btn').count(), 0, 'a waiting card has no button');
   await shot('reddit-admin');
   // Larissa (team, not admin): the Reddit team page shows only her part, ready to copy
   await as('Larissa');
@@ -289,27 +291,32 @@ const server = http.createServer((req, res) => {
   assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reddit admin' }).count(), 0, 'no Reddit admin tab for the team');
   assert.strictEqual(await page.locator('.fo-tm-card').count(), 5, 'only her own assignments (four demo parts and the new question)');
   const lq = page.locator('.fo-tm-card', { hasText: 'only a few trials' });
-  assert.strictEqual(await lq.locator('textarea').first().inputValue(), 'Random or fixed effects with only a few trials?', 'the edited title is what she copies');
+  assert.ok((await lq.locator('textarea').first().inputValue()).startsWith('Random or fixed effects with only a few trials?\n\n'), 'one copy block: the edited title, then the question');
+  assert.strictEqual(await lq.locator('.fo-btn:not(.fo-ghost)').count(), 1, 'one primary action: Save link');
   assert.ok(!/MetaHub Team|lesson\.html/.test(await page.locator('.fo-reports').first().innerText()), 'no class links in the Reddit text');
   await shot('reddit-team');
   await lq.locator('[data-role=bd-url]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
   await lq.locator('[data-act=bd-link]').click();
   assert.ok(/Done 3/.test(await page.locator('.fo-tm-done summary').innerText()), 'done cards fold away');
-  // Gabriel: his reply opens the question's Reddit thread
+  // Gabriel: no link of his own; he opens the question link, replies, ticks Replied
   await as('Gabriel Mendes');
   await page.waitForSelector('.fo-tm-card');
-  assert.strictEqual(await page.locator('.fo-tm-card', { hasText: 'only a few trials' }).locator('a.fo-btn').getAttribute('href'), 'https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
-  await page.locator('.fo-tm-card', { hasText: 'only a few trials' }).locator('[data-role=bd-url]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies/c0mm3nt');
-  await page.locator('.fo-tm-card', { hasText: 'only a few trials' }).locator('[data-act=bd-link]').click();
+  const gq = page.locator('.fo-tm-card', { hasText: 'only a few trials' });
+  assert.strictEqual(await gq.locator('a.fo-job-link').getAttribute('href'), 'https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
+  assert.strictEqual(await gq.locator('[data-role=bd-url]').count(), 0, 'no reply link box');
+  await shot('reddit-reply');
+  await gq.locator('[data-role=bd-replied]').check();
+  assert.strictEqual(await page.locator('.fo-tm-done .fo-tm-card', { hasText: 'only a few trials' }).count(), 1, 'Replied moves the job to Done');
   await as('Vanio Antunes');
   await page.goto(base + 'admin-forum.html#/reddit');
   await page.waitForSelector('.fo-rd-stages');
   await page.click('.fo-rd-stages [data-id=assign]');
-  assert.ok(/Both links in/.test(await bdRow().innerText()), 'both links in: waits for the admin');
+  assert.ok(/To verify/.test(await bdRow().innerText()) && /Gabriel Mendes replied/.test(await bdRow().innerText()), 'Replied: waits for the admin');
+  assert.strictEqual(await page.locator('.fo-rd-card').first().innerText().then(t => /To verify/.test(t)), true, 'jobs to verify come first');
   await bdRow().locator('[data-act=bd-verify]').click();
-  assert.ok(/Done · verified/.test(await bdRow().innerText()));
+  assert.ok(/Verified/.test(await bdRow().innerText()));
   await shot('reddit-verified');
-  step('Reddit board: admin sends and assigns, each team member pastes their own link, admin verifies');
+  step('Reddit board: admin approves and assigns, the poster adds the one link, the reply person ticks Replied, admin verifies');
 
   // 10. reset brings the seed back
   await page.goto(base + 'forum.html');
