@@ -287,7 +287,7 @@
     "Vanio Antunes": {
       "since": "2024-08-01",
       "team": true,
-      "reddit": "",
+      "reddit": "vanio_metahub",
       "admin": true
     },
     "Lucas Ferreira": {
@@ -314,17 +314,17 @@
     "Larissa": {
       "since": "2024-09-02",
       "team": true,
-      "reddit": ""
+      "reddit": "larissa_metahub"
     },
     "Rafael": {
       "since": "2024-10-14",
       "team": true,
-      "reddit": ""
+      "reddit": "rafael_metahub"
     },
     "Gabriel Mendes": {
       "since": "2025-02-03",
       "team": true,
-      "reddit": ""
+      "reddit": "gabriel_mendes_mh"
     }
   },
   "reports": [
@@ -348,5 +348,58 @@
     "p1",
     "p2",
     "p4"
+  ],
+  "redditDemo": 1,
+  "board": [
+    {
+      "id": "bd-demo-p2",
+      "post": "p2",
+      "answer": "a2",
+      "at": "2026-12-12T10:00:00-03:00",
+      "by": "Vanio Antunes",
+      "on": true,
+      "q": {
+        "who": "Gabriel Mendes",
+        "url": "https://www.reddit.com/r/metaanalysis/comments/demo01/median_and_iqr_with_mean_and_sd",
+        "at": "2026-12-12T15:20:00-03:00",
+        "by": "Gabriel Mendes"
+      },
+      "a": {
+        "who": "Larissa",
+        "url": ""
+      },
+      "pub": {
+        "title": "Two studies give median and IQR, the rest mean and SD: can I pool them?",
+        "q": "In my review most studies report mean and SD, but two report median and IQR, and one looks skewed. Can I convert and pool them all?",
+        "a": "Yes, convert the medians to means and SDs with an established method and pool them, then run a sensitivity analysis without the converted studies. If one is clearly skewed, say so and check how much it moves the result.",
+        "by": "Vanio Antunes",
+        "at": "2026-12-12T10:05:00-03:00"
+      },
+      "textOk": {
+        "at": "2026-12-12T10:06:00-03:00",
+        "by": "Vanio Antunes"
+      }
+    },
+    {
+      "id": "bd-demo-p4",
+      "post": "p4",
+      "answer": "a4",
+      "at": "2026-12-13T09:00:00-03:00",
+      "by": "Vanio Antunes",
+      "on": true,
+      "q": {
+        "who": "",
+        "url": ""
+      },
+      "a": {
+        "who": "",
+        "url": ""
+      },
+      "pub": {
+        "title": "A reviewer asks for a funnel plot with only 6 studies",
+        "q": "A reviewer wants a funnel plot for a meta-analysis of 6 studies. Is that meaningful, and how do I answer without sounding defensive?",
+        "a": "With fewer than 10 studies a funnel plot and its tests have little power, so most guidance advises against reading them. Thank the reviewer, explain this, and offer a description of small-study effects instead."
+      }
+    }
   ]
 }

@@ -825,16 +825,15 @@
       }).join('') || '<li class="fo-pick-none">Nothing selected. Approve questions in All.</li>') + '</ul>';
     }
     if (rdStage === 'assign') {
+      // each person's Reddit username is edited right on their row (no separate section)
       var load = '<aside class="fo-load"><h2>Team</h2><p class="fo-note"><i class="fo-key is-ready"></i>ready <i class="fo-key is-waiting"></i>waiting <i class="fo-key is-done"></i>posted</p><ul>' + team.map(function (n) {
-        var l = L[n], r = db.users[n].reddit;
-        return '<li' + (r ? '' : ' class="is-muted"') + '><div class="fo-load-top"><span class="fo-avatar" aria-hidden="true">' + esc(initials(n)) + '</span><span class="fo-load-name"><b>' + esc(n) + '</b><small>' + (r ? 'u/' + esc(r) : 'no Reddit username') + '</small></span>' +
-          (r && l.todo === low ? '<span class="fo-next">Lowest load</span>' : '') + '</div>' +
+        var l = L[n], r = db.users[n].reddit, bad = userErr[n] != null;
+        return '<li' + (r ? '' : ' class="is-muted"') + '><div class="fo-load-top"><span class="fo-avatar" aria-hidden="true">' + esc(initials(n)) + '</span><span class="fo-load-name"><b>' + esc(n) + '</b>' +
+          '<label class="fo-user-edit">u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(n) + '" value="' + esc(bad ? userErr[n] : r || '') + '" placeholder="add Reddit username" aria-label="Reddit username of ' + esc(n) + '"' + (bad ? ' aria-invalid="true"' : '') + '></label></span>' +
+          (r && l.todo === low ? '<span class="fo-next">Lowest load</span>' : '') + '</div>' + (bad ? '<small class="fo-err" role="alert">Use 3 to 20 letters, numbers, _ or -</small>' : '') +
           (r ? '<span class="fo-bar" role="img" aria-label="' + l.ready + ' ready, ' + l.waiting + ' waiting, ' + l.done + ' posted"><i class="is-ready" style="width:' + (l.ready / max * 100) + '%"></i><i class="is-waiting" style="width:' + (l.waiting / max * 100) + '%"></i><i class="is-done" style="width:' + (l.done / max * 100) + '%"></i></span>' +
             '<small class="fo-load-n">' + l.ready + ' ready · ' + l.waiting + ' waiting · ' + l.done + ' posted</small>' : '<small class="fo-load-n">Add a Reddit username to assign</small>') + '</li>';
-      }).join('') + '</ul><details class="fo-load-users"' + (usersOpen ? ' open' : '') + '><summary>Reddit usernames</summary>' + team.slice().sort().map(function (n) {
-        return '<label>' + esc(n) + '<span>u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(n) + '" value="' + esc(userErr[n] != null ? userErr[n] : db.users[n].reddit || '') + '" placeholder="username"' + (userErr[n] != null ? ' aria-invalid="true"' : '') + '></span></label>' +
-          (userErr[n] != null ? '<small class="fo-err" role="alert">Use 3 to 20 letters, numbers, _ or -</small>' : '');
-      }).join('') + '</details></aside>';
+      }).join('') + '</ul></aside>';
       function part(it, k) { // one posting job: the ready text, who posts it, the link back
         var x = it[k], q = k === 'q', other = it[q ? 'a' : 'q'].who, id = 'cp-' + it.id + k, val = q ? it.pub.title + '\n\n' + it.pub.q : it.pub.a;
         var who = x.url ? '<span class="fo-rd-who">' + esc(x.who) + '</span>' : '<select class="fo-input" data-role="bd-who" data-part="' + k + '" aria-label="Who posts the ' + (q ? 'question' : 'answer') + '"><option value="">Choose who posts…</option>' + team.map(function (n) {
@@ -891,8 +890,9 @@
     }
     var todo = mine.filter(function (m) { return !m.it[m.part].url; }), done = mine.filter(function (m) { return m.it[m.part].url; });
     root.innerHTML = header('Reddit team', 'What you are assigned to post. Copy the text, post it from your own Reddit account, then paste the link here so it counts as done.') + adminTabs('reddit-team') +
-      '<p class="fo-note">' + (me.reddit ? 'You post as u/' + esc(me.reddit) + '. ' : 'Add your Reddit username below so the admin can assign you. ') + 'Post as you; say you are part of the MetaHub team in your Reddit profile.</p>' +
-      (me.reddit && userErr[ME.name] == null ? '' : '<label class="fo-tm-user">Your Reddit username u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(ME.name) + '" value="' + esc(userErr[ME.name] != null ? userErr[ME.name] : '') + '" placeholder="username"></label>' + (function (n) { return (userErr[n] != null ? '<small class="fo-err" role="alert">Use 3 to 20 letters, numbers, _ or -</small>' : ''); })(ME.name)) +
+      '<p class="fo-note">Post as you; say you are part of the MetaHub team in your Reddit profile.</p>' +
+      '<label class="fo-user-edit fo-tm-user">You post as u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(ME.name) + '" value="' + esc(userErr[ME.name] != null ? userErr[ME.name] : me.reddit || '') + '" placeholder="add your Reddit username" aria-label="Your Reddit username"></label>' +
+      (userErr[ME.name] != null ? '<small class="fo-err" role="alert">Use 3 to 20 letters, numbers, _ or -</small>' : '') +
       '<ul class="fo-reports">' + (todo.map(card).join('') || '<li class="fo-empty">' + (done.length ? 'All done. Nothing to post right now.' : 'Nothing is assigned to you yet.') + '</li>') + '</ul>' +
       (done.length ? '<details class="fo-tm-done"><summary>Done <small>' + done.length + '</small></summary><ul class="fo-reports">' + done.map(card).join('') + '</ul></details>' : '');
     boardMsg = {};
@@ -1302,6 +1302,11 @@
       if (!it.pub && bp) it.pub = { title: bp.title, q: publicText(bp.body), a: ba ? publicText(ba.body) : '' };
       if (!it.textOk && (it.q.who || it.a.who || it.q.url || it.a.url)) it.textOk = { at: it.at, by: 'before stages' }; // already past the text step
     });
+    if (!db.redditDemo) { // example usernames and Reddit jobs, also for browsers with older saved data
+      Object.keys(seed.users || {}).forEach(function (n) { if (seed.users[n].reddit && db.users[n] && !db.users[n].reddit) db.users[n].reddit = seed.users[n].reddit; });
+      (seed.board || []).forEach(function (it) { if (!(db.board || []).some(function (x) { return x.post === it.post; }) && post(it.post)) (db.board = db.board || []).push(JSON.parse(JSON.stringify(it))); });
+      db.redditDemo = 1;
+    }
     setMe(new URLSearchParams(location.search).get('as') || ME.name); save(); route(); // ?as=Name opens the page as that person (prototype only)
   });
 })();

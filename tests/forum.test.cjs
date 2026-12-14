@@ -125,6 +125,7 @@ console.log('forum reddit import: all checks pass');
 
 // Reddit board: the admin sends, assigns two different people with Reddit usernames, and verifies; each assignee pastes their own link
 const b1 = JSON.parse(JSON.stringify(seed));
+b1.board = []; b1.boardDenied = {}; Object.keys(b1.users).forEach(n => { b1.users[n].reddit = ''; }); // logic checks start from an empty board
 assert.ok(F.isAdmin(b1, 'Vanio Antunes') && !F.isAdmin(b1, 'Larissa') && F.isTeam(b1, 'Gabriel Mendes'));
 assert.ok(/admin/.test(F.boardToggle(b1, 'p1', true, 'Larissa')), 'only the admin sends to Reddit');
 assert.strictEqual(F.boardToggle(b1, 'p1', true, 'Vanio Antunes'), '');
@@ -171,6 +172,7 @@ console.log('forum last activity: all checks pass');
 
 // Reddit text: starts from the thread, never carries MetaHub links, only the admin edits it
 const pb = JSON.parse(JSON.stringify(seed));
+pb.board = []; pb.boardDenied = {}; Object.keys(pb.users).forEach(n => { pb.users[n].reddit = ''; }); // logic checks start from an empty board
 pb.posts[0].answers[0].body += ' See https://metahub.metaanalysisacademy.com/lesson/123 for the class.';
 F.boardToggle(pb, pb.posts[0].id, true, 'Vanio Antunes');
 const pit = pb.board[0];
@@ -183,6 +185,7 @@ console.log('forum reddit text: all checks pass');
 
 // team load and next up: fewest parts to post first, needs a Reddit username, never the other part's person
 const tl = JSON.parse(JSON.stringify(seed));
+tl.board = []; tl.boardDenied = {}; Object.keys(tl.users).forEach(n => { tl.users[n].reddit = ''; }); // logic checks start from an empty board
 ['Larissa', 'Gabriel Mendes', 'Rafael'].forEach(n => { tl.users[n].reddit = n.split(' ')[0].toLowerCase() + '_mh'; });
 F.boardToggle(tl, 'p1', true, 'Vanio Antunes');
 const t1 = tl.board[0];

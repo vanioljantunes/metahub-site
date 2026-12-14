@@ -641,3 +641,12 @@ a.fo-save + button.fo-save { margin-left: 4px; }
   .fo-rd-grid .fo-load li { grid-template-columns: 1fr !important; }
   .fo-rd-grid .fo-load .fo-bar, .fo-rd-grid .fo-next { grid-column: auto; }
 }
+
+/* Reddit username edited on the team row */
+.fo-user-edit { display: flex; align-items: center; gap: 3px; margin-top: 3px; font-size: 12px; color: var(--mh-text-2); font-weight: 500; }
+.fo-user-edit .fo-input { width: 100%; max-width: 170px; padding: 3px 7px; font-size: 12.5px; min-height: 0; background: transparent; border-color: transparent; border-bottom: 1px dashed var(--mh-line); border-radius: 4px; }
+.fo-user-edit .fo-input:hover, .fo-user-edit .fo-input:focus { border-color: var(--mh-line); background: var(--mh-bg); }
+.fo-user-edit .fo-input::placeholder { color: var(--mh-accent); }
+.fo-load-name { min-width: 0; flex: 1; }
+@media (max-width: 767px) { .fo-user-edit .fo-input { min-height: 40px; max-width: none; } }
+.fo-user-edit .fo-input { max-width: none; }
