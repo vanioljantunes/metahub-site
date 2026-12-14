@@ -155,6 +155,7 @@
     if (!isAdmin(data, by)) return 'Only the admin chooses what goes to Reddit.';
     var it = (data.board || []).find(function (x) { return x.post === postId; });
     if (on && data.boardDenied) delete data.boardDenied[postId];
+    if (on && !it && !(data.posts.find(function (x) { return x.id === postId; }) || {}).closed) return 'Only closed questions go to Reddit.';
     if (on) { if (it) it.on = true; else if (!boardAdd(data, postId, by)) return 'This question cannot be sent.'; }
     else if (it) it.on = false;
     return '';
@@ -577,7 +578,7 @@
     var q = p.removed && !ADMIN ? removedBox(p, 'question') :
       '<article class="fo-post" data-kind="post" data-id="' + p.id + '">' +
       '<div class="fo-post-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' + (p.removed ? '' : statusPill(p)) +
-      (isAdmin(db, ME.name) && !p.removed && !p.source && p.answers.some(function (a) { return !a.removed; }) ? '<a class="fo-save" href="admin-forum.html#/reddit" data-act="bd-share">' + ((db.board || []).some(function (x) { return x.post === p.id && x.on !== false; }) ? 'Going to Reddit' : 'Send to Reddit') + '</a>' : '') +
+      (isAdmin(db, ME.name) && !p.removed && !p.source && p.closed ? '<a class="fo-save" href="admin-forum.html#/reddit" data-act="bd-share">' + ((db.board || []).some(function (x) { return x.post === p.id && x.on !== false; }) ? 'Going to Reddit' : 'Send to Reddit') + '</a>' : '') +
       (ADMIN ? '<button type="button" class="fo-save" data-act="save" aria-pressed="' + isSaved(p.id) + '">' + ICON.mark + (isSaved(p.id) ? 'Saved' : 'Save') + '</button>' : '') + actions(p) + '</div>' +
       (p.removed ? removedBox(p, 'question') : '<h1>' + esc(p.title) + redditFlag(p) + '</h1>' +
         '<p class="fo-meta fo-byline">' + avatar(p) + nameOf(p) + '<span class="fo-asker">Asker</span><span>' + when(p.at) + '</span></p>' +
@@ -761,8 +762,8 @@
     team.sort(function (a, b) { var ea = db.users[a].reddit ? 0 : 1, eb = db.users[b].reddit ? 0 : 1; return ea - eb || L[a].todo - L[b].todo || a.localeCompare(b); });
     var max = Math.max(1, Math.max.apply(null, team.map(function (n) { return L[n].done + L[n].todo; })));
     var sub = (db.redditSchedule || {}).sub, submit = 'https://www.reddit.com/' + (sub ? 'r/' + encodeURIComponent(sub) + '/' : '') + 'submit';
-    function itemOf(p) { return (db.board || []).find(function (x) { return x.post === p.id; }); }
-    var rows = db.posts.filter(function (p) { return !p.removed && !p.source; }).map(function (p) { var it = itemOf(p), d = db.boardDenied && db.boardDenied[p.id]; return { p: p, it: it, stage: d ? 'denied' : boardStage(it, db) }; });
+    function itemOf(p) { return (db.board || []).find(function (x) { return x.post === p.id; }); } // only closed questions (a MetaHub answer exists) go to Reddit
+    var rows = db.posts.filter(function (p) { return !p.removed && !p.source && (p.closed || itemOf(p)); }).map(function (p) { var it = itemOf(p), d = db.boardDenied && db.boardDenied[p.id]; return { p: p, it: it, stage: d ? 'denied' : boardStage(it, db) }; });
     var by = { all: [], selected: [], assign: [], denied: [] }; rows.forEach(function (r) { by[r.stage].push(r); });
     by.all.sort(function (a, b) { return new Date(lastActivity(b.p)) - new Date(lastActivity(a.p)); });
     var STAGES = [['all', '1', 'All', 'Approve or deny'], ['selected', '2', 'Selected', 'Write the Reddit text'], ['assign', '3', 'Assign', 'Posters and links']];
@@ -773,7 +774,7 @@
     function meta(p) { return (p.fromReddit ? 'From Reddit · ' : '') + esc(cat(p.cat).name) + ' · ' + STATUS[status(p)] + ' · ' + p.answers.filter(function (a) { return !a.removed; }).length + ' answers'; }
     var body = '';
     if (rdStage === 'all') {
-      body = '<p class="fo-note">Every MetaHub question not decided yet. Approve sends it to Selected; Deny sets it aside.</p><ul class="fo-rd-cards">' + (by.all.map(function (r) {
+      body = '<p class="fo-note">Closed questions not decided yet. Approve sends it to Selected; Deny sets it aside.</p><ul class="fo-rd-cards">' + (by.all.map(function (r) {
         var ok = r.p.answers.some(function (a) { return !a.removed; });
         return '<li class="fo-rd-card" data-pid="' + r.p.id + '"><div class="fo-rd-head"><a href="#/t/' + r.p.id + '">' + esc(r.p.title) + '</a><small>' + meta(r.p) + '</small></div>' + msg(r.it) +
           '<div class="fo-rd-actions"><button type="button" class="fo-btn fo-ghost" data-act="rd-deny" data-post="' + r.p.id + '">Deny</button>' +
@@ -1222,13 +1223,14 @@
       if (!it.textOk && (it.q.who || it.a.who || it.q.url || it.a.url)) it.textOk = { at: it.at, by: 'before stages' }; // already past the text step
     });
     if (!db.autoClosed) { db.posts.forEach(function (p) { var t = p.answers.filter(function (a) { return !a.removed && a.author.role === 'admin'; })[0]; if (t && !p.closed) p.closed = { at: t.at, by: t.author.name }; }); db.autoClosed = 1; }
-    if ((db.redditDemo || 0) < 4) {
+    if ((db.redditDemo || 0) < 5) {
+      (seed.posts || []).forEach(function (sp) { var dp = post(sp.id); if (!dp) return; sp.answers.forEach(function (a) { if (!dp.answers.some(function (x) { return x.id === a.id; })) dp.answers.push(JSON.parse(JSON.stringify(a))); }); if (sp.closed && !dp.closed) dp.closed = sp.closed; });
       (seed.posts || []).forEach(function (sp) { if (!post(sp.id)) db.posts.push(JSON.parse(JSON.stringify(sp))); }); // the demo questions added later
       Object.keys(seed.boardDenied || {}).forEach(function (k) { db.boardDenied = db.boardDenied || {}; if (!db.boardDenied[k] && !(db.board || []).some(function (x) { return x.post === k; })) db.boardDenied[k] = seed.boardDenied[k]; });
       (seed.posts || []).forEach(function (sp) { var dp = post(sp.id); if (sp.fromReddit && dp && !dp.fromReddit) dp.fromReddit = sp.fromReddit; }); // example usernames and Reddit jobs, also for browsers with older saved data
       Object.keys(seed.users || {}).forEach(function (n) { if (seed.users[n].reddit && db.users[n] && !db.users[n].reddit) db.users[n].reddit = seed.users[n].reddit; });
       (seed.board || []).forEach(function (it) { if (!(db.board || []).some(function (x) { return x.post === it.post; }) && post(it.post)) (db.board = db.board || []).push(JSON.parse(JSON.stringify(it))); });
-      db.redditDemo = 4;
+      db.redditDemo = 5;
     }
     setMe(new URLSearchParams(location.search).get('as') || ME.name); save(); route(); // ?as=Name opens the page as that person (prototype only)
   });

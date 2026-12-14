@@ -38,6 +38,10 @@ const SCREENS = [
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     const small = await page.$$eval(targets, els => els.filter(e => e.offsetParent && e.getBoundingClientRect().height < 40).map(e => (e.className || e.tagName) + ' ' + Math.round(e.getBoundingClientRect().height) + 'px'));
     await page.screenshot({ path: path.join(OUT, 'phone-' + name + '.png'), fullPage: true });
+    if (name === 'reddit-admin') { // stage 1 lists closed questions only
+      const n = await page.locator('.fo-rd-card').count(), open = await page.locator('.fo-rd-card', { hasText: 'Needs an answer' }).count();
+      assert.ok(n >= 3 && open === 0, 'Reddit admin All: ' + n + ' cards, ' + open + ' open');
+    }
     const ok = wide <= 1 && !small.length;
     if (!ok) fails++;
     console.log((ok ? 'ok   ' : 'FAIL ') + name + (wide > 1 ? ' · scrolls sideways by ' + wide + 'px' : '') + (small.length ? ' · small: ' + small.slice(0, 3).join(', ') : ''));

@@ -233,14 +233,15 @@ const server = http.createServer((req, res) => {
   assert.strictEqual(await page.locator('.fo-rd-stages [aria-pressed=true]').getAttribute('data-id'), 'all', 'opens on All');
   const card = t => page.locator('.fo-rd-card', { hasText: t });
   // deny one, see it under Denied, undo it
-  await card('How long should the discussion').first().waitFor();
+  await card('only 4 studies').first().waitFor();
   await card('my idea dead').locator('[data-act=rd-deny]').click();
   assert.strictEqual(await page.locator('.fo-rd-cards').first().locator('.fo-rd-card', { hasText: 'my idea dead' }).count(), 0, 'denied leaves the list');
   await page.click('.fo-rd-denied summary');
   await card('my idea dead').locator('[data-act=rd-undeny]').click();
   assert.strictEqual(await page.locator('.fo-rd-cards').first().locator('.fo-rd-card', { hasText: 'my idea dead' }).count(), 1, 'undo brings it back');
   assert.ok(/Assign 6/.test(await page.locator('.fo-rd-stages').innerText().then(t => t.replace(/\s+/g, ' '))), 'the demo has an example in Assign');
-  assert.strictEqual(await card('How long should the discussion').locator('[data-act=rd-approve]').count(), 0, 'no answer, no approve');
+  assert.strictEqual(await card('How long should the discussion').count(), 0, 'open questions do not show in Reddit admin');
+  assert.strictEqual(await page.locator('.fo-rd-card', { hasText: 'Needs an answer' }).count(), 0, 'every question in All is closed');
   await card('only 4 studies').locator('[data-act=rd-approve]').click();
   await shot('reddit-all');
   // the thread page also sends a question to Selected

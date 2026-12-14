@@ -57,7 +57,8 @@ console.log('forum likes and profiles: all checks pass');
 // status: only open and closed; a MetaHub team answer closes the thread; only the asker or the team decides
 const s = JSON.parse(JSON.stringify(seed));
 const P = id => s.posts.find(x => x.id === id);
-assert.deepStrictEqual(['p1', 'p2', 'p3'].map(id => F.status(P(id))), ['open', 'open', 'open'], 'raw seed: nothing closed yet');
+assert.deepStrictEqual(['p1', 'p2', 'p5'].map(id => F.status(P(id))), ['closed', 'closed', 'open'], 'seed: MetaHub-answered threads are closed');
+delete P('p1').closed; delete P('p3').closed; delete P('p2').closed;
 const lucasMe = { name: 'Lucas Ferreira', role: 'student' }, anaMe = { name: 'Ana Souza', role: 'student' };
 assert.ok(F.canDecide(P('p1'), lucasMe) && !F.canDecide(P('p1'), anaMe) && F.canDecide(P('p1'), { name: 'Vanio Antunes', role: 'admin' }));
 F.autoClose(P('p1'), 'Vanio Antunes');
@@ -123,6 +124,9 @@ const fr2 = r1.posts.find(x => x.id === 'p2'); fr2.fromReddit = { url: '', by: '
 const frIt2 = F.boardAdd(r1, 'p2', 'Vanio Antunes'); frIt2.textOk = { at: 'x', by: 'Vanio Antunes' };
 assert.strictEqual(F.boardStatus(frIt2), 'question', 'no link yet: the admin pastes the thread link');
 assert.strictEqual(F.boardLink(r1, frIt2, 'q', 'https://www.reddit.com/r/metaanalysis/comments/zz9/y', 'Vanio Antunes'), '');
+const op = JSON.parse(JSON.stringify(seed)); op.board = [];
+assert.ok(/closed/.test(F.boardToggle(op, 'p5', true, 'Vanio Antunes')), 'open questions never go to Reddit');
+assert.strictEqual(F.boardToggle(op, 'p1', true, 'Vanio Antunes'), '');
 console.log('forum from Reddit flag: all checks pass');
 
 // Reddit board: the admin sends, assigns two different people with Reddit usernames, and verifies; each assignee pastes their own link
@@ -206,7 +210,7 @@ assert.deepStrictEqual(F.teamLoad(tl)['Larissa'], { done: 0, ready: 1, waiting: 
 console.log('forum team load: all checks pass');
 
 // rating: only the asker, only once closed, 1 to 5
-const rt = JSON.parse(JSON.stringify(seed)).posts.find(x => x.id === 'p1');
+const rt = JSON.parse(JSON.stringify(seed)).posts.find(x => x.id === 'p1'); delete rt.closed; // start open
 assert.ok(/closed/.test(F.rateThread(rt, 5, 'Lucas Ferreira')));
 F.setClosed(rt, true, 'Vanio Antunes');
 assert.ok(/asked/.test(F.rateThread(rt, 5, 'Ana Souza')));

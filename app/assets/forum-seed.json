@@ -119,8 +119,17 @@
           "by": "Lucas Ferreira",
           "act": "accepted",
           "answer": "a1"
+        },
+        {
+          "at": "2026-12-10T18:05:00-03:00",
+          "by": "Vanio Antunes",
+          "act": "closed"
         }
-      ]
+      ],
+      "closed": {
+        "at": "2026-12-10T18:05:00-03:00",
+        "by": "Vanio Antunes"
+      }
     },
     {
       "id": "p2",
@@ -195,6 +204,17 @@
           "links": [],
           "shots": []
         }
+      ],
+      "closed": {
+        "at": "2026-12-11T11:15:00-03:00",
+        "by": "Vanio Antunes"
+      },
+      "log": [
+        {
+          "at": "2026-12-11T11:15:00-03:00",
+          "by": "Vanio Antunes",
+          "act": "closed"
+        }
       ]
     },
     {
@@ -210,7 +230,31 @@
       "body": "It pooled 9 studies. I found 5 new RCTs published since then.",
       "links": [],
       "shots": [],
-      "answers": []
+      "answers": [
+        {
+          "id": "a3t",
+          "at": "2026-12-12T18:20:00-03:00",
+          "author": {
+            "name": "Larissa",
+            "role": "admin"
+          },
+          "body": "Not dead. Five new RCTs is a good reason for an update. Check the 2023 review's search date and methods, then frame yours as an update with the new trials.",
+          "refs": [],
+          "links": [],
+          "shots": []
+        }
+      ],
+      "closed": {
+        "at": "2026-12-12T18:20:00-03:00",
+        "by": "Larissa"
+      },
+      "log": [
+        {
+          "at": "2026-12-12T18:20:00-03:00",
+          "by": "Larissa",
+          "act": "closed"
+        }
+      ]
     },
     {
       "id": "p4",
@@ -264,6 +308,17 @@
             "Lucas Ferreira",
             "Júlia Ribeiro"
           ]
+        }
+      ],
+      "closed": {
+        "at": "2026-12-13T08:30:00-03:00",
+        "by": "Vanio Antunes"
+      },
+      "log": [
+        {
+          "at": "2026-12-13T08:30:00-03:00",
+          "by": "Vanio Antunes",
+          "act": "closed"
         }
       ]
     },
@@ -586,10 +641,33 @@
       "body": "We are two people and 3,400 records. Does each of us read all of them?",
       "links": [],
       "shots": [],
-      "answers": [],
+      "answers": [
+        {
+          "id": "a13t",
+          "at": "2026-12-06T15:40:00-03:00",
+          "author": {
+            "name": "Rafael",
+            "role": "admin"
+          },
+          "body": "Both of you screen every record, independently, and you resolve disagreements by talking or with a third person. Split the full texts the same way.",
+          "refs": [],
+          "links": [],
+          "shots": []
+        }
+      ],
       "likes": [],
       "accepted": null,
-      "log": []
+      "log": [
+        {
+          "at": "2026-12-06T15:40:00-03:00",
+          "by": "Rafael",
+          "act": "closed"
+        }
+      ],
+      "closed": {
+        "at": "2026-12-06T15:40:00-03:00",
+        "by": "Rafael"
+      }
     },
     {
       "id": "p14",
@@ -866,7 +944,7 @@
     "p2",
     "p4"
   ],
-  "redditDemo": 4,
+  "redditDemo": 5,
   "board": [
     {
       "id": "bd-demo-p2",
