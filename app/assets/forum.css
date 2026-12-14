@@ -575,3 +575,4 @@ a.fo-save + button.fo-save { margin-left: 4px; }
   .fo-anon-pick { min-height: 44px; }
   .fo-anon-pick input { width: 20px; height: 20px; }
 }
+.fo-no-rail .ad-rail-pick { display: none !important; }

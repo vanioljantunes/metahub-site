@@ -74,3 +74,21 @@
     });
   }
 })();
+
+// Admin pages on phones: the rail becomes one "Admin section" drop-down (grouped like the rail) instead of a
+// sideways strip that is hard to read and tap. CSS in admin.css shows it only at 860 px and below.
+(function () {
+  var rail = document.querySelector('.ad-rail');
+  if (!rail || rail.nextElementSibling && rail.nextElementSibling.classList.contains('ad-rail-pick')) return;
+  var html = '', group = '';
+  [].forEach.call(rail.children, function (el) {
+    if (el.classList.contains('ad-rail-area')) { html += (group ? '</optgroup>' : '') + '<optgroup label="' + el.textContent.replace(/"/g, '&quot;') + '">'; group = el.textContent; return; }
+    if (!el.classList.contains('ad-rail-item')) return;
+    html += '<option value="' + el.getAttribute('href') + '"' + (el.classList.contains('is-current') ? ' selected' : '') + '>' + el.textContent.replace(/</g, '&lt;') + '</option>';
+  });
+  var box = document.createElement('label');
+  box.className = 'ad-rail-pick';
+  box.innerHTML = '<span>Admin section</span><select>' + html + (group ? '</optgroup>' : '') + '</select>';
+  rail.parentNode.insertBefore(box, rail.nextSibling);
+  box.querySelector('select').addEventListener('change', function (e) { location.href = e.target.value; });
+})();

@@ -73,3 +73,14 @@
 .ad-course .ad-folded svg { transform: rotate(-90deg); }
 .ad-course .ad-hit { outline: 2px solid var(--mh-accent); outline-offset: 2px; border-radius: 8px; }
 .ad-course a[aria-current="page"] { color: var(--mh-text); }
+
+/* phones: the admin rail is replaced by one "Admin section" drop-down (built in mirror.js) */
+.ad-rail-pick { display: none; }
+@media (max-width: 860px) {
+  .ad-rail { display: none; }
+  .ad-rail-pick { display: grid; gap: 6px; padding: 14px 15px 12px; border-bottom: 1px solid var(--mh-line); background: var(--mh-bg);
+    font: 600 12px Inter, sans-serif; color: var(--mh-text-2); text-transform: none; }
+  .ad-rail-pick select { width: 100%; min-height: 48px; padding: 0 40px 0 14px; border-radius: 10px; border: 1px solid var(--mh-line);
+    background: var(--mh-card); color: var(--mh-text); font: 600 16px Inter, sans-serif; appearance: auto; }
+  .ad-rail-pick select:focus { outline: 2px solid var(--mh-accent); outline-offset: 2px; }
+}

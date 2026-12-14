@@ -22,6 +22,7 @@ const SCREENS = [
   ['reports', 'admin-forum.html?as=Vanio%20Antunes#/reports', '.fo-report', '.fo-report .fo-btn'],
   ['reddit-admin', 'admin-forum.html?as=Vanio%20Antunes#/reddit', '.fo-load', '.fo-bd-filters button, .fo-bd-line'],
   ['reddit-team', 'admin-forum.html?as=Larissa#/reddit-team', '.fo-page h1', '[data-role=tab-pick]'],
+  ['admin-section', 'admin-alumni.html', '.ad-rail-pick select', '.ad-rail-pick select'], // the site's admin menu as one drop-down on phones
 ];
 
 (async () => {
