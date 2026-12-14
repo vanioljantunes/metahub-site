@@ -528,16 +528,16 @@
       '') + adminTabs('list') +
       // one row: search, status and topic drop-downs (each lists every option with its count), ask
       '<div class="fo-filters"><input type="search" class="fo-input fo-f-q" placeholder="Search questions" aria-label="Search questions" value="' + esc(filter.q) + '" data-role="q">' +
-      '<select class="fo-input" data-role="f-status" aria-label="Status">' + ['all', 'open', 'answered', 'accepted', 'closed'].map(function (s) {
+      '<select class="fo-input" data-role="f-status" aria-label="Status"' + (q ? ' disabled title="A search covers every status"' : '') + '>' + ['all', 'open', 'answered', 'accepted', 'closed'].map(function (s) {
         var n = s === 'all' ? live.length : live.filter(function (p) { return status(p) === s; }).length;
         return '<option value="' + s + '"' + (filter.status === s ? ' selected' : '') + '>' + (s === 'all' ? 'Any status' : STATUS[s]) + ' (' + n + ')</option>';
       }).join('') + '</select>' +
-      '<select class="fo-input" data-role="f-cat" aria-label="Topic">' + ['all'].concat(cats.map(function (c) { return c.id; })).map(function (id) {
+      '<select class="fo-input" data-role="f-cat" aria-label="Topic"' + (q ? ' disabled title="A search covers every topic"' : '') + '>' + ['all'].concat(cats.map(function (c) { return c.id; })).map(function (id) {
         var n = live.filter(function (p) { return id === 'all' || p.cat === id; }).length;
         return '<option value="' + id + '"' + (filter.cat === id ? ' selected' : '') + '>' + (id === 'all' ? 'All topics' : esc(cat(id).name)) + ' (' + n + ')</option>';
       }).join('') + '</select>' +
       (paused() ? '' : '<a class="fo-btn" href="#/ask">Ask a question</a>') + '</div>' +
-      (q && (filter.status !== 'all' || filter.cat !== 'all') ? '<p class="fo-note fo-search-note">Searching all statuses and topics.</p>' : '') +
+      (q ? '<p class="fo-note fo-search-note">Searching all statuses and topics. Clear the search to use the filters.</p>' : '') +
       (ADMIN ? '<div class="fo-tools"><label class="fo-toggle"><input type="checkbox" data-role="open"' + (filter.open ? ' checked' : '') + '> Needs a MetaHub answer</label>' +
         '<label class="fo-toggle"><input type="checkbox" data-role="saved"' + (filter.saved ? ' checked' : '') + '> Saved</label>' +
         '<label class="fo-toggle"><input type="checkbox" data-role="removed"' + (filter.removed ? ' checked' : '') + '> Show removed</label></div>' : '') +

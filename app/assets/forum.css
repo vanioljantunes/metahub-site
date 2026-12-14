@@ -568,3 +568,10 @@ a.fo-save + button.fo-save { margin-left: 4px; }
   .fo-tm-user { display: grid; }
   .fo-tm-user .fo-input { width: 100%; }
 }
+.fo-filters select:disabled { opacity: .45; }
+@media (max-width: 767px) {
+  .fo-picker .mc-lang button, .fo-load-users summary, .fo-tm-done summary, .fo-bd-text summary, .fo-history summary { min-height: 44px; display: flex; align-items: center; }
+  .fo-report-target, .fo-report-target small { font-size: 14px; }
+  .fo-anon-pick { min-height: 44px; }
+  .fo-anon-pick input { width: 20px; height: 20px; }
+}
