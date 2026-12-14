@@ -39,8 +39,8 @@ const server = http.createServer((req, res) => {
   await page.goto(base + 'forum.html');
   await page.evaluate(() => localStorage.clear()); await page.reload();
   await page.waitForSelector('.fo-item');
-  assert.strictEqual(await page.locator('.fo-item').count(), 5);
-  step('seed loads: 5 questions'); await shot('list');
+  assert.strictEqual(await page.locator('.fo-item').count(), 20);
+  step('seed loads: 20 questions'); await shot('list');
 
   // 2. Rafael asks; the paper request is stopped, the fixed question goes through
   await as('Bruno Lima');
@@ -239,7 +239,7 @@ const server = http.createServer((req, res) => {
   await page.click('.fo-rd-denied summary');
   await card('my idea dead').locator('[data-act=rd-undeny]').click();
   assert.strictEqual(await page.locator('.fo-rd-cards').first().locator('.fo-rd-card', { hasText: 'my idea dead' }).count(), 1, 'undo brings it back');
-  assert.ok(/Assign 2/.test(await page.locator('.fo-rd-stages').innerText().then(t => t.replace(/\s+/g, ' '))), 'the demo has an example in Assign');
+  assert.ok(/Assign 6/.test(await page.locator('.fo-rd-stages').innerText().then(t => t.replace(/\s+/g, ' '))), 'the demo has an example in Assign');
   assert.strictEqual(await card('How long should the discussion').locator('[data-act=rd-approve]').count(), 0, 'no answer, no approve');
   await card('only 4 studies').locator('[data-act=rd-approve]').click();
   await shot('reddit-all');
@@ -251,12 +251,12 @@ const server = http.createServer((req, res) => {
   assert.strictEqual(await page.locator('.fo-rd-stages [aria-pressed=true]').getAttribute('data-id'), 'selected', 'lands in Selected');
   // Selected: write the Reddit text, approve it
   await page.click('.fo-rd-stages [data-id=selected]');
-  assert.strictEqual(await page.locator('.fo-rd-card').count(), 1);
+  assert.strictEqual(await page.locator('.fo-rd-card').count(), 2);
   await card('only 4 studies').locator('[data-role=pub-title]').fill('Random or fixed effects with only a few trials?');
   await card('only 4 studies').locator('[data-role=pub-q]').fill('A pooled analysis of 4 RCTs shows I2 = 0%. A reviewer asks why random effects were used. Switch to fixed?');
   await shot('reddit-selected');
   await card('only 4 studies').locator('[data-act=pub-approve]').click();
-  assert.strictEqual(await page.locator('.fo-rd-card').count(), 0, 'approved text moves on to Assign');
+  assert.strictEqual(await page.locator('.fo-rd-card').count(), 1, 'approved text moves on to Assign');
   // Assign: usernames, load panel, two posters, copy, links
   await page.click('.fo-rd-stages [data-id=assign]');
   await page.waitForSelector('.fo-load');
@@ -277,8 +277,8 @@ const server = http.createServer((req, res) => {
   await bdRow().locator('[data-role=bd-who][data-part=a]').selectOption('Larissa');
   assert.ok(/two different people/.test(await bdRow().locator('.fo-block').innerText()));
   await bdRow().locator('[data-role=bd-who][data-part=a]').selectOption('Gabriel Mendes');
-  assert.ok(/2 ready · 0 waiting · 0 posted/.test(await page.locator('.fo-load li', { hasText: 'Larissa' }).innerText()), 'load chart counts her parts (demo answer + new question)');
-  assert.ok(/0 ready · 1 waiting · 1 posted/.test(await page.locator('.fo-load li', { hasText: 'Gabriel Mendes' }).innerText()), 'his reply waits for the question; the demo question is posted');
+  assert.ok(/2 ready · 1 waiting · 2 posted/.test(await page.locator('.fo-load li', { hasText: 'Larissa' }).innerText()), 'load chart counts her parts (demo answer + new question)');
+  assert.ok(/1 ready · 1 waiting · 2 posted/.test(await page.locator('.fo-load li', { hasText: 'Gabriel Mendes' }).innerText()), 'his reply waits for the question; the demo question is posted');
   assert.ok(/Waiting for links/.test(await bdRow().innerText()), 'not done until the links are in');
   await shot('reddit-admin');
   // Larissa (team, not admin): the Reddit team page shows only her part, ready to copy
@@ -286,20 +286,20 @@ const server = http.createServer((req, res) => {
   await page.waitForSelector('.fo-tm-card');
   assert.strictEqual(await page.locator('.fo-rd-stages').count(), 0, 'team members do not get the admin page');
   assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reddit admin' }).count(), 0, 'no Reddit admin tab for the team');
-  assert.strictEqual(await page.locator('.fo-tm-card').count(), 2, 'only her own assignments (the demo answer and the new question)');
+  assert.strictEqual(await page.locator('.fo-tm-card').count(), 5, 'only her own assignments (four demo parts and the new question)');
   const lq = page.locator('.fo-tm-card', { hasText: 'only a few trials' });
   assert.strictEqual(await lq.locator('textarea').first().inputValue(), 'Random or fixed effects with only a few trials?', 'the edited title is what she copies');
   assert.ok(!/MetaHub Team|lesson\.html/.test(await page.locator('.fo-reports').first().innerText()), 'no class links in the Reddit text');
   await shot('reddit-team');
   await lq.locator('[data-role=bd-url]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
   await lq.locator('[data-act=bd-link]').click();
-  assert.ok(/Done 1/.test(await page.locator('.fo-tm-done summary').innerText()), 'done cards fold away');
+  assert.ok(/Done 3/.test(await page.locator('.fo-tm-done summary').innerText()), 'done cards fold away');
   // Gabriel: his reply opens the question's Reddit thread
   await as('Gabriel Mendes');
   await page.waitForSelector('.fo-tm-card');
-  assert.strictEqual(await page.locator('.fo-tm-card a.fo-btn').getAttribute('href'), 'https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
-  await page.locator('.fo-tm-card [data-role=bd-url]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies/c0mm3nt');
-  await page.locator('.fo-tm-card [data-act=bd-link]').click();
+  assert.strictEqual(await page.locator('.fo-tm-card', { hasText: 'only a few trials' }).locator('a.fo-btn').getAttribute('href'), 'https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies');
+  await page.locator('.fo-tm-card', { hasText: 'only a few trials' }).locator('[data-role=bd-url]').fill('https://www.reddit.com/r/metaanalysis/comments/t3st01/random_or_fixed_with_four_studies/c0mm3nt');
+  await page.locator('.fo-tm-card', { hasText: 'only a few trials' }).locator('[data-act=bd-link]').click();
   await as('Vanio Antunes');
   await page.goto(base + 'admin-forum.html#/reddit');
   await page.waitForSelector('.fo-rd-stages');
@@ -314,7 +314,7 @@ const server = http.createServer((req, res) => {
   await page.goto(base + 'forum.html');
   await page.click('[data-act=reset]');
   await page.waitForSelector('.fo-item');
-  assert.strictEqual(await page.locator('.fo-item').count(), 5);
+  assert.strictEqual(await page.locator('.fo-item').count(), 20);
   await page.goto(thread); await page.waitForSelector('.fo-item');
   step('reset restores the starting example');
   // a copy saved before roles existed: Vanio without the admin role and Gabriel missing get them back on load

@@ -1222,11 +1222,13 @@
       if (!it.textOk && (it.q.who || it.a.who || it.q.url || it.a.url)) it.textOk = { at: it.at, by: 'before stages' }; // already past the text step
     });
     if (!db.autoClosed) { db.posts.forEach(function (p) { var t = p.answers.filter(function (a) { return !a.removed && a.author.role === 'admin'; })[0]; if (t && !p.closed) p.closed = { at: t.at, by: t.author.name }; }); db.autoClosed = 1; }
-    if ((db.redditDemo || 0) < 3) {
+    if ((db.redditDemo || 0) < 4) {
+      (seed.posts || []).forEach(function (sp) { if (!post(sp.id)) db.posts.push(JSON.parse(JSON.stringify(sp))); }); // the demo questions added later
+      Object.keys(seed.boardDenied || {}).forEach(function (k) { db.boardDenied = db.boardDenied || {}; if (!db.boardDenied[k] && !(db.board || []).some(function (x) { return x.post === k; })) db.boardDenied[k] = seed.boardDenied[k]; });
       (seed.posts || []).forEach(function (sp) { var dp = post(sp.id); if (sp.fromReddit && dp && !dp.fromReddit) dp.fromReddit = sp.fromReddit; }); // example usernames and Reddit jobs, also for browsers with older saved data
       Object.keys(seed.users || {}).forEach(function (n) { if (seed.users[n].reddit && db.users[n] && !db.users[n].reddit) db.users[n].reddit = seed.users[n].reddit; });
       (seed.board || []).forEach(function (it) { if (!(db.board || []).some(function (x) { return x.post === it.post; }) && post(it.post)) (db.board = db.board || []).push(JSON.parse(JSON.stringify(it))); });
-      db.redditDemo = 3;
+      db.redditDemo = 4;
     }
     setMe(new URLSearchParams(location.search).get('as') || ME.name); save(); route(); // ?as=Name opens the page as that person (prototype only)
   });

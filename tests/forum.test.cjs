@@ -46,12 +46,12 @@ assert.strictEqual(F.toggleLike(x, 'Ana'), false);
 assert.deepStrictEqual(x.likes, []);
 const data = JSON.parse(JSON.stringify(seed));
 const lucas = F.profileStats(data, 'Lucas Ferreira', false);
-assert.deepStrictEqual([lucas.questions.length, lucas.answers.length, lucas.likes, lucas.since], [1, 1, 2, '2025-03-14']);
+assert.deepStrictEqual([lucas.questions.length, lucas.answers.length, lucas.likes, lucas.since], [3, 1, 3, '2025-03-14']);
 const mariana = F.profileStats(data, 'Mariana Costa', false); // her only question is anonymous
 assert.strictEqual(mariana.questions.length, 0);
-assert.strictEqual(F.profileStats(data, 'Mariana Costa', true).questions.length, 1);
+assert.strictEqual(F.profileStats(data, 'Mariana Costa', true).questions.length, 2);
 const team = F.profileStats(data, 'Vanio Antunes', false);
-assert.ok(team.answers.length === 4 && team.likes >= 10, 'team stats ' + JSON.stringify([team.answers.length, team.likes]));
+assert.ok(team.answers.length === 5 && team.likes >= 10, 'team stats ' + JSON.stringify([team.answers.length, team.likes]));
 console.log('forum likes and profiles: all checks pass');
 
 // status: only open and closed; a MetaHub team answer closes the thread; only the asker or the team decides
