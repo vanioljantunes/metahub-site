@@ -781,6 +781,8 @@
   var STAGE = { off: 'Not sent', assign: 'To assign', posting: 'Posting', check: 'To check', verified: 'Verified' };
   function initials(n) { return n.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
   var rdStage = openRow ? 'selected' : 'all', showDenied = false; // 'Send to Reddit' on a thread lands in Selected
+  function demoTag(it) { return /^bd-demo/.test(it.id) ? '<span class="fo-demo-tag">Demo</span>' : ''; } // seed examples only; real items get generated ids
+
   function boardTable() {
     var team = Object.keys(db.users).filter(function (n) { return isTeam(db, n); }), L = teamLoad(db);
     var eligible = team.filter(function (n) { return db.users[n].reddit; }), low = eligible.length ? Math.min.apply(null, eligible.map(function (n) { return L[n].todo; })) : 0;
@@ -850,7 +852,7 @@
       }
       var list = '<ul class="fo-rd-cards">' + (by.assign.sort(function (a, b) { var O = { check: 0, question: 1, answer: 2, verified: 3 }; return O[boardStatus(a.it)] - O[boardStatus(b.it)]; }).map(function (r) {
         var it = r.it, st = boardStatus(it);
-        return '<li class="fo-rd-card" data-bid="' + it.id + '" data-pid="' + r.p.id + '"><div class="fo-rd-head"><a href="#/t/' + r.p.id + '">' + esc(it.pub.title) + '</a>' +
+        return '<li class="fo-rd-card" data-bid="' + it.id + '" data-pid="' + r.p.id + '"><div class="fo-rd-head"><a href="#/t/' + r.p.id + '">' + esc(it.pub.title) + '</a>' + demoTag(it) +
           '<span class="fo-stage is-' + (st === 'verified' ? 'verified' : st === 'check' ? 'check' : 'posting') + '">' + (st === 'verified' ? 'Done · verified' : st === 'check' ? 'Both links in · check' : 'Waiting for links') + '</span></div>' + msg(it) +
           '<div class="fo-rd-parts">' + part(it, 'q') + part(it, 'a') + '</div>' +
           '<div class="fo-rd-actions">' + (it.q.url || it.a.url ? '' : '<button type="button" class="fo-linkbtn" data-act="pub-reopen">Edit the text</button>') +
