@@ -500,9 +500,9 @@
       return t;
     });
     return '<nav class="fo-tabs" aria-label="Forum admin">' + tabs.map(function (t) { return '<a href="' + t[0] + '"' + (t[2] === active ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</nav>' +
-      // phones: one picker instead of a strip that runs off the screen
-      '<label class="fo-tab-pick">Team tools<select class="fo-input" data-role="tab-pick">' + tabs.map(function (t) {
-        return '<option value="' + t[0] + '"' + (t[2] === active ? ' selected' : '') + '>' + t[1].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim() + '</option>'; }).join('') + '</select></label>';
+      // phones: every section as a visible button, current one highlighted (a bare drop-down read as a title)
+      '<nav class="fo-tab-grid" aria-label="Team tools sections"><p>Team tools</p><div>' + tabs.map(function (t) {
+        return '<a href="' + t[0] + '"' + (t[2] === active ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</div></nav>';
   }
 
   function listView() {
@@ -940,6 +940,7 @@
     else listView();
     root.insertAdjacentHTML('afterbegin', demoBar() + notices());
     // the copied site's admin menu is hidden on the forum's own team tools (operator, 2026-12-13); the forum list keeps it
+    document.body.classList.toggle('fo-panel', PANEL); // phones: the forum's own section buttons replace the site's admin picker here
     document.body.classList.toggle('fo-no-rail', PANEL && /^#\/(reports|members|cats|reddit|reddit-team|from-reddit)$/.test(location.hash));
     var pf = document.querySelector('.mh-profile'), sp = pf ? pf.querySelectorAll('span') : []; // side bar account chip shows the person viewing
     if (sp.length > 2) { sp[1].textContent = ME.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); sp[2].textContent = ME.name; }
@@ -1124,7 +1125,6 @@
   root.addEventListener('change', function (e) {
     var r = e.target.dataset.role;
     if (r === 'open') { filter.open = e.target.checked; paint(); }
-    if (r === 'tab-pick') location.hash = e.target.value;
     if (r === 'f-status') { filter.status = e.target.value; paint(); }
     if (r === 'f-cat') { filter.cat = e.target.value; paint(); }
     if (r === 'removed') { filter.removed = e.target.checked; paint(); }

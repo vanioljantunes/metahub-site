@@ -511,7 +511,7 @@ a.fo-save + button.fo-save { margin-left: 4px; }
 .fo-no-rail .ad-shell { grid-template-columns: minmax(0, 1fr); }
 
 /* ---------- phone layout (from the GPT phone test): own structure, 44 px targets ---------- */
-.fo-tab-pick, .fo-jump { display: none; }
+.fo-tab-grid, .fo-jump { display: none; }
 @media (max-width: 767px) {
   .fo-page { padding-bottom: 96px; }
   /* every control a thumb can hit */
@@ -526,7 +526,13 @@ a.fo-save + button.fo-save { margin-left: 4px; }
   .fo-demo .fo-btn { justify-self: start; }
   /* team tools: a page picker instead of a strip that runs off the screen */
   .fo-tabs { display: none; }
-  .fo-tab-pick { display: grid; gap: 4px; margin: 0 0 16px; font-size: 12px; font-weight: 600; color: var(--mh-text-2); }
+  .fo-tab-grid { display: block; margin: 0 0 18px; padding: 12px; border: 1px solid var(--mh-line); border-radius: 12px; background: var(--mh-card); }
+  .fo-tab-grid p { margin: 0 0 8px; font: 600 12px Inter, sans-serif; color: var(--mh-text-2); }
+  .fo-tab-grid div { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .fo-tab-grid a { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 46px; padding: 0 12px; border: 1px solid var(--mh-line); border-radius: 9px;
+    color: var(--mh-text); text-decoration: none; font: 600 14px Inter, sans-serif; }
+  .fo-tab-grid a[aria-current="page"] { border-color: var(--mh-accent); color: var(--mh-accent); background: var(--mh-active); }
+  .fo-tab-grid a small { font: 700 11px Outfit, sans-serif; background: #d4912a; color: #fff; border-radius: 999px; padding: 1px 7px; }
   /* forum list: Ask pinned to the bottom */
   .fo-filters .fo-btn { position: fixed; left: 14px; right: 14px; bottom: 14px; z-index: 30; box-shadow: 0 6px 20px rgb(0 0 0 / .35); }
   .fo-item a { grid-template-columns: 1fr; gap: 8px; padding: 14px; }
@@ -575,4 +581,18 @@ a.fo-save + button.fo-save { margin-left: 4px; }
   .fo-anon-pick { min-height: 44px; }
   .fo-anon-pick input { width: 20px; height: 20px; }
 }
-.fo-no-rail .ad-rail-pick { display: none !important; }
+.fo-panel .ad-rail-pick { display: none !important; }
+@media (max-width: 767px) {
+  /* team tools on phones: section buttons first, right under the prototype bar */
+  .fo-panel .fo-page { display: flex; flex-direction: column; }
+  .fo-panel .fo-page > * { order: 3; }
+  .fo-panel .fo-page > .fo-demo { order: 0; }
+  .fo-panel .fo-page > .fo-warn { order: 1; }
+  .fo-panel .fo-page > .fo-tab-grid { order: 2; }
+  .fo-panel .fo-filters .fo-btn { position: static; box-shadow: none; }
+  /* prototype bar: who and which page side by side, reset as a small link */
+  .fo-demo { grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+  .fo-demo .fo-demo-tag { grid-column: 1 / -1; }
+  .fo-demo label:only-of-type { grid-column: 1 / -1; }
+  .fo-demo .fo-btn { grid-column: 1 / -1; min-height: 36px; padding: 4px 0; border: 0; background: none; color: var(--mh-text-2); font-weight: 500; text-decoration: underline; justify-self: start; }
+}

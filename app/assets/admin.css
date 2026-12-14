@@ -84,3 +84,4 @@
     background: var(--mh-card); color: var(--mh-text); font: 600 16px Inter, sans-serif; appearance: auto; }
   .ad-rail-pick select:focus { outline: 2px solid var(--mh-accent); outline-offset: 2px; }
 }
+.ad-rail-pick > span::after { content: " · tap to switch"; font-weight: 500; }
