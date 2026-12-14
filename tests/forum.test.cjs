@@ -129,7 +129,10 @@ assert.ok(F.isAdmin(b1, 'Vanio Antunes') && !F.isAdmin(b1, 'Larissa') && F.isTea
 assert.ok(/admin/.test(F.boardToggle(b1, 'p1', true, 'Larissa')), 'only the admin sends to Reddit');
 assert.strictEqual(F.boardToggle(b1, 'p1', true, 'Vanio Antunes'), '');
 const it = b1.board[0];
-assert.ok(it.answer === 'a1' && F.boardStatus(it) === 'question', 'accepted answer preselected');
+assert.ok(it.answer === 'a1' && F.boardStatus(it) === 'text' && F.boardStage(it, b1) === 'selected', 'accepted answer preselected; text first');
+assert.ok(/admin/.test(F.boardApproveText(b1, it, true, 'Larissa')));
+assert.strictEqual(F.boardApproveText(b1, it, true, 'Vanio Antunes'), '');
+assert.ok(F.boardStatus(it) === 'question' && F.boardStage(it, b1) === 'assign');
 assert.ok(/admin/.test(F.boardAssign(b1, it, 'q', 'Larissa', 'Larissa')), 'only the admin assigns');
 assert.ok(/no Reddit username/.test(F.boardAssign(b1, it, 'q', 'Larissa', 'Vanio Antunes')));
 b1.users['Larissa'].reddit = 'larissa_mh'; b1.users['Gabriel Mendes'].reddit = 'gabriel_mh';
@@ -147,8 +150,17 @@ assert.strictEqual(F.boardStatus(it), 'check');
 assert.ok(/admin/.test(F.boardVerify(b1, it, true, 'Larissa')));
 assert.strictEqual(F.boardVerify(b1, it, true, 'Vanio Antunes'), '');
 assert.strictEqual(F.boardStatus(it), 'verified');
+assert.ok(/no longer change/.test(F.boardApproveText(b1, it, false, 'Vanio Antunes')), 'posted text is locked');
 F.boardToggle(b1, 'p1', false, 'Vanio Antunes');
 assert.strictEqual(F.boardStatus(it), 'off');
+// deny sets a question aside; undo brings it back to All; approving again clears the denial
+assert.ok(/admin/.test(F.boardDeny(b1, 'p2', true, 'Larissa')));
+F.boardDeny(b1, 'p2', true, 'Vanio Antunes');
+assert.ok(b1.boardDenied.p2 && F.boardStage(undefined, b1) === 'all');
+F.boardDeny(b1, 'p2', false, 'Vanio Antunes');
+assert.ok(!b1.boardDenied.p2);
+F.boardDeny(b1, 'p2', true, 'Vanio Antunes'); F.boardToggle(b1, 'p2', true, 'Vanio Antunes');
+assert.ok(!b1.boardDenied.p2 && F.boardStage(b1.board.find(x => x.post === 'p2'), b1) === 'selected');
 console.log('forum reddit board: all checks pass');
 
 // last activity: newest of question, answers, replies and status changes
@@ -174,13 +186,14 @@ const tl = JSON.parse(JSON.stringify(seed));
 ['Larissa', 'Gabriel Mendes', 'Rafael'].forEach(n => { tl.users[n].reddit = n.split(' ')[0].toLowerCase() + '_mh'; });
 F.boardToggle(tl, 'p1', true, 'Vanio Antunes');
 const t1 = tl.board[0];
-assert.strictEqual(F.boardStage(t1), 'assign');
+F.boardApproveText(tl, t1, true, 'Vanio Antunes');
+assert.strictEqual(F.boardStage(t1, tl), 'assign');
 assert.strictEqual(F.nextUp(tl), 'Gabriel Mendes', 'all at zero: alphabetical among people with usernames');
 F.boardAssign(tl, t1, 'q', 'Gabriel Mendes', 'Vanio Antunes');
 assert.strictEqual(F.nextUp(tl), 'Larissa');
 assert.strictEqual(F.nextUp(tl, 'Larissa'), 'Rafael', 'skips the person doing the other part');
 F.boardAssign(tl, t1, 'a', 'Larissa', 'Vanio Antunes');
-assert.strictEqual(F.boardStage(t1), 'posting');
+assert.strictEqual(F.boardStatus(t1), 'question');
 assert.deepStrictEqual(F.teamLoad(tl)['Larissa'], { done: 0, ready: 0, waiting: 1, todo: 1 }, 'a reply waits for its question');
 F.boardLink(tl, t1, 'q', 'https://www.reddit.com/r/x/comments/abc/q', 'Gabriel Mendes');
 assert.deepStrictEqual(F.teamLoad(tl)['Gabriel Mendes'], { done: 1, ready: 0, waiting: 0, todo: 0 });

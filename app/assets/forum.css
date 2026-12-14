@@ -596,3 +596,48 @@ a.fo-save + button.fo-save { margin-left: 4px; }
   .fo-demo label:only-of-type { grid-column: 1 / -1; }
   .fo-demo .fo-btn { grid-column: 1 / -1; min-height: 36px; padding: 4px 0; border: 0; background: none; color: var(--mh-text-2); font-weight: 500; text-decoration: underline; justify-self: start; }
 }
+
+/* Reddit admin in three stages: All -> Selected -> Assign */
+.fo-rd-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; }
+.fo-rd-stages button { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 12px; text-align: left; border: 1px solid var(--mh-line); border-radius: 10px;
+  background: var(--mh-card); color: var(--mh-text); font: inherit; cursor: pointer; }
+.fo-rd-stages button[aria-pressed="true"] { border-color: var(--mh-accent); background: var(--mh-active); }
+.fo-rd-stages b { display: block; font: 600 14.5px Inter, sans-serif; }
+.fo-rd-stages b small { font: 700 11px Outfit, sans-serif; color: var(--mh-text-2); margin-left: 3px; }
+.fo-rd-stages span > small { font-size: 12px; color: var(--mh-text-2); }
+.fo-rd-n { flex: none; display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--mh-line); font: 700 12px Inter, sans-serif; color: var(--mh-text-2); }
+.fo-rd-stages button[aria-pressed="true"] .fo-rd-n { border-color: var(--mh-accent); background: var(--mh-accent); color: var(--mh-bg); }
+.fo-rd-cards { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
+.fo-rd-card { display: grid; gap: 10px; padding: 14px 16px; border: 1px solid var(--mh-line); border-radius: 10px; background: var(--mh-card); }
+.fo-rd-card.is-denied { opacity: .7; }
+.fo-rd-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; justify-content: space-between; }
+.fo-rd-head a { font: 600 15px/1.35 Inter, sans-serif; color: var(--mh-text); text-decoration: none; }
+.fo-rd-head a:hover { text-decoration: underline; }
+.fo-rd-head small { width: 100%; font-size: 12px; color: var(--mh-text-2); }
+.fo-rd-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.fo-rd-actions .fo-linkbtn { margin-right: auto; }
+.fo-rd-text { display: grid; gap: 8px; }
+.fo-rd-text label, .fo-rd-part label { display: grid; gap: 4px; font-size: 12px; font-weight: 600; color: var(--mh-text-2); }
+.fo-rd-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fo-rd-part { display: grid; gap: 8px; align-content: start; padding: 12px; border: 1px solid var(--mh-line); border-radius: 9px; }
+.fo-rd-part.is-done { border-color: color-mix(in srgb, #2f9e6b 45%, var(--mh-line)); }
+.fo-rd-part h3 { margin: 0; font: 600 13px Inter, sans-serif; }
+.fo-rd-who { font-size: 14px; color: var(--mh-text); font-weight: 500; }
+.fo-rd-denied { margin-top: 18px; }
+.fo-rd-denied summary { cursor: pointer; font: 600 14px Inter, sans-serif; color: var(--mh-text-2); }
+@media (max-width: 1100px) { .fo-rd-parts { grid-template-columns: 1fr; } }
+@media (max-width: 767px) {
+  .fo-rd-stages { gap: 6px; }
+  .fo-rd-stages button { flex-direction: column; align-items: flex-start; gap: 4px; min-height: 64px; padding: 8px; }
+  .fo-rd-stages span > small { display: none; }
+  .fo-rd-actions { justify-content: stretch; }
+  .fo-rd-actions .fo-btn { flex: 1 1 0; justify-content: center; }
+  .fo-rd-actions .fo-linkbtn { width: 100%; }
+  .fo-rd-denied summary { min-height: 44px; display: flex; align-items: center; }
+}
+@media (max-width: 767px) {
+  .fo-rd-grid { flex-direction: column; } /* Assign on phones: the cards first; the dropdowns already show each person's load */
+  .fo-rd-grid > * { width: 100%; }
+  .fo-rd-grid .fo-load li { grid-template-columns: 1fr !important; }
+  .fo-rd-grid .fo-load .fo-bar, .fo-rd-grid .fo-next { grid-column: auto; }
+}

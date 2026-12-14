@@ -179,10 +179,11 @@
   }
   // the admin (users[name].admin) decides what goes to Reddit, assigns, and verifies; assigned team members paste their link
   function isAdmin(data, name) { return !!(data.users[name] && data.users[name].admin); }
-  function boardStatus(it) { return it.on === false ? 'off' : !it.q.url ? 'question' : !it.a.url ? 'answer' : it.verified ? 'verified' : 'check'; }
+  function boardStatus(it) { return it.on === false ? 'off' : !it.textOk ? 'text' : !it.q.url ? 'question' : !it.a.url ? 'answer' : it.verified ? 'verified' : 'check'; }
   function boardToggle(data, postId, on, by) {
     if (!isAdmin(data, by)) return 'Only the admin chooses what goes to Reddit.';
     var it = (data.board || []).find(function (x) { return x.post === postId; });
+    if (on && data.boardDenied) delete data.boardDenied[postId];
     if (on) { if (it) it.on = true; else if (!boardAdd(data, postId, by)) return 'This question cannot be sent.'; }
     else if (it) it.on = false;
     return '';
@@ -229,8 +230,26 @@
       return L[a].todo - L[b].todo || (L[a].todo + L[a].done) - (L[b].todo + L[b].done) || a.localeCompare(b);
     })[0] || '';
   }
-  function boardStage(it) { var st = boardStatus(it); return st === 'off' ? 'off' : (!it.q.who || !it.a.who) && st === 'question' ? 'assign' : st === 'question' || st === 'answer' ? 'posting' : st; }
-  var core = { teamLoad: teamLoad, nextUp: nextUp, boardStage: boardStage, publicText: publicText, boardPub: boardPub, isAdmin: isAdmin, boardToggle: boardToggle, boardVerify: boardVerify, boardAdd: boardAdd, boardStatus: boardStatus, boardAssign: boardAssign, boardLink: boardLink, redditUrl: redditUrl, importReddit: importReddit, publishReddit: publishReddit, rejectReddit: rejectReddit, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
+  // the admin's three stages: All (decide), Selected (write the Reddit text), Assign (posters, links, check)
+  function boardStage(it, data) {
+    if (!it) return 'all';
+    if (it.on === false) return data && data.boardDenied && data.boardDenied[it.post] ? 'denied' : 'all';
+    return it.textOk ? 'assign' : 'selected';
+  }
+  function boardDeny(data, postId, deny, by) {
+    if (!isAdmin(data, by)) return 'Only the admin decides what goes to Reddit.';
+    var d = data.boardDenied = data.boardDenied || {}, it = (data.board || []).find(function (x) { return x.post === postId; });
+    if (deny) { d[postId] = { at: now(), by: by }; if (it) it.on = false; } else delete d[postId];
+    return '';
+  }
+  function boardApproveText(data, it, on, by) {
+    if (!isAdmin(data, by)) return 'Only the admin approves the Reddit text.';
+    if (on && !(it.pub && it.pub.title && it.pub.q && it.pub.a)) return 'The title, the question and the answer all need text.';
+    if (!on && (it.q.url || it.a.url)) return 'Already posted on Reddit; the text can no longer change.';
+    if (on) it.textOk = { at: now(), by: by }; else delete it.textOk;
+    return '';
+  }
+  var core = { boardDeny: boardDeny, boardApproveText: boardApproveText, teamLoad: teamLoad, nextUp: nextUp, boardStage: boardStage, publicText: publicText, boardPub: boardPub, isAdmin: isAdmin, boardToggle: boardToggle, boardVerify: boardVerify, boardAdd: boardAdd, boardStatus: boardStatus, boardAssign: boardAssign, boardLink: boardLink, redditUrl: redditUrl, importReddit: importReddit, publishReddit: publishReddit, rejectReddit: rejectReddit, isTeam: isTeam, setTeam: setTeam, edit: edit, remove: remove, restore: restore, authorLabel: authorLabel, hasTeamAnswer: hasTeamAnswer, safeUrl: safeUrl, toggleLike: toggleLike, profileStats: profileStats,
     rateThread: rateThread, lastActivity: lastActivity, status: status, canDecide: canDecide, accept: accept, setClosed: setClosed, paperCheck: paperCheck, reputation: reputation, report: report, resolve: resolve, warn: warn, setPaused: setPaused, memberRows: memberRows };
   if (typeof module !== 'undefined') { module.exports = core; return; }
 
@@ -761,78 +780,87 @@
   var openRow = sessionStorage.getItem('mh-open-row') || '', bdFilter = 'active', bdFilterSet = false, usersOpen = false, userErr = {}; sessionStorage.removeItem('mh-open-row');
   var STAGE = { off: 'Not sent', assign: 'To assign', posting: 'Posting', check: 'To check', verified: 'Verified' };
   function initials(n) { return n.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); }
+  var rdStage = openRow ? 'selected' : 'all', showDenied = false; // 'Send to Reddit' on a thread lands in Selected
   function boardTable() {
     var team = Object.keys(db.users).filter(function (n) { return isTeam(db, n); }), L = teamLoad(db);
-    var sub = (db.redditSchedule || {}).sub, submit = 'https://www.reddit.com/' + (sub ? 'r/' + encodeURIComponent(sub) + '/' : '') + 'submit';
     var eligible = team.filter(function (n) { return db.users[n].reddit; }), low = eligible.length ? Math.min.apply(null, eligible.map(function (n) { return L[n].todo; })) : 0;
-    team.sort(function (a, b) { var ea = db.users[a].reddit ? 0 : 1, eb = db.users[b].reddit ? 0 : 1; return ea - eb || L[a].todo - L[b].todo || a.localeCompare(b); }); // no username last
+    team.sort(function (a, b) { var ea = db.users[a].reddit ? 0 : 1, eb = db.users[b].reddit ? 0 : 1; return ea - eb || L[a].todo - L[b].todo || a.localeCompare(b); });
     var max = Math.max(1, Math.max.apply(null, team.map(function (n) { return L[n].done + L[n].todo; })));
+    var sub = (db.redditSchedule || {}).sub, submit = 'https://www.reddit.com/' + (sub ? 'r/' + encodeURIComponent(sub) + '/' : '') + 'submit';
     function itemOf(p) { return (db.board || []).find(function (x) { return x.post === p.id; }); }
-    // right: the team, each with a small load chart
-    var load = '<aside class="fo-load"><h2>Team</h2><p class="fo-note"><i class="fo-key is-ready"></i>ready <i class="fo-key is-waiting"></i>waiting <i class="fo-key is-done"></i>posted</p><ul>' + team.map(function (n) {
-      var l = L[n], r = db.users[n].reddit, lowest = r && l.todo === low;
-      return '<li' + (r ? '' : ' class="is-muted"') + '><div class="fo-load-top"><span class="fo-avatar" aria-hidden="true">' + esc(initials(n)) + '</span><span class="fo-load-name"><b>' + esc(n) + '</b><small>' + (r ? 'u/' + esc(r) : 'no Reddit username') + '</small></span>' +
-        (lowest ? '<span class="fo-next">Lowest load</span>' : '') + '</div>' +
-        (r ? '<span class="fo-bar" role="img" aria-label="' + l.ready + ' ready, ' + l.waiting + ' waiting, ' + l.done + ' posted"><i class="is-ready" style="width:' + (l.ready / max * 100) + '%"></i><i class="is-waiting" style="width:' + (l.waiting / max * 100) + '%"></i><i class="is-done" style="width:' + (l.done / max * 100) + '%"></i></span>' +
-        '<small class="fo-load-n">' + l.ready + ' ready · ' + l.waiting + ' waiting · ' + l.done + ' posted</small>' : '<small class="fo-load-n">Add a Reddit username to assign</small>') + '</li>';
-    }).join('') + '</ul><details class="fo-load-users"' + (usersOpen ? ' open' : '') + '><summary>Reddit usernames</summary>' + team.slice().sort().map(function (n) {
-      return '<label>' + esc(n) + '<span>u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(n) + '" value="' + esc(userErr[n] != null ? userErr[n] : db.users[n].reddit || '') + '" placeholder="username"' + (userErr[n] != null ? ' aria-invalid="true"' : '') + '></span></label>' + (userErr[n] != null ? '<small class="fo-err" role="alert">Use 3 to 20 letters, numbers, _ or -</small>' : '');
-    }).join('') + '</details></aside>';
-    // left: the questions, one line each
-    var rows = db.posts.filter(function (p) { return !p.removed && !p.source; }).map(function (p) { var it = itemOf(p); return { p: p, it: it, stage: it ? boardStage(it) : 'off' }; });
-    var count = {}; rows.forEach(function (r) { count[r.stage] = (count[r.stage] || 0) + 1; });
-    var active = (count.assign || 0) + (count.posting || 0) + (count.check || 0);
-    if (!bdFilterSet && !active && count.off) bdFilter = 'off'; // nothing in progress: open on the questions that can be sent
-    var FILTERS = [['active', 'In progress', active], ['off', 'Not sent', count.off || 0], ['verified', 'Verified', count.verified || 0], ['all', 'All', rows.length]];
-    var shown = rows.filter(function (r) { return bdFilter === 'all' || (bdFilter === 'active' ? /assign|posting|check/.test(r.stage) : r.stage === bdFilter); })
-      .sort(function (a, b) { var O = { check: 0, assign: 1, posting: 2, off: 3, verified: 4 }; return O[a.stage] - O[b.stage] || new Date(lastActivity(b.p)) - new Date(lastActivity(a.p)); });
-    function who(it, part) { var w = it[part].who; return '<span class="fo-who' + (it[part].url ? ' is-done' : '') + '" title="' + (part === 'q' ? 'Question' : 'Answer') + ': ' + esc(w || 'not assigned') + '">' + (part === 'q' ? 'Q' : 'A') + ' ' + (w ? esc(w.split(/\s+/)[0]) : '–') + '</span>'; }
-    function pickWho(it, part) {
-      var other = it[part === 'q' ? 'a' : 'q'].who;
-      return '<select class="fo-input" data-role="bd-who" data-part="' + part + '"><option value="">Choose…</option>' + team.map(function (n) {
-        var r = db.users[n].reddit, l = L[n];
-        return '<option value="' + esc(n) + '"' + (it[part].who === n ? ' selected' : '') + (r && n !== other ? '' : ' disabled') + '>' + esc(n) + ' · ' + (r ? l.ready + ' ready, ' + l.waiting + ' waiting' + (l.todo === low ? ' · lowest load' : '') : 'no username') + '</option>';
-      }).join('') + '</select>';
+    var rows = db.posts.filter(function (p) { return !p.removed && !p.source; }).map(function (p) { var it = itemOf(p), d = db.boardDenied && db.boardDenied[p.id]; return { p: p, it: it, stage: d ? 'denied' : boardStage(it, db) }; });
+    var by = { all: [], selected: [], assign: [], denied: [] }; rows.forEach(function (r) { by[r.stage].push(r); });
+    by.all.sort(function (a, b) { return new Date(lastActivity(b.p)) - new Date(lastActivity(a.p)); });
+    var STAGES = [['all', '1', 'All', 'Approve or deny'], ['selected', '2', 'Selected', 'Write the Reddit text'], ['assign', '3', 'Assign', 'Posters and links']];
+    var nav = '<nav class="fo-rd-stages" aria-label="Reddit stages">' + STAGES.map(function (t) {
+      return '<button type="button" data-act="rd-stage" data-id="' + t[0] + '" aria-pressed="' + (rdStage === t[0]) + '"><span class="fo-rd-n">' + t[1] + '</span><span><b>' + t[2] + ' <small>' + by[t[0]].length + '</small></b><small>' + t[3] + '</small></span></button>';
+    }).join('') + '</nav>';
+    function msg(it) { return it && boardMsg[it.id] ? '<p class="fo-block" role="alert">' + esc(boardMsg[it.id]) + '</p>' : ''; }
+    function meta(p) { return esc(cat(p.cat).name) + ' · ' + STATUS[status(p)] + ' · ' + p.answers.filter(function (a) { return !a.removed; }).length + ' answers'; }
+    var body = '';
+    if (rdStage === 'all') {
+      body = '<p class="fo-note">Every MetaHub question not decided yet. Approve sends it to Selected; Deny sets it aside.</p><ul class="fo-rd-cards">' + (by.all.map(function (r) {
+        var ok = r.p.answers.some(function (a) { return !a.removed; });
+        return '<li class="fo-rd-card" data-pid="' + r.p.id + '"><div class="fo-rd-head"><a href="#/t/' + r.p.id + '">' + esc(r.p.title) + '</a><small>' + meta(r.p) + '</small></div>' + msg(r.it) +
+          '<div class="fo-rd-actions"><button type="button" class="fo-btn fo-ghost" data-act="rd-deny" data-post="' + r.p.id + '">Deny</button>' +
+          (ok ? '<button type="button" class="fo-btn" data-act="rd-approve" data-post="' + r.p.id + '">Approve</button>' : '<span class="fo-note">Needs an answer first</span>') + '</div></li>';
+      }).join('') || '<li class="fo-pick-none">Every question is decided.</li>') + '</ul>' +
+        (by.denied.length ? '<details class="fo-rd-denied"' + (showDenied ? ' open' : '') + '><summary>Denied <small>' + by.denied.length + '</small></summary><ul class="fo-rd-cards">' + by.denied.map(function (r) {
+          var d = db.boardDenied[r.p.id];
+          return '<li class="fo-rd-card is-denied"><div class="fo-rd-head"><a href="#/t/' + r.p.id + '">' + esc(r.p.title) + '</a><small>Denied by ' + esc(d.by) + ' · ' + when(d.at) + '</small></div>' +
+            '<div class="fo-rd-actions"><button type="button" class="fo-btn fo-ghost" data-act="rd-undeny" data-post="' + r.p.id + '">Undo</button></div></li>';
+        }).join('') + '</ul></details>' : '');
     }
-    function partState(it, part) {
-      var x = it[part];
-      if (x.url) return '<a class="fo-bd-check" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + ICON.check + (part === 'q' ? 'Question' : 'Answer') + ' posted · open it</a>';
-      return '<span class="fo-note">' + (!x.who ? 'Not assigned' : part === 'a' && !it.q.url ? 'Waits for the question' : 'Not posted yet') + '</span>';
+    if (rdStage === 'selected') {
+      body = '<p class="fo-note">Rewrite each one as it should read on Reddit: no names, a specific PICO generalised, no MetaHub or class links. Approve the text to move it to Assign.</p><ul class="fo-rd-cards">' + (by.selected.map(function (r) {
+        var it = r.it, p = r.p, ans = p.answers.filter(function (a) { return !a.removed; });
+        return '<li class="fo-rd-card" data-bid="' + it.id + '" data-pid="' + p.id + '"><div class="fo-rd-head"><a href="#/t/' + p.id + '">' + esc(p.title) + '</a><small>' + meta(p) + '</small></div>' + msg(it) +
+          '<div class="fo-rd-text"><label>Title<input class="fo-input" data-role="pub-title" value="' + esc(it.pub.title) + '"></label>' +
+          '<label>Question<textarea class="fo-input" rows="3" data-role="pub-q">' + esc(it.pub.q) + '</textarea></label>' +
+          (ans.length > 1 ? '<label>Answer to share<select class="fo-input" data-role="bd-ans">' + ans.map(function (a) {
+            return '<option value="' + a.id + '"' + (a.id === it.answer ? ' selected' : '') + '>' + esc(a.author.name) + (a.id === p.accepted ? ' (accepted)' : '') + ': ' + esc(a.body.slice(0, 60)) + '…</option>'; }).join('') + '</select></label>' : '') +
+          '<label>Answer<textarea class="fo-input" rows="4" data-role="pub-a">' + esc(it.pub.a) + '</textarea></label></div>' +
+          '<div class="fo-rd-actions"><button type="button" class="fo-linkbtn" data-act="bd-unsend" data-post="' + p.id + '">Back to All</button><button type="button" class="fo-btn fo-ghost" data-act="pub-save">' + (it.pub.by ? 'Saved' : 'Save') + '</button>' +
+          '<button type="button" class="fo-btn" data-act="pub-approve">Approve text</button></div></li>';
+      }).join('') || '<li class="fo-pick-none">Nothing selected. Approve questions in All.</li>') + '</ul>';
     }
-    function textFields(it, p, ans) {
-      return '<label>Title<input class="fo-input" data-role="pub-title" value="' + esc(it.pub.title) + '"></label>' +
-        '<label>Question<textarea class="fo-input" rows="3" data-role="pub-q">' + esc(it.pub.q) + '</textarea></label>' +
-        (ans.length > 1 && !it.a.url ? '<label>Answer to share<select class="fo-input" data-role="bd-ans">' + ans.map(function (a) {
-          return '<option value="' + a.id + '"' + (a.id === it.answer ? ' selected' : '') + '>' + esc(a.author.name) + (a.id === p.accepted ? ' (accepted)' : '') + ': ' + esc(a.body.slice(0, 60)) + '…</option>'; }).join('') + '</select></label>' : '') +
-        '<label>Answer<textarea class="fo-input" rows="4" data-role="pub-a">' + esc(it.pub.a) + '</textarea></label>' +
-        '<p class="fo-note">No names; generalise a specific PICO. Class and MetaHub links are left out.</p><button type="button" class="fo-btn fo-ghost" data-act="pub-save">' + (it.pub.by ? 'Saved' : 'Save text') + '</button>';
+    if (rdStage === 'assign') {
+      var load = '<aside class="fo-load"><h2>Team</h2><p class="fo-note"><i class="fo-key is-ready"></i>ready <i class="fo-key is-waiting"></i>waiting <i class="fo-key is-done"></i>posted</p><ul>' + team.map(function (n) {
+        var l = L[n], r = db.users[n].reddit;
+        return '<li' + (r ? '' : ' class="is-muted"') + '><div class="fo-load-top"><span class="fo-avatar" aria-hidden="true">' + esc(initials(n)) + '</span><span class="fo-load-name"><b>' + esc(n) + '</b><small>' + (r ? 'u/' + esc(r) : 'no Reddit username') + '</small></span>' +
+          (r && l.todo === low ? '<span class="fo-next">Lowest load</span>' : '') + '</div>' +
+          (r ? '<span class="fo-bar" role="img" aria-label="' + l.ready + ' ready, ' + l.waiting + ' waiting, ' + l.done + ' posted"><i class="is-ready" style="width:' + (l.ready / max * 100) + '%"></i><i class="is-waiting" style="width:' + (l.waiting / max * 100) + '%"></i><i class="is-done" style="width:' + (l.done / max * 100) + '%"></i></span>' +
+            '<small class="fo-load-n">' + l.ready + ' ready · ' + l.waiting + ' waiting · ' + l.done + ' posted</small>' : '<small class="fo-load-n">Add a Reddit username to assign</small>') + '</li>';
+      }).join('') + '</ul><details class="fo-load-users"' + (usersOpen ? ' open' : '') + '><summary>Reddit usernames</summary>' + team.slice().sort().map(function (n) {
+        return '<label>' + esc(n) + '<span>u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(n) + '" value="' + esc(userErr[n] != null ? userErr[n] : db.users[n].reddit || '') + '" placeholder="username"' + (userErr[n] != null ? ' aria-invalid="true"' : '') + '></span></label>' +
+          (userErr[n] != null ? '<small class="fo-err" role="alert">Use 3 to 20 letters, numbers, _ or -</small>' : '');
+      }).join('') + '</details></aside>';
+      function part(it, k) { // one posting job: the ready text, who posts it, the link back
+        var x = it[k], q = k === 'q', other = it[q ? 'a' : 'q'].who, id = 'cp-' + it.id + k, val = q ? it.pub.title + '\n\n' + it.pub.q : it.pub.a;
+        var who = x.url ? '<span class="fo-rd-who">' + esc(x.who) + '</span>' : '<select class="fo-input" data-role="bd-who" data-part="' + k + '" aria-label="Who posts the ' + (q ? 'question' : 'answer') + '"><option value="">Choose who posts…</option>' + team.map(function (n) {
+          var r = db.users[n].reddit, l = L[n];
+          return '<option value="' + esc(n) + '"' + (x.who === n ? ' selected' : '') + (r && n !== other ? '' : ' disabled') + '>' + esc(n) + ' · ' + (r ? l.ready + ' ready, ' + l.waiting + ' waiting' + (l.todo === low ? ' · lowest load' : '') : 'no username') + '</option>';
+        }).join('') + '</select>';
+        var link = x.url ? '<a class="fo-bd-check" href="' + esc(x.url) + '" target="_blank" rel="noopener noreferrer">' + ICON.check + 'Posted · open it</a>' :
+          !q && !it.q.url ? '<span class="fo-note">The answer link opens once the question is posted.</span>' :
+          '<span class="fo-bd-link"><input type="url" class="fo-input" data-role="bd-url" data-part="' + k + '" placeholder="Paste the Reddit link of the ' + (q ? 'post' : 'reply') + '" aria-label="Reddit link"><button type="button" class="fo-btn fo-ghost" data-act="bd-link" data-part="' + k + '">Save link</button></span>' +
+            '<a class="fo-bd-open" href="' + esc(q ? submit : it.q.url) + '" target="_blank" rel="noopener noreferrer">' + (q ? 'Open Reddit to post' : 'Open the question on Reddit') + '</a>';
+        return '<section class="fo-rd-part' + (x.url ? ' is-done' : '') + '"><h3>' + (q ? 'Question post' : 'Answer post') + '</h3>' +
+          '<div class="fo-copy"><div class="fo-copy-head"><b>' + (q ? 'Title and question' : 'Answer') + '</b><button type="button" class="fo-btn fo-ghost" data-act="copy" data-for="' + id + '">Copy</button></div><textarea class="fo-input" id="' + id + '" readonly rows="3">' + esc(val) + '</textarea></div>' +
+          '<label>Who posts it' + who + '</label>' + link + '</section>';
+      }
+      var list = '<ul class="fo-rd-cards">' + (by.assign.sort(function (a, b) { var O = { check: 0, question: 1, answer: 2, verified: 3 }; return O[boardStatus(a.it)] - O[boardStatus(b.it)]; }).map(function (r) {
+        var it = r.it, st = boardStatus(it);
+        return '<li class="fo-rd-card" data-bid="' + it.id + '" data-pid="' + r.p.id + '"><div class="fo-rd-head"><a href="#/t/' + r.p.id + '">' + esc(it.pub.title) + '</a>' +
+          '<span class="fo-stage is-' + (st === 'verified' ? 'verified' : st === 'check' ? 'check' : 'posting') + '">' + (st === 'verified' ? 'Done · verified' : st === 'check' ? 'Both links in · check' : 'Waiting for links') + '</span></div>' + msg(it) +
+          '<div class="fo-rd-parts">' + part(it, 'q') + part(it, 'a') + '</div>' +
+          '<div class="fo-rd-actions">' + (it.q.url || it.a.url ? '' : '<button type="button" class="fo-linkbtn" data-act="pub-reopen">Edit the text</button>') +
+          (st === 'check' ? '<button type="button" class="fo-btn" data-act="bd-verify">Mark verified</button>' : st === 'verified' ? '<span class="fo-note">Verified by ' + esc(it.verified.by) + ' · ' + when(it.verified.at) + '</span><button type="button" class="fo-linkbtn" data-act="bd-unverify">Undo</button>' : '') + '</div></li>';
+      }).join('') || '<li class="fo-pick-none">Nothing to assign. Approve a text in Selected.</li>') + '</ul>';
+      body = '<div class="fo-rd-grid"><div>' + list + '</div>' + load + '</div>';
     }
-    function detail(r) {
-      var p = r.p, it = r.it, on = it && it.on !== false, ans = p.answers.filter(function (a) { return !a.removed; });
-      var h = '<div class="fo-bd-detail">' + (it && boardMsg[it.id] ? '<p class="fo-block" role="alert">' + esc(boardMsg[it.id]) + '</p>' : '');
-      if (!on) return h + '<p class="fo-note">' + (ans.length ? 'Not going to Reddit.' : 'Needs an answer before it can go to Reddit.') + ' <a href="#/t/' + p.id + '">Open it in the forum</a></p>' +
-        (ans.length ? '<button type="button" class="fo-btn" data-act="bd-send" data-post="' + p.id + '">Prepare for Reddit</button>' : '') + '</div>';
-      if (r.stage === 'check' || r.stage === 'verified') // both links in: the check comes first, the text folds away
-        return h + '<div class="fo-bd-verify">' + partState(it, 'q') + ' <small class="fo-note">by ' + esc(it.q.who) + '</small>' + partState(it, 'a') + ' <small class="fo-note">by ' + esc(it.a.who) + '</small>' +
-          (r.stage === 'verified' ? '<span class="fo-status is-accepted">' + ICON.check + 'Verified · ' + esc(it.verified.by) + '</span><button type="button" class="fo-linkbtn" data-act="bd-unverify">Undo</button>' :
-            '<button type="button" class="fo-btn" data-act="bd-verify">Mark verified</button>') + '</div>' +
-          '<details class="fo-bd-text"><summary>Reddit text</summary>' + textFields(it, p, ans) + '</details></div>';
-      return h + '<div class="fo-bd-steps"><section><h3>1. How it reads on Reddit</h3>' + textFields(it, p, ans) + '</section>' +
-        '<section><h3>2. Who posts</h3><label>Question' + (it.q.url ? '<span>' + esc(it.q.who) + '</span>' : pickWho(it, 'q')) + '</label>' + partState(it, 'q') +
-        '<label>Answer' + (it.a.url ? '<span>' + esc(it.a.who) + '</span>' : pickWho(it, 'a')) + '</label>' + partState(it, 'a') +
-        '<button type="button" class="fo-linkbtn" data-act="bd-unsend" data-post="' + p.id + '">Take it off the Reddit list</button></section></div></div>';
-    }
-    var list = '<div class="fo-bd-filters" role="group" aria-label="Show">' + FILTERS.map(function (f) {
-        return '<button type="button" data-act="bd-filter" data-id="' + f[0] + '" aria-pressed="' + (bdFilter === f[0]) + '">' + f[1] + ' <small>' + f[2] + '</small></button>'; }).join('') + '</div>' +
-      '<ul class="fo-bd-list">' + (shown.map(function (r) {
-        var open = openRow === r.p.id;
-        return '<li class="fo-bd-row' + (open ? ' is-open' : '') + '"' + (r.it ? ' data-bid="' + r.it.id + '"' : '') + ' data-pid="' + r.p.id + '">' +
-          '<button type="button" class="fo-bd-line" data-act="bd-open" aria-expanded="' + open + '"><span class="fo-bd-t"><b>' + esc(r.it && r.it.on !== false ? r.it.pub.title : r.p.title) + '</b><small>' + esc(cat(r.p.cat).name) + ' · ' + r.p.answers.filter(function (a) { return !a.removed; }).length + ' answers</small></span>' +
-          (r.it && r.stage !== 'off' ? who(r.it, 'q') + who(r.it, 'a') : '<span></span><span></span>') + '<span class="fo-stage is-' + r.stage + '">' + (r.stage === 'off' && !r.p.answers.some(function (a) { return !a.removed; }) ? 'Needs an answer' : STAGE[r.stage]) + '</span></button>' +
-          (open ? detail(r) : '') + '</li>';
-      }).join('') || '<li class="fo-pick-none">' + (bdFilter === 'active' && count.off ? 'Nothing in progress. <button type="button" class="fo-linkbtn" data-act="bd-filter" data-id="off">Browse ' + count.off + ' questions not sent yet</button>' : 'Nothing here.') + '</li>') + '</ul>';
     boardMsg = {};
-    return '<div class="fo-rd-grid"><div>' + list + '</div>' + load + '</div>';
+    return nav + body;
   }
 
   // the Reddit team page: what is assigned to me, ready to copy, then the link back
@@ -1019,6 +1047,19 @@
       paint();
     }
     else if (act === 'bd-share') { e.preventDefault(); var sp = post((location.hash.match(/^#\/t\/([\w-]+)/) || [])[1]); boardToggle(db, sp.id, true, ME.name); save(); sessionStorage.setItem('mh-open-row', sp.id); location.href = 'admin-forum.html#/reddit'; }
+    else if (act === 'rd-stage') { rdStage = b.dataset.id; paint(); }
+    else if (act === 'rd-approve' || act === 'rd-deny' || act === 'rd-undeny') {
+      var rpid = b.dataset.post, re = act === 'rd-approve' ? boardToggle(db, rpid, true, ME.name) : boardDeny(db, rpid, act === 'rd-deny', ME.name);
+      if (re) alert(re); else { save(); if (act === 'rd-undeny') showDenied = true; }
+      paint();
+    }
+    else if (act === 'pub-approve' || act === 'pub-reopen') {
+      var ac = b.closest('[data-bid]'), ai = db.board.find(function (x) { return x.id === ac.dataset.bid; }), ae = '';
+      if (act === 'pub-approve') ae = boardPub(db, ai, { title: ac.querySelector('[data-role=pub-title]').value, q: ac.querySelector('[data-role=pub-q]').value, a: ac.querySelector('[data-role=pub-a]').value }, ME.name) || boardApproveText(db, ai, true, ME.name);
+      else { ae = boardApproveText(db, ai, false, ME.name); if (!ae) rdStage = 'selected'; }
+      if (ae) boardMsg[ai.id] = ae; else save();
+      paint();
+    }
     else if (act === 'bd-send' || act === 'bd-unsend') {
       var sp2 = b.dataset.post, se = boardToggle(db, sp2, act === 'bd-send', ME.name);
       if (!se) { save(); if (act === 'bd-send') { openRow = sp2; bdFilter = 'active'; bdFilterSet = true; } }
@@ -1259,6 +1300,7 @@
     (db.board || []).forEach(function (it) { // board items saved before the Reddit text existed
       var bp = db.posts.find(function (x) { return x.id === it.post; }), ba = bp && bp.answers.find(function (x) { return x.id === it.answer; });
       if (!it.pub && bp) it.pub = { title: bp.title, q: publicText(bp.body), a: ba ? publicText(ba.body) : '' };
+      if (!it.textOk && (it.q.who || it.a.who || it.q.url || it.a.url)) it.textOk = { at: it.at, by: 'before stages' }; // already past the text step
     });
     setMe(new URLSearchParams(location.search).get('as') || ME.name); save(); route(); // ?as=Name opens the page as that person (prototype only)
   });

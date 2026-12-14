@@ -20,7 +20,7 @@ const SCREENS = [
   ['ask', 'forum.html?as=Ana%20Souza#/ask', '.fo-ask', '.fo-ask .fo-btn, .fo-ask select'],
   ['members', 'admin-forum.html?as=Vanio%20Antunes#/members', '.fo-table', '.fo-row-actions button, .fo-tab-grid a'],
   ['reports', 'admin-forum.html?as=Vanio%20Antunes#/reports', '.fo-report', '.fo-report .fo-btn'],
-  ['reddit-admin', 'admin-forum.html?as=Vanio%20Antunes#/reddit', '.fo-load', '.fo-bd-filters button, .fo-bd-line'],
+  ['reddit-admin', 'admin-forum.html?as=Vanio%20Antunes#/reddit', '.fo-rd-stages', '.fo-rd-stages button, .fo-rd-actions .fo-btn'],
   ['reddit-team', 'admin-forum.html?as=Larissa#/reddit-team', '.fo-page h1', '.fo-tab-grid a'],
   ['sections', 'admin-forum.html?as=Vanio%20Antunes#/reddit', '.fo-tab-grid', '.fo-tab-grid a'], // team tools: every section a visible button
   ['admin-section', 'admin-alumni.html', '.ad-rail-pick select', '.ad-rail-pick select'], // the site's admin menu as one drop-down on phones

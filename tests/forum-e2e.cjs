@@ -230,57 +230,65 @@ const server = http.createServer((req, res) => {
   assert.ok(!/drsmith/.test(await page.locator('.fo-post').innerText()), 'the reviewed text is what shows');
   step('Reddit question added, reviewed, published as anonymous with a link back; duplicates refused');
 
-  // Reddit admin: team load chart, one line per question; open a row to send, edit the Reddit text, assign
+  // Reddit admin in three stages: All (approve / deny) -> Selected (Reddit text, approve) -> Assign (copy, posters, links)
   await as('Vanio Antunes');
   await page.goto(base + 'admin-forum.html#/reddit');
+  await page.waitForSelector('.fo-rd-stages');
+  assert.ok(await page.locator('.ad-rail').isHidden(), 'admin menu hidden on Reddit admin');
+  assert.strictEqual(await page.locator('.fo-rd-stages [aria-pressed=true]').getAttribute('data-id'), 'all', 'opens on All');
+  const card = t => page.locator('.fo-rd-card', { hasText: t });
+  // deny one, see it under Denied, undo it
+  await card('How long should the discussion').first().waitFor();
+  await card('Reviewer 2 asks').locator('[data-act=rd-deny]').click();
+  assert.strictEqual(await page.locator('.fo-rd-cards').first().locator('.fo-rd-card', { hasText: 'Reviewer 2 asks' }).count(), 0, 'denied leaves the list');
+  await page.click('.fo-rd-denied summary');
+  await card('Reviewer 2 asks').locator('[data-act=rd-undeny]').click();
+  assert.strictEqual(await page.locator('.fo-rd-cards').first().locator('.fo-rd-card', { hasText: 'Reviewer 2 asks' }).count(), 1, 'undo brings it back');
+  assert.strictEqual(await card('How long should the discussion').locator('[data-act=rd-approve]').count(), 0, 'no answer, no approve');
+  await card('only 4 studies').locator('[data-act=rd-approve]').click();
+  await shot('reddit-all');
+  // the thread page also sends a question to Selected
+  await page.goto(base + 'forum.html#/t/p2');
+  await page.click('[data-act=bd-share]');
+  await page.waitForURL(/admin-forum\.html#\/reddit$/);
+  await page.waitForSelector('.fo-rd-stages');
+  assert.strictEqual(await page.locator('.fo-rd-stages [aria-pressed=true]').getAttribute('data-id'), 'selected', 'lands in Selected');
+  // Selected: write the Reddit text, approve it
+  await page.click('.fo-rd-stages [data-id=selected]');
+  assert.strictEqual(await page.locator('.fo-rd-card').count(), 2);
+  await card('only 4 studies').locator('[data-role=pub-title]').fill('Random or fixed effects with only a few trials?');
+  await card('only 4 studies').locator('[data-role=pub-q]').fill('A pooled analysis of 4 RCTs shows I2 = 0%. A reviewer asks why random effects were used. Switch to fixed?');
+  await shot('reddit-selected');
+  await card('only 4 studies').locator('[data-act=pub-approve]').click();
+  assert.strictEqual(await page.locator('.fo-rd-card').count(), 1, 'approved text moves on to Assign');
+  // Assign: usernames, load panel, two posters, copy, links
+  await page.click('.fo-rd-stages [data-id=assign]');
   await page.waitForSelector('.fo-load');
   await page.click('.fo-load-users summary');
-  assert.strictEqual(await page.locator('.fo-bd-filters [aria-pressed=true]').getAttribute('data-id'), 'off', 'nothing in progress: opens on Not sent');
   const bad = page.locator('[data-role=bd-reddit][data-member="Rafael"]');
   await bad.fill('r@'); await bad.dispatchEvent('change'); await page.waitForTimeout(30);
   assert.strictEqual(await page.locator('[data-role=bd-reddit][data-member="Rafael"]').inputValue(), 'r@', 'a bad username stays');
   assert.ok(await page.locator('.fo-err').isVisible(), 'with a message saying what is allowed');
-  await page.click('.fo-bd-filters [data-id=all]'); await page.click('.fo-bd-filters [data-id=off]');
-  assert.ok(await page.locator('.fo-load-users').evaluate(d => d.open), 'the username panel stays open');
   for (const [n, u] of [['Larissa', 'larissa_metahub'], ['Gabriel Mendes', 'gabriel_metahub']]) {
     const inp = page.locator('[data-role=bd-reddit][data-member="' + n + '"]');
     await inp.fill(u); await inp.dispatchEvent('change'); await page.waitForTimeout(30);
   }
+  assert.ok(await page.locator('.fo-load-users').evaluate(d => d.open), 'the username panel stays open');
   assert.ok(/Lowest load/.test(await page.locator('.fo-load li', { hasText: 'Gabriel Mendes' }).innerText()), 'everyone tied at the lowest load is marked');
-  assert.ok(!/Lowest load/.test(await page.locator('.fo-load li', { hasText: 'Rafael' }).innerText()), 'people without a Reddit username are not');
-  await page.click('.fo-bd-filters [data-id=off]');
-  const bdRow = () => page.locator('.fo-bd-row', { hasText: 'only 4 studies' }).or(page.locator('.fo-bd-row', { hasText: 'only a few trials' }));
-  await bdRow().locator('[data-act=bd-open]').click();
-  await bdRow().locator('[data-act=bd-send]').click();
-  assert.strictEqual(await page.locator('.fo-bd-filters [aria-pressed=true]').getAttribute('data-id'), 'active', 'sending switches to In progress');
-  assert.strictEqual(await bdRow().locator('.fo-bd-detail').count(), 1, 'and keeps the item open');
+  const bdRow = () => page.locator('.fo-rd-card', { hasText: 'only a few trials' });
+  assert.ok(/only a few trials/.test(await bdRow().locator('textarea[readonly]').first().inputValue()), 'Copy box holds the approved text');
   await bdRow().locator('[data-role=bd-who][data-part=q]').selectOption('Larissa');
   await bdRow().locator('[data-role=bd-who][data-part=a]').selectOption('Larissa');
   assert.ok(/two different people/.test(await bdRow().locator('.fo-block').innerText()));
   await bdRow().locator('[data-role=bd-who][data-part=a]').selectOption('Gabriel Mendes');
-  await page.goto(base + 'forum.html#/t/p2');
-  await page.click('[data-act=bd-share]');
-  await page.waitForURL(/admin-forum\.html#\/reddit$/);
-  await page.waitForSelector('.fo-load');
-  assert.ok(/To assign/.test(await page.locator('.fo-bd-row', { hasText: 'Two studies report' }).innerText()), 'sent from the thread page');
-  // the admin rewrites how it reads on Reddit (generalised PICO)
-  if (!(await bdRow().locator('.fo-bd-detail').count())) await bdRow().locator('[data-act=bd-open]').click();
-  await bdRow().locator('[data-role=pub-title]').fill('Random or fixed effects with only a few trials?');
-  await bdRow().locator('[data-role=pub-q]').fill('A pooled analysis of 4 RCTs shows I2 = 0%. A reviewer asks why random effects were used. Switch to fixed?');
-  await bdRow().locator('[data-act=pub-save]').click();
-  assert.ok(/Saved/.test(await bdRow().locator('[data-act=pub-save]').innerText()));
   assert.ok(/1 ready · 0 waiting · 0 posted/.test(await page.locator('.fo-load li', { hasText: 'Larissa' }).innerText()), 'load chart counts her part');
   assert.ok(/0 ready · 1 waiting/.test(await page.locator('.fo-load li', { hasText: 'Gabriel Mendes' }).innerText()), 'his reply waits for the question');
-  assert.ok(await page.locator('.ad-rail').isHidden(), 'admin menu hidden on Reddit admin');
-  await page.click('.fo-tabs a[href="#/"]');
-  await page.waitForSelector('.fo-filters');
-  assert.ok(await page.locator('.ad-rail').isVisible(), 'kept on the forum list');
-  await page.goBack(); await page.waitForSelector('.fo-load');
+  assert.ok(/Waiting for links/.test(await bdRow().innerText()), 'not done until the links are in');
   await shot('reddit-admin');
   // Larissa (team, not admin): the Reddit team page shows only her part, ready to copy
   await as('Larissa');
   await page.waitForSelector('.fo-tm-card');
-  assert.strictEqual(await page.locator('.fo-load').count(), 0, 'team members do not get the admin page');
+  assert.strictEqual(await page.locator('.fo-rd-stages').count(), 0, 'team members do not get the admin page');
   assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reddit admin' }).count(), 0, 'no Reddit admin tab for the team');
   assert.strictEqual(await page.locator('.fo-tm-card').count(), 1, 'only her own assignment');
   assert.strictEqual(await page.locator('.fo-tm-card textarea').first().inputValue(), 'Random or fixed effects with only a few trials?', 'the edited title is what she copies');
@@ -297,12 +305,11 @@ const server = http.createServer((req, res) => {
   await page.locator('.fo-tm-card [data-act=bd-link]').click();
   await as('Vanio Antunes');
   await page.goto(base + 'admin-forum.html#/reddit');
-  await page.waitForSelector('.fo-load');
-  assert.ok(/To check/.test(await bdRow().innerText()), 'both links in: waits for the admin');
-  if (!(await bdRow().locator('.fo-bd-detail').count())) await bdRow().locator('[data-act=bd-open]').click();
+  await page.waitForSelector('.fo-rd-stages');
+  await page.click('.fo-rd-stages [data-id=assign]');
+  assert.ok(/Both links in/.test(await bdRow().innerText()), 'both links in: waits for the admin');
   await bdRow().locator('[data-act=bd-verify]').click();
-  await page.click('.fo-bd-filters [data-id=verified]');
-  assert.ok(/Verified/.test(await bdRow().innerText()));
+  assert.ok(/Done · verified/.test(await bdRow().innerText()));
   await shot('reddit-verified');
   step('Reddit board: admin sends and assigns, each team member pastes their own link, admin verifies');
 
@@ -316,8 +323,9 @@ const server = http.createServer((req, res) => {
   // a copy saved before roles existed: Vanio without the admin role and Gabriel missing get them back on load
   await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('mh-forum-v2')); delete d.users['Vanio Antunes'].admin; delete d.users['Gabriel Mendes']; localStorage.setItem('mh-forum-v2', JSON.stringify(d)); });
   await page.goto(base + 'admin-forum.html?as=Vanio%20Antunes#/reddit');
-  await page.waitForSelector('.fo-load');
+  await page.waitForSelector('.fo-rd-stages');
   assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reddit admin' }).count(), 1, 'old saved data still gets the admin');
+  await page.click('.fo-rd-stages [data-id=assign]');
   assert.ok(/Gabriel Mendes/.test(await page.locator('.fo-load').innerText()), 'Gabriel joins the team list');
   step('older saved data is upgraded: Vanio is admin, Gabriel is on the team');
 
