@@ -234,7 +234,7 @@
 
   // ---------- page ----------
   var root = document.querySelector('.fo-page'); if (!root) return;
-  var PANEL = root.dataset.view === 'admin'; // the team-tools page (reports, members, categories)
+  var PANEL = false; // one forum page since 2026-12-15: what each person sees depends on the account (student, MetaHub team, admin)
   var ADMIN = false; // true when the person viewing has the MetaHub team property; set by setMe()
   var KEY = 'mh-forum-v2', ME_KEY = 'mh-forum-me'; // v2: statuses, reports, warnings; old v1 copies are ignored so the new seed shows
   // shortcut: no accounts in the replica; the student page plays any member ("Viewing as") so every flow can be replayed
@@ -481,9 +481,8 @@
   function demoBar() {
     return '<div class="fo-demo"><span class="fo-demo-tag">Prototype</span>' +
       '<label>Viewing as <select class="fo-input" data-role="me">' + members().map(function (n) {
-        return '<option value="' + esc(n) + '"' + (n === ME.name ? ' selected' : '') + '>' + esc(n) + (isTeam(db, n) ? ' (MetaHub team)' : '') + '</option>';
+        return '<option value="' + esc(n) + '"' + (n === ME.name ? ' selected' : '') + '>' + esc(n) + (isAdmin(db, n) ? ' (Admin)' : isTeam(db, n) ? ' (MetaHub team)' : '') + '</option>';
       }).join('') + '</select></label>' +
-      (ADMIN ? '<label>Page <select class="fo-input" data-role="role"><option value="student"' + (PANEL ? '' : ' selected') + '>Forum</option><option value="admin"' + (PANEL ? ' selected' : '') + '>Team tools</option></select></label>' : '') +
       '<button type="button" class="fo-btn fo-ghost" data-act="reset">Reset demo data</button></div>';
   }
   function redditTodo(kind) { // admin: imports to review and posts to check; team: own parts still to post
@@ -491,14 +490,15 @@
     var l = teamLoad(db)[ME.name]; return l ? l.todo : 0;
   }
   function adminTabs(active) {
-    if (!PANEL) return '';
-    var open = (db.reports || []).filter(function (r) { return r.status === 'open'; }).length;
-    var tabs = [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], ].concat(isAdmin(db, ME.name) ? [['#/reddit', 'Reddit admin' + ((db.board || []).filter(function (it) { return boardStatus(it) === 'check'; }).length ? ' <small>' + db.board.filter(function (it) { return boardStatus(it) === 'check'; }).length + '</small>' : ''), 'reddit'],] : []).concat([['#/reddit-team', 'Reddit team' + (redditTodo('team') ? ' <small>' + redditTodo('team') + '</small>' : ''), 'reddit-team'], ['#/cats', 'Categories', 'cats']]).map(function (t) {
-      return t;
-    });
+    if (!ADMIN) return '';
+    var boss = isAdmin(db, ME.name), open = (db.reports || []).filter(function (r) { return r.status === 'open'; }).length, todo = boss ? redditTodo('admin') : redditTodo('team');
+    var reddit = ['#/reddit', 'Reddit' + (todo ? ' <small>' + todo + '</small>' : ''), 'reddit'];
+    if (active === 'reddit-team') active = 'reddit';
+    var tabs = boss ? [['#/', 'Questions', 'list'], ['#/reports', 'Reports' + (open ? ' <small>' + open + '</small>' : ''), 'reports'], ['#/members', 'Members', 'members'], reddit, ['#/cats', 'Categories', 'cats']]
+      : [['#/', 'Questions', 'list'], reddit];
     return '<nav class="fo-tabs" aria-label="Forum admin">' + tabs.map(function (t) { return '<a href="' + t[0] + '"' + (t[2] === active ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</nav>' +
       // phones: every section as a visible button, current one highlighted (a bare drop-down read as a title)
-      '<nav class="fo-tab-grid" aria-label="Team tools sections"><p>Team tools</p><div>' + tabs.map(function (t) {
+      '<nav class="fo-tab-grid" aria-label="Forum sections"><div>' + tabs.map(function (t) {
         return '<a href="' + t[0] + '"' + (t[2] === active ? ' aria-current="page"' : '') + '>' + t[1] + '</a>'; }).join('') + '</div></nav>';
   }
 
@@ -585,7 +585,7 @@
     var q = p.removed && !ADMIN ? removedBox(p, 'question') :
       '<article class="fo-post" data-kind="post" data-id="' + p.id + '">' +
       '<div class="fo-post-top"><span class="fo-pill">' + esc(cat(p.cat).name) + '</span>' + (p.removed ? '' : statusPill(p)) +
-      (isAdmin(db, ME.name) && !p.removed && !p.source && p.closed ? '<a class="fo-save" href="admin-forum.html#/reddit" data-act="bd-share">' + ((db.board || []).some(function (x) { return x.post === p.id && x.on !== false; }) ? 'Going to Reddit' : 'Send to Reddit') + '</a>' : '') +
+      (isAdmin(db, ME.name) && !p.removed && !p.source && p.closed ? '<a class="fo-save" href="#/reddit" data-act="bd-share">' + ((db.board || []).some(function (x) { return x.post === p.id && x.on !== false; }) ? 'Going to Reddit' : 'Send to Reddit') + '</a>' : '') +
       (ADMIN ? '<button type="button" class="fo-save" data-act="save" aria-pressed="' + isSaved(p.id) + '">' + ICON.mark + (isSaved(p.id) ? 'Saved' : 'Save') + '</button>' : '') + actions(p) + '</div>' +
       (p.removed ? removedBox(p, 'question') : '<h1>' + esc(p.title) + redditFlag(p) + '</h1>' +
         '<p class="fo-meta fo-byline">' + avatar(p) + nameOf(p) + '<span class="fo-asker">Asker</span><span>' + when(p.at) + '</span></p>' +
@@ -889,7 +889,7 @@
         '<p class="fo-job-line">' + line + '</p>' + (boardMsg[it.id] ? '<p class="fo-block" role="alert">' + esc(boardMsg[it.id]) + '</p>' : '') + body + check + '</li>';
     }
     var todo = mine.filter(function (m) { return RANK[m.s] < 2; }), done = mine.filter(function (m) { return RANK[m.s] === 2; });
-    root.innerHTML = header('Reddit team', 'Your Reddit jobs. The question poster adds the one Reddit link; the reply person replies there and ticks Replied.') + adminTabs('reddit-team') +
+    root.innerHTML = header(isAdmin(db, ME.name) ? 'Your Reddit jobs' : 'Reddit', 'The question poster adds the one Reddit link; the reply person replies there and ticks Replied.' + (isAdmin(db, ME.name) ? ' <a href="#/reddit">Back to Reddit admin</a>' : '')) + adminTabs('reddit-team') +
       '<label class="fo-user-edit fo-tm-user">You post as u/<input class="fo-input" data-role="bd-reddit" data-member="' + esc(ME.name) + '" value="' + esc(userErr[ME.name] != null ? userErr[ME.name] : me.reddit || '') + '" placeholder="add your Reddit username" aria-label="Your Reddit username"></label>' +
       (userErr[ME.name] != null ? '<small class="fo-err" role="alert">Use 3 to 20 letters, numbers, _ or -</small>' : '') +
       '<p class="fo-note">Post as yourself; say you are part of the MetaHub team in your Reddit profile.</p>' +
@@ -899,7 +899,8 @@
   }
 
   function redditView() {
-    root.innerHTML = header('Reddit admin', 'Pick the questions that go to Reddit, set how they read, and give the question and the answer to two team members.') + adminTabs('reddit') + boardTable();
+    var mineN = (db.board || []).filter(function (it) { return it.on !== false && (it.q.who === ME.name || it.a.who === ME.name); }).length;
+    root.innerHTML = header('Reddit', 'Pick the closed questions that go to Reddit, set how they read, and choose who posts the question and who replies.' + (mineN ? ' <a href="#/reddit-team">Your own jobs (' + mineN + ')</a>' : '')) + adminTabs('reddit') + boardTable();
   }
   function warnDialog(member, prefill, done) {
     reasonDialog('Warn ' + esc(member), 'The member sees this message the next time they open the forum, and must confirm they read it.',
@@ -910,25 +911,18 @@
   // draw the view the address points to (keeps the scroll position; route() also scrolls to the top)
   function paint() {
     var h = location.hash, m;
-    if (PANEL && !ADMIN) { // team tools need the MetaHub team property
-      root.innerHTML = header('Team tools', 'Only accounts with the MetaHub team property open this page. ' + esc(ME.name) + ' does not have it.') +
-        '<p class="fo-head-actions"><a class="fo-btn" href="?as=Vanio%20Antunes' + location.hash + '">View as Vanio Antunes (admin)</a><a class="fo-btn fo-ghost" href="forum.html">Back to the forum</a></p>';
-      root.insertAdjacentHTML('afterbegin', demoBar()); return;
-    }
     if ((m = h.match(/^#\/t\/([\w-]+)/))) threadView(m[1]);
     else if ((m = h.match(/^#\/u\/(.+)$/))) profileView(decodeURIComponent(m[1]));
     else if (h === '#/ask') askView();
-    else if (h === '#/cats' && PANEL && ADMIN) catsView();
-    else if (h === '#/reports' && PANEL && ADMIN) reportsView();
-    else if (h === '#/members' && PANEL && ADMIN) membersView();
-    else if (h === '#/reddit' && PANEL && ADMIN && isAdmin(db, ME.name)) redditView();
-    else if ((h === '#/reddit' || h === '#/reddit-team') && PANEL && ADMIN) redditTeamView();
-    else if (h === '#/board' && PANEL && ADMIN) { location.replace('#/reddit'); return; }
+    else if (h === '#/cats' && isAdmin(db, ME.name)) catsView();
+    else if (h === '#/reports' && isAdmin(db, ME.name)) reportsView();
+    else if (h === '#/members' && isAdmin(db, ME.name)) membersView();
+    else if (h === '#/reddit' && isAdmin(db, ME.name)) redditView();
+    else if ((h === '#/reddit' || h === '#/reddit-team') && ADMIN) redditTeamView();
     else listView();
     root.insertAdjacentHTML('afterbegin', demoBar() + notices());
     // the copied site's admin menu is hidden on the forum's own team tools (operator, 2026-12-13); the forum list keeps it
-    document.body.classList.toggle('fo-panel', PANEL); // phones: the forum's own section buttons replace the site's admin picker here
-    document.body.classList.toggle('fo-no-rail', PANEL && /^#\/(reports|members|cats|reddit|reddit-team)$/.test(location.hash));
+    document.body.classList.toggle('fo-panel', ADMIN); // phones: the forum's own section buttons replace the site's admin picker here
     var pf = document.querySelector('.mh-profile'), sp = pf ? pf.querySelectorAll('span') : []; // side bar account chip shows the person viewing
     if (sp.length > 2) { sp[1].textContent = ME.name.split(/\s+/).map(function (w) { return w[0]; }).slice(0, 2).join('').toUpperCase(); sp[2].textContent = ME.name; }
   }
@@ -995,7 +989,7 @@
         '<label>Reason, shown to the member<textarea class="fo-input" rows="4" required data-role="reason"></textarea></label>',
         function (f) { setPaused(db, who2, true, ME.name, f.querySelector('[data-role=reason]').value.trim()); save(); paint(); });
     }
-    else if (act === 'bd-share') { e.preventDefault(); var sp = post((location.hash.match(/^#\/t\/([\w-]+)/) || [])[1]); boardToggle(db, sp.id, true, ME.name); save(); sessionStorage.setItem('mh-open-row', sp.id); location.href = 'admin-forum.html#/reddit'; }
+    else if (act === 'bd-share') { e.preventDefault(); var sp = post((location.hash.match(/^#\/t\/([\w-]+)/) || [])[1]); boardToggle(db, sp.id, true, ME.name); save(); sessionStorage.setItem('mh-open-row', sp.id); location.hash = '#/reddit'; }
     else if (act === 'rd-stage') { rdStage = b.dataset.id; paint(); }
     else if (act === 'rd-approve' || act === 'rd-deny' || act === 'rd-undeny') {
       var rpid = b.dataset.post, re = act === 'rd-approve' ? boardToggle(db, rpid, true, ME.name) : boardDeny(db, rpid, act === 'rd-deny', ME.name);
@@ -1120,10 +1114,6 @@
     if (r === 'f-cat') { filter.cat = e.target.value; paint(); }
     if (r === 'removed') { filter.removed = e.target.checked; paint(); }
     if (r === 'saved') { filter.saved = e.target.checked; paint(); }
-    if (r === 'role') { // one app, two roles: the admin role needs the admin shell (rail), so it lives on its own page; threads and profiles carry over
-      var keep = /^#\/(t|u)\//.test(location.hash) ? location.hash : '#/';
-      location.href = (e.target.value === 'admin' ? 'admin-forum.html' : 'forum.html') + keep;
-    }
     if (r === 'service' && e.target.value) {
       var sv = SERVICES.find(function (x) { return x[1] === e.target.value; }), fm = e.target.closest('form');
       draft.refs.push(serviceRef(sv)); drawDraft(fm); showPicks(fm.querySelector('[data-role=pick]'));

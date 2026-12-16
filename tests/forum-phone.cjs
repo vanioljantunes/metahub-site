@@ -18,12 +18,12 @@ const SCREENS = [
   ['list', 'forum.html?as=Ana%20Souza#/', '.fo-item', '.fo-filters .fo-btn, [data-role=f-status], [data-role=f-cat]'],
   ['thread', 'forum.html?as=Ana%20Souza#/t/p1', '.fo-post', '.fo-jump, .fo-like, .fo-back'],
   ['ask', 'forum.html?as=Ana%20Souza#/ask', '.fo-ask', '.fo-ask .fo-btn, .fo-ask select'],
-  ['members', 'admin-forum.html?as=Vanio%20Antunes#/members', '.fo-table', '.fo-row-actions button, .fo-tab-grid a'],
-  ['reports', 'admin-forum.html?as=Vanio%20Antunes#/reports', '.fo-report', '.fo-report .fo-btn'],
-  ['reddit-admin', 'admin-forum.html?as=Vanio%20Antunes#/reddit', '.fo-rd-stages', '.fo-rd-stages button, .fo-rd-actions .fo-btn'],
-  ['reddit-team', 'admin-forum.html?as=Larissa#/reddit-team', '.fo-job', '.fo-tab-grid a, .fo-job-go, .fo-job-check'],
-  ['reddit-assign', 'admin-forum.html?as=Vanio%20Antunes#/reddit', '.fo-rd-stages', '.fo-rd-stages button, .fo-job-go'],
-  ['sections', 'admin-forum.html?as=Vanio%20Antunes#/reddit', '.fo-tab-grid', '.fo-tab-grid a'], // team tools: every section a visible button
+  ['members', 'forum.html?as=Vanio%20Antunes#/members', '.fo-table', '.fo-row-actions button, .fo-tab-grid a'],
+  ['reports', 'forum.html?as=Vanio%20Antunes#/reports', '.fo-report', '.fo-report .fo-btn'],
+  ['reddit-admin', 'forum.html?as=Vanio%20Antunes#/reddit', '.fo-rd-stages', '.fo-rd-stages button, .fo-rd-actions .fo-btn'],
+  ['reddit-team', 'forum.html?as=Larissa#/reddit-team', '.fo-job', '.fo-tab-grid a, .fo-job-go, .fo-job-check'],
+  ['reddit-assign', 'forum.html?as=Vanio%20Antunes#/reddit', '.fo-rd-stages', '.fo-rd-stages button, .fo-job-go'],
+  ['sections', 'forum.html?as=Vanio%20Antunes#/reddit', '.fo-tab-grid', '.fo-tab-grid a'], // team tools: every section a visible button
   ['admin-section', 'admin-alumni.html', '.ad-rail-pick select', '.ad-rail-pick select'], // the site's admin menu as one drop-down on phones
 ];
 

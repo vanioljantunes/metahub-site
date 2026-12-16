@@ -133,13 +133,12 @@ const server = http.createServer((req, res) => {
   step('member reported a post');
 
   // 6. the team decides the report: remove the post and warn the author
-  assert.strictEqual(await page.locator('[data-role=role]').count(), 0, 'members without the team property get no team tools');
+  assert.strictEqual(await page.locator('.fo-tabs').count(), 0, 'students see the questions only, no section tabs');
   await as('Vanio Antunes'); // a personal account with the MetaHub team property
   assert.ok(await page.locator('[data-kind=answer][data-id=a5] [data-act=edit]').count() === 1, 'team members can edit anyone');
-  await page.selectOption('[data-role=role]', 'admin'); // the page switch opens team tools on the same thread
-  await page.waitForURL(/admin-forum\.html#\/t\/p2$/);
-  assert.strictEqual(await page.locator('[data-role=role]').inputValue(), 'admin');
-  await page.goto(base + 'admin-forum.html#/reports');
+  assert.strictEqual(await page.locator('[data-role=role]').count(), 0, 'one page: no Forum / Team tools switch');
+  assert.ok(/\(Admin\)/.test(await page.locator('[data-role=me] option:checked').innerText()), 'Vanio is labelled Admin');
+  await page.goto(base + 'forum.html#/reports');
   await page.waitForSelector('.fo-report');
   assert.strictEqual(await page.locator('.fo-reports').first().locator('.fo-report').count(), 2);
   await shot('reports');
@@ -174,24 +173,24 @@ const server = http.createServer((req, res) => {
   step('member read the warning; posting blocked while paused');
 
   // 9. the team resumes posting; her profile keeps the record
-  await page.goto(base + 'admin-forum.html#/members');
+  await page.goto(base + 'forum.html#/members');
   await page.waitForSelector('.fo-page h1');
-  assert.ok(/Team tools/.test(await page.locator('.fo-page h1').innerText()), 'Julia cannot open team tools');
+  assert.strictEqual(await page.locator('.fo-table').count(), 0, 'a student asking for Members gets the questions');
   await as('Vanio Antunes');
-  await page.goto(base + 'admin-forum.html#/members');
+  await page.goto(base + 'forum.html#/members');
   await page.waitForSelector('.fo-table');
   await page.locator('tr', { hasText: 'Júlia Ribeiro' }).locator('[data-act=resume]').click();
   assert.strictEqual(await page.locator('tr.is-paused').count(), 0);
-  await page.goto(base + 'admin-forum.html#/u/' + encodeURIComponent('Júlia Ribeiro'));
+  await page.goto(base + 'forum.html#/u/' + encodeURIComponent('Júlia Ribeiro'));
   await page.waitForSelector('.fo-warnlist');
   assert.ok(/Read on/.test(await page.locator('.fo-warnlist').innerText()), 'warning shows as read');
   step('team resumed posting; profile shows warning read and the pause'); await shot('profile-admin');
-  await page.goto(base + 'admin-forum.html#/members');
+  await page.goto(base + 'forum.html#/members');
   await page.waitForSelector('.fo-table');
   await page.locator('tr', { hasText: 'Pedro Almeida' }).locator('[data-act=team-on]').click();
   await page.goto(base + 'forum.html#/t/p3');
   await as('Pedro Almeida');
-  await page.waitForSelector('[data-role=role]');
+  await page.waitForSelector('.fo-reply textarea');
   await page.fill('.fo-reply textarea', 'Check whether the 2023 review answered your exact question first.');
   await page.click('.fo-reply button[type=submit]');
   await page.waitForSelector('.fo-answer .fo-badge');
@@ -227,7 +226,7 @@ const server = http.createServer((req, res) => {
 
   // Reddit admin in three stages: All (approve / deny) -> Selected (Reddit text, approve) -> Assign (copy, posters, links)
   await as('Vanio Antunes');
-  await page.goto(base + 'admin-forum.html#/reddit');
+  await page.goto(base + 'forum.html#/reddit');
   await page.waitForSelector('.fo-rd-stages');
   assert.ok(await page.locator('.ad-rail').isHidden(), 'admin menu hidden on Reddit admin');
   assert.strictEqual(await page.locator('.fo-rd-stages [aria-pressed=true]').getAttribute('data-id'), 'all', 'opens on All');
@@ -248,7 +247,7 @@ const server = http.createServer((req, res) => {
   // the thread page also sends a question to Selected
   await page.goto(base + 'forum.html#/t/p2');
   await page.click('[data-act=bd-share]');
-  await page.waitForURL(/admin-forum\.html#\/reddit$/);
+  await page.waitForURL(/forum\.html#\/reddit$/);
   await page.waitForSelector('.fo-rd-stages');
   assert.strictEqual(await page.locator('.fo-rd-stages [aria-pressed=true]').getAttribute('data-id'), 'selected', 'lands in Selected');
   // Selected: write the Reddit text, approve it
@@ -288,7 +287,7 @@ const server = http.createServer((req, res) => {
   await as('Larissa');
   await page.waitForSelector('.fo-tm-card');
   assert.strictEqual(await page.locator('.fo-rd-stages').count(), 0, 'team members do not get the admin page');
-  assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reddit admin' }).count(), 0, 'no Reddit admin tab for the team');
+  assert.deepStrictEqual(await page.locator('.fo-tabs a').allInnerTexts().then(t => t.map(x => x.replace(/\s*\d+$/, ''))), ['Questions', 'Reddit'], 'the team sees Questions and Reddit only');
   assert.strictEqual(await page.locator('.fo-tm-card').count(), 5, 'only her own assignments (four demo parts and the new question)');
   const lq = page.locator('.fo-tm-card', { hasText: 'only a few trials' });
   assert.ok((await lq.locator('textarea').first().inputValue()).startsWith('Random or fixed effects with only a few trials?\n\n'), 'one copy block: the edited title, then the question');
@@ -308,7 +307,7 @@ const server = http.createServer((req, res) => {
   await gq.locator('[data-role=bd-replied]').check();
   assert.strictEqual(await page.locator('.fo-tm-done .fo-tm-card', { hasText: 'only a few trials' }).count(), 1, 'Replied moves the job to Done');
   await as('Vanio Antunes');
-  await page.goto(base + 'admin-forum.html#/reddit');
+  await page.goto(base + 'forum.html#/reddit');
   await page.waitForSelector('.fo-rd-stages');
   await page.click('.fo-rd-stages [data-id=assign]');
   assert.ok(/To verify/.test(await bdRow().innerText()) && /Gabriel Mendes replied/.test(await bdRow().innerText()), 'Replied: waits for the admin');
@@ -327,9 +326,9 @@ const server = http.createServer((req, res) => {
   step('reset restores the starting example');
   // a copy saved before roles existed: Vanio without the admin role and Gabriel missing get them back on load
   await page.evaluate(() => { const d = JSON.parse(localStorage.getItem('mh-forum-v2')); delete d.users['Vanio Antunes'].admin; delete d.users['Gabriel Mendes']; localStorage.setItem('mh-forum-v2', JSON.stringify(d)); });
-  await page.goto(base + 'admin-forum.html?as=Vanio%20Antunes#/reddit');
+  await page.goto(base + 'forum.html?as=Vanio%20Antunes#/reddit');
   await page.waitForSelector('.fo-rd-stages');
-  assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reddit admin' }).count(), 1, 'old saved data still gets the admin');
+  assert.strictEqual(await page.locator('.fo-tabs a', { hasText: 'Reports' }).count(), 1, 'old saved data still gets the admin');
   await page.click('.fo-rd-stages [data-id=assign]');
   assert.ok(/Gabriel Mendes/.test(await page.locator('.fo-load').innerText()), 'Gabriel joins the team list');
   step('older saved data is upgraded: Vanio is admin, Gabriel is on the team');
